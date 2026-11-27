@@ -1,159 +1,390 @@
-# Turborepo starter
+# CompanyOS
 
-This Turborepo starter is maintained by the Turborepo core team.
+**One platform. Every business operation. Connected.**
 
-## Using this example
+CompanyOS is an enterprise-oriented business management platform designed to help small and medium-sized enterprises (SMEs) centralize their daily operations, manage teams, organize workflows, and streamline internal communication through a unified system.
 
-Run the following command:
+Instead of relying on multiple disconnected tools, CompanyOS brings essential business operations into one centralized workspace.
 
-```sh
-npx create-turbo@latest
+---
+
+## Overview
+
+Managing a growing business often means dealing with scattered information, disconnected applications, inefficient workflows, and complicated team coordination.
+
+CompanyOS aims to solve these challenges by providing a centralized platform where organizations can manage their people, operations, internal processes, and support requests.
+
+Built with scalability, maintainability, and multi-tenancy in mind, CompanyOS is designed to support multiple organizations within a shared application infrastructure while keeping their data logically isolated.
+
+## Key Objectives
+
+- **Centralized Management:** Bring essential business operations into one platform.
+- **Organization Isolation:** Ensure each organization has access only to its own resources and data.
+- **Flexible Access Control:** Allow organizations to define roles and permissions based on their operational requirements.
+- **Workflow Management:** Streamline internal processes and improve team collaboration.
+- **Scalable Architecture:** Establish a foundation that can support growing organizations and increasing workloads.
+- **Maintainable Codebase:** Follow modular architecture and established software engineering practices.
+
+---
+
+## Core Features
+
+CompanyOS is being developed around the following functional modules.
+
+### 1. Organization Management
+
+Manage organizations and their operational environments.
+
+- Organization registration and onboarding.
+- Organization profile and settings.
+- Organization-specific configurations.
+- Multi-tenant data isolation.
+- Organization membership management.
+
+### 2. User Management
+
+Provide organizations with centralized user administration.
+
+- User registration and authentication.
+- Organization membership.
+- User invitations and onboarding.
+- Account management.
+- User status and lifecycle management.
+
+### 3. Role-Based Access Control
+
+A flexible permission system that allows organizations to define their own access policies.
+
+- Custom role creation.
+- Permission assignment.
+- Role-based authorization.
+- Organization-specific roles.
+- Fine-grained access control.
+
+### 4. Ticket Management
+
+A unified ticket management system for handling internal requests, issues, and support operations.
+
+- Ticket creation and tracking.
+- Ticket assignment.
+- Status and priority management.
+- Comments and discussions.
+- Ticket categorization.
+- Activity tracking.
+- Ticket lifecycle management.
+
+### 5. Dashboard and Analytics
+
+Provide an overview of organizational activities and operational performance.
+
+- Organization overview.
+- Operational statistics.
+- Ticket summaries.
+- Team activity.
+- Performance indicators.
+
+### 6. Workflow and Activity Management
+
+Establish a foundation for managing business processes and monitoring organizational activities.
+
+- Activity tracking.
+- Operational workflows.
+- Status monitoring.
+- Centralized activity history.
+
+> Note: Features are part of the product scope and may not yet be implemented. See the project roadmap for development progress.
+
+---
+
+## Architecture
+
+CompanyOS follows a modular monorepo architecture designed to separate application responsibilities while maintaining a shared development environment.
+
+### Architecture Decisions
+
+| Area | Decision |
+|---|---|
+| Architecture | Modular monolith |
+| Repository | Turborepo monorepo |
+| Multi-tenancy | Shared database and schema |
+| Access Control | Custom RBAC |
+| Ticket System | Unified ticket architecture |
+| Registration | Self-registration |
+| Frontend | Next.js |
+| Backend | NestJS |
+| Database | PostgreSQL |
+| ORM | Prisma |
+| Language | TypeScript |
+| Package Manager | pnpm |
+
+### High-Level Architecture
+
+```text
+                    CompanyOS
+                        |
+          +-------------+-------------+
+          |                           |
+      Frontend                    Backend
+      Next.js                     NestJS
+          |                           |
+          |                      API Layer
+          |                           |
+          |                  +--------+--------+
+          |                  |        |        |
+          |               Auth   Organization  |
+          |                  |        |        |
+          |                  +--------+--------+
+          |                           |
+          |                     Business Modules
+          |                           |
+          |                    Prisma ORM
+          |                           |
+          +-------------------- PostgreSQL
 ```
 
-## What's inside?
+### Multi-Tenancy Strategy
 
-This Turborepo includes the following packages/apps:
+CompanyOS uses a shared-database, shared-schema multi-tenancy approach.
 
-### Apps and Packages
+Multiple organizations operate within the same database infrastructure while maintaining logical data isolation.
 
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `@next/eslint-plugin-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
+Key principles:
 
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
+- Organization-owned records must be associated with an organization.
+- Every organization-scoped request must validate the user's membership.
+- Database queries must enforce tenant boundaries.
+- Authorization must be checked on the backend.
+- Cross-tenant data access must be prevented.
 
-### Utilities
+This approach reduces infrastructure complexity while allowing the platform to support multiple organizations efficiently.
 
-This Turborepo has some additional tools already setup for you:
+### Unified Ticket Architecture
 
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
+CompanyOS uses a unified ticket architecture instead of maintaining separate ticket systems for different business departments.
 
-### Build
+This allows different organizational workflows to share a common ticket foundation while supporting configurable categories, priorities, statuses, assignments, and permissions.
 
-To build all apps and packages, run the following command:
+### Custom Role Management
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+The platform is designed around organization-specific role management.
 
-```sh
-cd my-turborepo
-turbo build
+Rather than relying exclusively on predefined system roles, organizations can define roles and assign permissions according to their operational requirements.
+
+---
+
+## Technology Stack
+
+### Frontend
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+
+### Backend
+- Node.js
+- NestJS
+- TypeScript
+- REST API
+
+### Database
+- PostgreSQL
+- Prisma ORM
+
+### Development Tools
+- Turborepo
+- pnpm
+- Git
+- Docker
+
+---
+
+## Project Structure
+
+CompanyOS uses a Turborepo monorepo to organize applications and shared packages.
+
+```text
+companyos/
+├── apps/
+│   ├── web/                 # Next.js frontend
+│   └── api/                 # NestJS backend
+│
+├── packages/
+│   ├── config/              # Shared configurations
+│   ├── types/               # Shared TypeScript types
+│   └── ...                  # Additional shared packages
+│
+├── package.json
+├── pnpm-workspace.yaml
+├── turbo.json
+├── tsconfig.json
+└── README.md
 ```
 
-Without global `turbo`, use your package manager:
+The structure may evolve as the application grows.
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm exec turbo build
-pnpm exec turbo build
+---
+
+## Getting Started
+
+### Prerequisites
+
+Before running CompanyOS locally, ensure that you have installed:
+
+- Node.js (LTS)
+- pnpm
+- PostgreSQL
+- Git
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/YOUR_USERNAME/CompanyOS.git
+
+cd CompanyOS
 ```
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+### 2. Install Dependencies
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo build --filter=docs
+```bash
+pnpm install
 ```
 
-Without global `turbo`:
+### 3. Configure Environment Variables
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
+Configure the environment variables required by the frontend, backend, and database.
+
+Example database configuration:
+
+```env
+DATABASE_URL="postgresql://postgres:password@localhost:5432/companyos"
 ```
 
-### Develop
+Keep sensitive environment variables out of version control.
 
-To develop all apps and packages, run the following command:
+### 4. Configure the Database
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+After configuring Prisma and the database connection, run the appropriate database migration command:
 
-```sh
-cd my-turborepo
-turbo dev
+```bash
+pnpm --filter <database-package> prisma migrate dev
 ```
 
-Without global `turbo`, use your package manager:
+Replace the package filter with the actual database package configured in the monorepo.
 
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
+### 5. Start Development
+
+```bash
+pnpm dev
 ```
 
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+This starts the development applications configured in Turborepo.
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+---
 
-```sh
-turbo dev --filter=web
-```
+## Development Guidelines
 
-Without global `turbo`:
+CompanyOS aims to follow production-oriented software engineering practices.
 
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
+### Code Organization
+- Follow modular architecture.
+- Keep business logic separate from controllers.
+- Use reusable components and shared packages where appropriate.
+- Avoid unnecessary dependencies between modules.
 
-### Remote Caching
+### Security
+- Enforce server-side authorization.
+- Validate and sanitize incoming requests.
+- Protect organization-specific data.
+- Secure authentication and session handling.
+- Never expose sensitive environment variables.
+- Apply appropriate rate limiting to sensitive endpoints.
 
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
+### Database
+- Use Prisma migrations for schema changes.
+- Define appropriate indexes and constraints.
+- Use transactions for operations requiring atomicity.
+- Enforce tenant isolation in data access.
+- Avoid unnecessary database queries.
 
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
+### Maintainability
+- Use TypeScript consistently.
+- Follow SOLID and DRY principles.
+- Write meaningful tests.
+- Maintain consistent naming conventions.
+- Document important architectural decisions.
 
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
+---
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Roadmap
 
-```sh
-cd my-turborepo
-turbo login
-```
+CompanyOS is under active development.
 
-Without global `turbo`, use your package manager:
+The development roadmap is organized into the following phases:
 
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
+- [ ] **Phase 1 — Foundation**
+  - [ ] Monorepo configuration
+  - [ ] Frontend application setup
+  - [ ] Backend application setup
+  - [ ] Database configuration
+  - [ ] Initial project architecture
 
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
+- [ ] **Phase 2 — Authentication and Organizations**
+  - [ ] User registration
+  - [ ] Authentication
+  - [ ] Organization onboarding
+  - [ ] Organization membership
+  - [ ] Multi-tenant data isolation
 
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
+- [ ] **Phase 3 — Authorization**
+  - [ ] Custom role management
+  - [ ] Permission management
+  - [ ] Backend authorization guards
+  - [ ] Organization-level access policies
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+- [ ] **Phase 4 — Core Business Modules**
+  - [ ] Unified ticket management
+  - [ ] Ticket assignment and tracking
+  - [ ] Comments and activity history
+  - [ ] Dashboard
 
-```sh
-turbo link
-```
+- [ ] **Phase 5 — Quality and Production Readiness**
+  - [ ] Automated testing
+  - [ ] API documentation
+  - [ ] Security review
+  - [ ] Performance optimization
+  - [ ] Docker deployment
+  - [ ] Production deployment
 
-Without global `turbo`:
+---
 
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
+## Contributing
 
-## Useful Links
+Contributions, suggestions, and feedback are welcome.
 
-Learn more about the power of Turborepo:
+If you would like to contribute:
 
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+1. Fork the repository.
+2. Create a feature branch.
+3. Implement your changes.
+4. Write or update relevant tests.
+5. Submit a pull request.
+
+Please keep changes consistent with the project's architecture and development guidelines.
+
+---
+
+## License
+
+The project's license has not yet been established.
+
+---
+
+## Project Status
+
+**CompanyOS is currently under active development.**
+
+The initial focus is on establishing a scalable foundation, implementing secure multi-tenancy, and building the core organizational management capabilities.
+
+---
+
+**CompanyOS — One platform. Every business operation. Connected.**
