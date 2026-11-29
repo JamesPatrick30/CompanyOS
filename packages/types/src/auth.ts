@@ -8,3 +8,15 @@ export interface SignUpRequest{
     email: string;
     password: string;
 }
+
+// tokens names
+export interface TOKEN_NAMES {
+    ACCESS_TOKEN: 'accessToken';
+    REFRESH_TOKEN: 'refreshToken';
+};
+
+export interface JwtPayload {
+  sub: string;
+  email: string;
+  role: 'user' | 'admin';
+}

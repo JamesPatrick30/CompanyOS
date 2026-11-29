@@ -1,13 +1,57 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, UseGuards, Post, Res, Req } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { SignUpDto } from './dto/signUp.dto';
-
+import { ValidateUserDto } from './dto/validateUser.dto';
+import type { Response, Request } from 'express';
+import { getAuthCookieOptions } from './config/cookie.config';
+import { TOKEN_NAMES } from './interfaces/jwt-payload.interface';
+import { RefreshTokenGuard } from './guards/refresh.guard';
 @Controller('auth')
 export class AuthController {
     constructor(private authService: AuthService) {}
 
     @Post('register')
-    signUp(@Body() signUpDto: SignUpDto) {
+    async signUp(@Body() signUpDto: SignUpDto) {
         return this.authService.signUp(signUpDto);
+    }
+
+    @Post('login')
+    async login(@Body() validateUserDto: ValidateUserDto, @Res ({ passthrough: true }) res: Response) {
+        const tokens = await this.authService.validateUser(validateUserDto.email, validateUserDto.password);
+
+        res.cookie(
+            TOKEN_NAMES.ACCESS_TOKEN, 
+            tokens.accessToken, 
+            getAuthCookieOptions(15 * 60 * 1000) // 15 minutes expiration
+        );
+        res.cookie(
+            TOKEN_NAMES.REFRESH_TOKEN, 
+            tokens.refreshToken, 
+            getAuthCookieOptions(7 * 24 * 60 * 60 * 1000) // 7 days expiration
+        );
+
+        return tokens;
+    }
+
+    @UseGuards(RefreshTokenGuard)
+    @Post('refreshToken')
+    async refreshToken(@Res({ passthrough: true }) res: Response, @Req() req: Request) {
+        const payload = req.user as { userId: string; email: string; role: 'user' | 'admin' };
+        const tokens = await this.authService.generateTokens({
+            id: payload.userId,
+            email: payload.email,
+            role: payload.role,
+        });
+        res.cookie(
+            TOKEN_NAMES.ACCESS_TOKEN,
+            tokens.accessToken,
+            getAuthCookieOptions(15 * 60 * 1000) // 15 minutes expiration
+        );
+        res.cookie(
+            TOKEN_NAMES.REFRESH_TOKEN,
+            tokens.refreshToken,
+            getAuthCookieOptions(7 * 24 * 60 * 60 * 1000) // 7 days expiration
+        );
+        return tokens;
     }
 }
