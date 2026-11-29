@@ -29,7 +29,7 @@
       "cache": false
     },
     "dev": {
-      "dependsOn": ["^db:generate", "^db:migrate"],
+      "dependsOn": ["^db:generate"],
       "cache": false,
       "persistent": true
     }
