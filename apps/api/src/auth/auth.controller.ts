@@ -54,4 +54,27 @@ export class AuthController {
         );
         return tokens;
     }
+
+    @Post('logout')
+    async logout(
+        @Res({ passthrough: true }) response: Response,
+    ) {
+        response.clearCookie('access_token', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+        });
+
+        response.clearCookie('refresh_token', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            path: '/',
+        });
+
+        return {
+            message: 'Logout successful',
+        };
+    }
 }
