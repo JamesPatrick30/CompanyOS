@@ -59,14 +59,16 @@ export class AuthController {
     async logout(
         @Res({ passthrough: true }) response: Response,
     ) {
-        response.clearCookie('access_token', {
+        response.clearCookie(
+            TOKEN_NAMES.REFRESH_TOKEN, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
             path: '/',
         });
 
-        response.clearCookie('refresh_token', {
+        response.clearCookie(
+            TOKEN_NAMES.ACCESS_TOKEN, {
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'lax',
