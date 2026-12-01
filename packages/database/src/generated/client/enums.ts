@@ -9,7 +9,37 @@
 * 🟢 You can import this file directly.
 */
 
+export const InvitationStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED'
+} as const
+
+export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const MembershipStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  PENDING: 'PENDING'
+} as const
+
+export type MembershipStatus = (typeof MembershipStatus)[keyof typeof MembershipStatus]
+
+
+export const MembershipRole = {
+  ADMIN: 'ADMIN',
+  MEMBER: 'MEMBER'
+} as const
+
+export type MembershipRole = (typeof MembershipRole)[keyof typeof MembershipRole]
+
+
+export const CompanySize = {
+  SIZE_1_10: 'SIZE_1_10',
+  SIZE_10_50: 'SIZE_10_50',
+  SIZE_50_200: 'SIZE_50_200',
+  SIZE_200_PLUS: 'SIZE_200_PLUS'
+} as const
+
+export type CompanySize = (typeof CompanySize)[keyof typeof CompanySize]
