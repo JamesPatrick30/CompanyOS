@@ -3,13 +3,29 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { PrismaModule } from './prisma/prisma.module';
 import { UsersModule } from './users/users.module';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { OrganizationModule } from './organization/organization.module';
 import { RedisModule } from "@repo/redis";
 import { ApiRedisModule } from "./redis/redis.module";
+import { BullModule } from '@nestjs/bullmq';
+import { InvitationModule } from './invitation/invitation.module';
+
 @Module({
-  imports: [PrismaModule, UsersModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule, OrganizationModule, RedisModule, ApiRedisModule],
+  imports: [
+    BullModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        connection: {
+          host: config.getOrThrow<string>('REDIS_HOST'),
+          port: config.get<number>('REDIS_PORT', 6379),
+          password: config.get<string>('REDIS_PASSWORD'),
+          maxRetriesPerRequest: null,
+        },
+      }),
+    }),
+    PrismaModule, UsersModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule, OrganizationModule, RedisModule, ApiRedisModule, InvitationModule],
   controllers: [AppController],
   providers: [AppService],
 })

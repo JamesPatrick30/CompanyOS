@@ -6,4 +6,5 @@ allowBuilds:
   '@prisma/engines': false
   argon2: false
   esbuild: false
+  msgpackr-extract: false
   prisma: false
