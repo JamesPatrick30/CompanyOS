@@ -3,9 +3,10 @@ import { PrismaService } from '../prisma/prisma.service';
 import { Organization } from '@repo/database';
 import { CreateOrgDto } from './dto/createOrg.dto';
 import slugify from 'slugify';
+import { RedisService } from "../redis/redis.service";
 @Injectable()
 export class OrganizationService {
-    constructor(private readonly prisma: PrismaService) {}
+    constructor(private readonly prisma: PrismaService, private readonly redis: RedisService) {}
 
     async createOrganization(data: CreateOrgDto, createdBy: string): Promise<Organization> {
 
@@ -34,15 +35,35 @@ export class OrganizationService {
         });
     }
 
+
     async getOrganizationBySlug(slug: string): Promise<Organization | null> {
-        return await this.prisma.organization.findUnique({
+        const cachedOrg = await this.redis.get(`organization:${slug}`);
+        if (cachedOrg) {
+            console.log(`Cache hit for organization with slug: ${slug}`);
+            return JSON.parse(cachedOrg);
+        }
+
+        const org = await this.prisma.organization.findUnique({
             where: {
                 slug: slug,
             },
         });
+
+        if (org) {
+            await this.redis.set(`organization:${slug}`, JSON.stringify(org), 3600); // Cache for 1 hour
+        }
+        return org;
     }
 
     async getOrganizationByOwnerId(id: string): Promise<Organization> {
+        
+        const cachedOrg = await this.redis.get(`organization:owner:${id}`);
+        if (cachedOrg) {
+            console.log(`Cache hit for organization owned by user with id: ${id}`);
+            return JSON.parse(cachedOrg);
+        }
+
+
         const user = await this.prisma.user.findUnique({
             where: {
                 id: id,
@@ -51,10 +72,11 @@ export class OrganizationService {
                 createdOrganizations: true,
             },
         })
-
+        
         if (!user || user.createdOrganizations.length === 0) {
             throw new NotFoundException('No organization found for this user');
         }
+        await this.redis.set(`organization:owner:${id}`, JSON.stringify(user?.createdOrganizations[0]), 3600); // Cache for 1 hour
 
         return user.createdOrganizations[0];
     }

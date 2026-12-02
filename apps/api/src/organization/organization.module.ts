@@ -3,9 +3,10 @@ import { OrganizationService } from './organization.service';
 import { OrganizationController } from './organization.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { AuthModule } from '../auth/auth.module';
+import { ApiRedisModule } from "../redis/redis.module";
 @Module({
   providers: [OrganizationService],
   controllers: [OrganizationController],
-  imports: [PrismaModule, AuthModule]
+  imports: [PrismaModule, AuthModule, ApiRedisModule]
 })
 export class OrganizationModule {}
