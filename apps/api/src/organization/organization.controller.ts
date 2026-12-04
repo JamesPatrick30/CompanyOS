@@ -1,12 +1,16 @@
-import { Body, Controller, Get, Post, Param, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Param, UseGuards, NotFoundException } from '@nestjs/common';
 import { OrganizationService } from './organization.service';
 import { CreateOrgDto } from './dto/createOrg.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/user';
-import type { tokenPayload } from '../auth/interfaces/jwt-payload.interface';
+import type { onboardingTokenPayload, tokenPayload } from '../auth/interfaces/jwt-payload.interface';
+import { OnboardGuard } from '../auth/guards/onboard.guard';
+import { OnboardingUser } from '../common/decorators/onboarding';
+import { RedisService } from '../redis/redis.service';
+
 @Controller('organization')
 export class OrganizationController {
-    constructor(private readonly organizationService: OrganizationService) {}
+    constructor(private readonly organizationService: OrganizationService, private readonly redisService: RedisService) {}
 
     @UseGuards(JwtAuthGuard)
     @Post()
@@ -31,5 +35,10 @@ export class OrganizationController {
         return this.organizationService.getOrganizationByOwnerId(user.sub);
     }
 
+    @UseGuards(OnboardGuard)
+    @Post('onboard/create')
+    async getOnboardOrganizations(@Body() createOrgDto: CreateOrgDto, @OnboardingUser() user: onboardingTokenPayload) {
+        return this.organizationService.createOrganization(createOrgDto, user.sub);
+    }
 
 }

@@ -8,7 +8,7 @@ import { RedisService } from "../redis/redis.service";
 export class OrganizationService {
     constructor(private readonly prisma: PrismaService, private readonly redis: RedisService) {}
 
-    async createOrganization(data: CreateOrgDto, createdBy: string): Promise<Organization> {
+    async createOrganization(data: CreateOrgDto, createdBy: string): Promise<any> {
 
         const slug = await slugify(data.name, { lower: true, strict: true });
 
@@ -23,15 +23,23 @@ export class OrganizationService {
             throw new ConflictException('Organization with this slug already exists');
         }
 
-        return await this.prisma.organization.create({
+        return await this.prisma.$transaction(async (tx) => {
+            const organization = await tx.organization.create({
             data: {
-                createdByUserId: createdBy,
                 name: data.name,
                 slug: slug,
-                description: data.description? data.description : null,
-                industry: data.industry? data.industry : null,
-                companySize: data.companySize as Organization['companySize'] | undefined,
+                createdByUserId: createdBy,
             },
+            });
+
+            await tx.membership.create({
+                data: {
+                    userId: createdBy,
+                    organizationId: organization.organizationId,
+                    role: 'OWNER',
+                    status: 'ACTIVE',
+                },
+            });
         });
     }
 
@@ -80,4 +88,6 @@ export class OrganizationService {
 
         return user.createdOrganizations[0];
     }
+
+    
 }
