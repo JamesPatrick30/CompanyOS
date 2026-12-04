@@ -183,7 +183,7 @@ export type DepartmentWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
-  memberships?: Prisma.MembershipListRelationFilter
+  assignments?: Prisma.DepartmentMembershipListRelationFilter
 }
 
 export type DepartmentOrderByWithRelationInput = {
@@ -193,7 +193,7 @@ export type DepartmentOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   organization?: Prisma.OrganizationOrderByWithRelationInput
-  memberships?: Prisma.MembershipOrderByRelationAggregateInput
+  assignments?: Prisma.DepartmentMembershipOrderByRelationAggregateInput
 }
 
 export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
@@ -207,7 +207,7 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
-  memberships?: Prisma.MembershipListRelationFilter
+  assignments?: Prisma.DepartmentMembershipListRelationFilter
 }, "id" | "organizationId_name">
 
 export type DepartmentOrderByWithAggregationInput = {
@@ -238,7 +238,7 @@ export type DepartmentCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
-  memberships?: Prisma.MembershipCreateNestedManyWithoutDepartmentInput
+  assignments?: Prisma.DepartmentMembershipCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateInput = {
@@ -247,7 +247,7 @@ export type DepartmentUncheckedCreateInput = {
   organizationId: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutDepartmentInput
+  assignments?: Prisma.DepartmentMembershipUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUpdateInput = {
@@ -256,7 +256,7 @@ export type DepartmentUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
-  memberships?: Prisma.MembershipUpdateManyWithoutDepartmentNestedInput
+  assignments?: Prisma.DepartmentMembershipUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateInput = {
@@ -265,7 +265,7 @@ export type DepartmentUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutDepartmentNestedInput
+  assignments?: Prisma.DepartmentMembershipUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyInput = {
@@ -301,11 +301,6 @@ export type DepartmentOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type DepartmentNullableScalarRelationFilter = {
-  is?: Prisma.DepartmentWhereInput | null
-  isNot?: Prisma.DepartmentWhereInput | null
-}
-
 export type DepartmentOrganizationIdNameCompoundUniqueInput = {
   organizationId: string
   name: string
@@ -333,6 +328,11 @@ export type DepartmentMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type DepartmentScalarRelationFilter = {
+  is?: Prisma.DepartmentWhereInput
+  isNot?: Prisma.DepartmentWhereInput
 }
 
 export type DepartmentCreateNestedManyWithoutOrganizationInput = {
@@ -377,20 +377,18 @@ export type DepartmentUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.DepartmentScalarWhereInput | Prisma.DepartmentScalarWhereInput[]
 }
 
-export type DepartmentCreateNestedOneWithoutMembershipsInput = {
-  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutMembershipsInput, Prisma.DepartmentUncheckedCreateWithoutMembershipsInput>
-  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutMembershipsInput
+export type DepartmentCreateNestedOneWithoutAssignmentsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssignmentsInput, Prisma.DepartmentUncheckedCreateWithoutAssignmentsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssignmentsInput
   connect?: Prisma.DepartmentWhereUniqueInput
 }
 
-export type DepartmentUpdateOneWithoutMembershipsNestedInput = {
-  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutMembershipsInput, Prisma.DepartmentUncheckedCreateWithoutMembershipsInput>
-  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutMembershipsInput
-  upsert?: Prisma.DepartmentUpsertWithoutMembershipsInput
-  disconnect?: Prisma.DepartmentWhereInput | boolean
-  delete?: Prisma.DepartmentWhereInput | boolean
+export type DepartmentUpdateOneRequiredWithoutAssignmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutAssignmentsInput, Prisma.DepartmentUncheckedCreateWithoutAssignmentsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutAssignmentsInput
+  upsert?: Prisma.DepartmentUpsertWithoutAssignmentsInput
   connect?: Prisma.DepartmentWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutMembershipsInput, Prisma.DepartmentUpdateWithoutMembershipsInput>, Prisma.DepartmentUncheckedUpdateWithoutMembershipsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutAssignmentsInput, Prisma.DepartmentUpdateWithoutAssignmentsInput>, Prisma.DepartmentUncheckedUpdateWithoutAssignmentsInput>
 }
 
 export type DepartmentCreateWithoutOrganizationInput = {
@@ -398,7 +396,7 @@ export type DepartmentCreateWithoutOrganizationInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  memberships?: Prisma.MembershipCreateNestedManyWithoutDepartmentInput
+  assignments?: Prisma.DepartmentMembershipCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutOrganizationInput = {
@@ -406,7 +404,7 @@ export type DepartmentUncheckedCreateWithoutOrganizationInput = {
   name: string
   createdAt?: Date | string
   updatedAt?: Date | string
-  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutDepartmentInput
+  assignments?: Prisma.DepartmentMembershipUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutOrganizationInput = {
@@ -446,7 +444,7 @@ export type DepartmentScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Department"> | Date | string
 }
 
-export type DepartmentCreateWithoutMembershipsInput = {
+export type DepartmentCreateWithoutAssignmentsInput = {
   id?: string
   name: string
   createdAt?: Date | string
@@ -454,7 +452,7 @@ export type DepartmentCreateWithoutMembershipsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
 }
 
-export type DepartmentUncheckedCreateWithoutMembershipsInput = {
+export type DepartmentUncheckedCreateWithoutAssignmentsInput = {
   id?: string
   name: string
   organizationId: string
@@ -462,23 +460,23 @@ export type DepartmentUncheckedCreateWithoutMembershipsInput = {
   updatedAt?: Date | string
 }
 
-export type DepartmentCreateOrConnectWithoutMembershipsInput = {
+export type DepartmentCreateOrConnectWithoutAssignmentsInput = {
   where: Prisma.DepartmentWhereUniqueInput
-  create: Prisma.XOR<Prisma.DepartmentCreateWithoutMembershipsInput, Prisma.DepartmentUncheckedCreateWithoutMembershipsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutAssignmentsInput, Prisma.DepartmentUncheckedCreateWithoutAssignmentsInput>
 }
 
-export type DepartmentUpsertWithoutMembershipsInput = {
-  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutMembershipsInput, Prisma.DepartmentUncheckedUpdateWithoutMembershipsInput>
-  create: Prisma.XOR<Prisma.DepartmentCreateWithoutMembershipsInput, Prisma.DepartmentUncheckedCreateWithoutMembershipsInput>
+export type DepartmentUpsertWithoutAssignmentsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutAssignmentsInput, Prisma.DepartmentUncheckedUpdateWithoutAssignmentsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutAssignmentsInput, Prisma.DepartmentUncheckedCreateWithoutAssignmentsInput>
   where?: Prisma.DepartmentWhereInput
 }
 
-export type DepartmentUpdateToOneWithWhereWithoutMembershipsInput = {
+export type DepartmentUpdateToOneWithWhereWithoutAssignmentsInput = {
   where?: Prisma.DepartmentWhereInput
-  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutMembershipsInput, Prisma.DepartmentUncheckedUpdateWithoutMembershipsInput>
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutAssignmentsInput, Prisma.DepartmentUncheckedUpdateWithoutAssignmentsInput>
 }
 
-export type DepartmentUpdateWithoutMembershipsInput = {
+export type DepartmentUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -486,7 +484,7 @@ export type DepartmentUpdateWithoutMembershipsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
 }
 
-export type DepartmentUncheckedUpdateWithoutMembershipsInput = {
+export type DepartmentUncheckedUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
@@ -506,7 +504,7 @@ export type DepartmentUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  memberships?: Prisma.MembershipUpdateManyWithoutDepartmentNestedInput
+  assignments?: Prisma.DepartmentMembershipUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
@@ -514,7 +512,7 @@ export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutDepartmentNestedInput
+  assignments?: Prisma.DepartmentMembershipUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutOrganizationInput = {
@@ -530,11 +528,11 @@ export type DepartmentUncheckedUpdateManyWithoutOrganizationInput = {
  */
 
 export type DepartmentCountOutputType = {
-  memberships: number
+  assignments: number
 }
 
 export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  memberships?: boolean | DepartmentCountOutputTypeCountMembershipsArgs
+  assignments?: boolean | DepartmentCountOutputTypeCountAssignmentsArgs
 }
 
 /**
@@ -550,8 +548,8 @@ export type DepartmentCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
 /**
  * DepartmentCountOutputType without action
  */
-export type DepartmentCountOutputTypeCountMembershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.MembershipWhereInput
+export type DepartmentCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DepartmentMembershipWhereInput
 }
 
 
@@ -562,7 +560,7 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdAt?: boolean
   updatedAt?: boolean
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  memberships?: boolean | Prisma.Department$membershipsArgs<ExtArgs>
+  assignments?: boolean | Prisma.Department$assignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["department"]>
 
@@ -595,7 +593,7 @@ export type DepartmentSelectScalar = {
 export type DepartmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "organizationId" | "createdAt" | "updatedAt", ExtArgs["result"]["department"]>
 export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
-  memberships?: boolean | Prisma.Department$membershipsArgs<ExtArgs>
+  assignments?: boolean | Prisma.Department$assignmentsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DepartmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -609,7 +607,7 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "Department"
   objects: {
     organization: Prisma.$OrganizationPayload<ExtArgs>
-    memberships: Prisma.$MembershipPayload<ExtArgs>[]
+    assignments: Prisma.$DepartmentMembershipPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1012,7 +1010,7 @@ readonly fields: DepartmentFieldRefs;
 export interface Prisma__DepartmentClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  memberships<T extends Prisma.Department$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  assignments<T extends Prisma.Department$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1448,27 +1446,27 @@ export type DepartmentDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
 }
 
 /**
- * Department.memberships
+ * Department.assignments
  */
-export type Department$membershipsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Department$assignmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
-   * Select specific fields to fetch from the Membership
+   * Select specific fields to fetch from the DepartmentMembership
    */
-  select?: Prisma.MembershipSelect<ExtArgs> | null
+  select?: Prisma.DepartmentMembershipSelect<ExtArgs> | null
   /**
-   * Omit specific fields from the Membership
+   * Omit specific fields from the DepartmentMembership
    */
-  omit?: Prisma.MembershipOmit<ExtArgs> | null
+  omit?: Prisma.DepartmentMembershipOmit<ExtArgs> | null
   /**
    * Choose, which related nodes to fetch as well
    */
-  include?: Prisma.MembershipInclude<ExtArgs> | null
-  where?: Prisma.MembershipWhereInput
-  orderBy?: Prisma.MembershipOrderByWithRelationInput | Prisma.MembershipOrderByWithRelationInput[]
-  cursor?: Prisma.MembershipWhereUniqueInput
+  include?: Prisma.DepartmentMembershipInclude<ExtArgs> | null
+  where?: Prisma.DepartmentMembershipWhereInput
+  orderBy?: Prisma.DepartmentMembershipOrderByWithRelationInput | Prisma.DepartmentMembershipOrderByWithRelationInput[]
+  cursor?: Prisma.DepartmentMembershipWhereUniqueInput
   take?: number
   skip?: number
-  distinct?: Prisma.MembershipScalarFieldEnum | Prisma.MembershipScalarFieldEnum[]
+  distinct?: Prisma.DepartmentMembershipScalarFieldEnum | Prisma.DepartmentMembershipScalarFieldEnum[]
 }
 
 /**

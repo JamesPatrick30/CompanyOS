@@ -64,3 +64,8 @@ export type Department = Prisma.DepartmentModel
  * 
  */
 export type Invitation = Prisma.InvitationModel
+/**
+ * Model DepartmentMembership
+ * 
+ */
+export type DepartmentMembership = Prisma.DepartmentMembershipModel

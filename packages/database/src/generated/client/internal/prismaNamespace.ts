@@ -401,7 +401,8 @@ export const ModelName = {
   Organization: 'Organization',
   Membership: 'Membership',
   Department: 'Department',
-  Invitation: 'Invitation'
+  Invitation: 'Invitation',
+  DepartmentMembership: 'DepartmentMembership'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "organization" | "membership" | "department" | "invitation"
+    modelProps: "user" | "organization" | "membership" | "department" | "invitation" | "departmentMembership"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -791,6 +792,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    DepartmentMembership: {
+      payload: Prisma.$DepartmentMembershipPayload<ExtArgs>
+      fields: Prisma.DepartmentMembershipFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DepartmentMembershipFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DepartmentMembershipFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>
+        }
+        findFirst: {
+          args: Prisma.DepartmentMembershipFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DepartmentMembershipFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>
+        }
+        findMany: {
+          args: Prisma.DepartmentMembershipFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>[]
+        }
+        create: {
+          args: Prisma.DepartmentMembershipCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>
+        }
+        createMany: {
+          args: Prisma.DepartmentMembershipCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DepartmentMembershipCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>[]
+        }
+        delete: {
+          args: Prisma.DepartmentMembershipDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>
+        }
+        update: {
+          args: Prisma.DepartmentMembershipUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>
+        }
+        deleteMany: {
+          args: Prisma.DepartmentMembershipDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DepartmentMembershipUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DepartmentMembershipUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>[]
+        }
+        upsert: {
+          args: Prisma.DepartmentMembershipUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepartmentMembershipPayload>
+        }
+        aggregate: {
+          args: Prisma.DepartmentMembershipAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDepartmentMembership>
+        }
+        groupBy: {
+          args: Prisma.DepartmentMembershipGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentMembershipGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DepartmentMembershipCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepartmentMembershipCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -834,7 +909,7 @@ export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
   name: 'name',
-  password: 'password',
+  passwordHash: 'passwordHash',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -863,7 +938,6 @@ export const MembershipScalarFieldEnum = {
   organizationId: 'organizationId',
   role: 'role',
   status: 'status',
-  departmentId: 'departmentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -887,13 +961,28 @@ export const InvitationScalarFieldEnum = {
   email: 'email',
   organizationId: 'organizationId',
   invitedByUserId: 'invitedByUserId',
+  tokenHash: 'tokenHash',
   status: 'status',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
   membershipId: 'membershipId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
+
+
+export const DepartmentMembershipScalarFieldEnum = {
+  id: 'id',
+  membershipId: 'membershipId',
+  departmentId: 'departmentId',
+  role: 'role',
+  createdAt: 'createdAt'
+} as const
+
+export type DepartmentMembershipScalarFieldEnum = (typeof DepartmentMembershipScalarFieldEnum)[keyof typeof DepartmentMembershipScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1007,6 +1096,20 @@ export type EnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'InvitationStatus[]'
  */
 export type ListEnumInvitationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InvitationStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DepartmentRole'
+ */
+export type EnumDepartmentRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepartmentRole'>
+    
+
+
+/**
+ * Reference to a field of type 'DepartmentRole[]'
+ */
+export type ListEnumDepartmentRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepartmentRole[]'>
     
 
 
@@ -1179,6 +1282,7 @@ export type GlobalOmitConfig = {
   membership?: Prisma.MembershipOmit
   department?: Prisma.DepartmentOmit
   invitation?: Prisma.InvitationOmit
+  departmentMembership?: Prisma.DepartmentMembershipOmit
 }
 
 /* Types for Logging */

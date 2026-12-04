@@ -9,30 +9,42 @@
 * 🟢 You can import this file directly.
 */
 
-export const InvitationStatus = {
-  PENDING: 'PENDING',
-  ACCEPTED: 'ACCEPTED',
-  DECLINED: 'DECLINED'
-} as const
-
-export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
-
-
-export const MembershipStatus = {
-  ACTIVE: 'ACTIVE',
-  INACTIVE: 'INACTIVE',
-  PENDING: 'PENDING'
-} as const
-
-export type MembershipStatus = (typeof MembershipStatus)[keyof typeof MembershipStatus]
-
-
 export const MembershipRole = {
+  OWNER: 'OWNER',
   ADMIN: 'ADMIN',
   MEMBER: 'MEMBER'
 } as const
 
 export type MembershipRole = (typeof MembershipRole)[keyof typeof MembershipRole]
+
+
+export const MembershipStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+  PENDING: 'PENDING',
+  SUSPENDED: 'SUSPENDED'
+} as const
+
+export type MembershipStatus = (typeof MembershipStatus)[keyof typeof MembershipStatus]
+
+
+export const DepartmentRole = {
+  MANAGER: 'MANAGER',
+  LEAD: 'LEAD',
+  MEMBER: 'MEMBER'
+} as const
+
+export type DepartmentRole = (typeof DepartmentRole)[keyof typeof DepartmentRole]
+
+
+export const InvitationStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  DECLINED: 'DECLINED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type InvitationStatus = (typeof InvitationStatus)[keyof typeof InvitationStatus]
 
 
 export const CompanySize = {

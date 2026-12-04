@@ -12,21 +12,18 @@ datasource db {
 // ==========================================
 
 model User {
-  id       String @id @default(uuid())
-  email    String @unique
-  name     String
-  password String
+  id           String   @id @default(uuid())
+  email        String   @unique
+  name         String
+  passwordHash String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  // Organizations
   memberships Membership[]
 
-  // Organizations created by this user
   createdOrganizations Organization[] @relation("OrganizationCreator")
 
-  // Invitations sent by this user
   sentInvitations Invitation[] @relation("InvitationInviter")
 }
 
@@ -76,25 +73,33 @@ model Membership {
   role   MembershipRole
   status MembershipStatus @default(ACTIVE)
 
-  departmentId String?
+  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+
+  organization Organization @relation(fields: [organizationId],references: [organizationId],onDelete: Cascade)
+
+  departmentAssignments DepartmentMembership[]
+
+  invitation Invitation? @relation("InvitationMembership")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  organization Organization @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
-
-  department Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-
-  invitation Invitation? @relation("InvitationMembership")
-
-  // A user can only have one membership per organization
   @@unique([userId, organizationId])
-  @@index([organizationId])
-  @@index([userId])
-  @@index([departmentId])
   @@index([organizationId, status])
+  @@index([userId])
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INACTIVE
+  PENDING
+  SUSPENDED
 }
 
 // ==========================================
@@ -106,9 +111,9 @@ model Department {
   name           String
   organizationId String
 
-  organization Organization @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId],references: [organizationId],onDelete: Cascade)
 
-  memberships Membership[]
+  assignments DepartmentMembership[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -127,25 +132,51 @@ model Invitation {
   organizationId  String
   invitedByUserId String
 
+  tokenHash String @unique
+
   status InvitationStatus @default(PENDING)
 
-  // Linked after invitation acceptance
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  revokedAt  DateTime?
+
   membershipId String? @unique
+
+  organization Organization @relation(fields: [organizationId],references: [organizationId],onDelete: Cascade)
+
+  invitedBy User @relation("InvitationInviter",fields: [invitedByUserId],references: [id],onDelete: Restrict)
+
+  membership Membership? @relation("InvitationMembership",fields: [membershipId],references: [id],onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  organization Organization @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
-
-  invitedBy User @relation("InvitationInviter", fields: [invitedByUserId], references: [id], onDelete: Restrict)
-
-  membership Membership? @relation("InvitationMembership", fields: [membershipId], references: [id], onDelete: SetNull)
-
-  @@unique([organizationId, email])
-  @@index([invitedByUserId])
   @@index([organizationId, status])
+  @@index([email])
 }
 
+model DepartmentMembership {
+  id           String @id @default(uuid())
+  membershipId String
+  departmentId String
+
+  role DepartmentRole @default(MEMBER)
+
+  membership Membership @relation(fields: [membershipId],references: [id],onDelete: Cascade)
+
+  department Department @relation(fields: [departmentId],references: [id],onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([membershipId, departmentId])
+  @@index([departmentId])
+}
+
+enum DepartmentRole {
+  MANAGER
+  LEAD
+  MEMBER
+}
 // ==========================================
 // ENUMS
 // ==========================================
@@ -154,18 +185,8 @@ enum InvitationStatus {
   PENDING
   ACCEPTED
   DECLINED
-}
-
-enum MembershipStatus {
-  ACTIVE
-  INACTIVE
-  PENDING
-}
-
-enum MembershipRole {
-  ADMIN
-  MEMBER
-}
+  REVOKED
+} 
 
 enum CompanySize {
   SIZE_1_10

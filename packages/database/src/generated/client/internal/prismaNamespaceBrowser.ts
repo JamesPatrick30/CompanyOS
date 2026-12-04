@@ -55,7 +55,8 @@ export const ModelName = {
   Organization: 'Organization',
   Membership: 'Membership',
   Department: 'Department',
-  Invitation: 'Invitation'
+  Invitation: 'Invitation',
+  DepartmentMembership: 'DepartmentMembership'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -78,7 +79,7 @@ export const UserScalarFieldEnum = {
   id: 'id',
   email: 'email',
   name: 'name',
-  password: 'password',
+  passwordHash: 'passwordHash',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -107,7 +108,6 @@ export const MembershipScalarFieldEnum = {
   organizationId: 'organizationId',
   role: 'role',
   status: 'status',
-  departmentId: 'departmentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -131,13 +131,28 @@ export const InvitationScalarFieldEnum = {
   email: 'email',
   organizationId: 'organizationId',
   invitedByUserId: 'invitedByUserId',
+  tokenHash: 'tokenHash',
   status: 'status',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
   membershipId: 'membershipId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
+
+
+export const DepartmentMembershipScalarFieldEnum = {
+  id: 'id',
+  membershipId: 'membershipId',
+  departmentId: 'departmentId',
+  role: 'role',
+  createdAt: 'createdAt'
+} as const
+
+export type DepartmentMembershipScalarFieldEnum = (typeof DepartmentMembershipScalarFieldEnum)[keyof typeof DepartmentMembershipScalarFieldEnum]
 
 
 export const SortOrder = {
