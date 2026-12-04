@@ -1,5 +1,6 @@
 export interface EmailJobData {
   invitationId: string;
-  email: string;
-  name: string;
+  to: string;
+  subject: string;
+  html: string;
 }
