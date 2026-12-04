@@ -8,7 +8,8 @@ import { RedisModule } from "@repo/redis";
 import { EmailModule } from './email/email.module';
 
 @Module({
-  imports: [BullModule.forRootAsync({
+  imports: [
+    BullModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
