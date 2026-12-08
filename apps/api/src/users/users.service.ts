@@ -15,22 +15,16 @@ export class UsersService {
     return createdUser;
   }
 
-  async findUserByEmail(email: string): Promise<{ id: string; name: string; email: string; role: 'OWNER' | 'ADMIN' | 'MEMBER', passwordHash: string } > {
+  async findUserByEmail(email: string): Promise<{ id: string; name: string; email: string, passwordHash: string } | null> {
     const user = await this.prisma.user.findUnique({
       where: { email },
       select: { id: true, name: true, email: true, passwordHash: true },
     });
 
     if (!user) {
-        throw new NotFoundException(`User with email ${email} not found`);
+      return null; // Return null if the user is not found
     }
-
-    const role = await this.prisma.membership.findFirst({
-      where: { userId: user.id },
-      select: { role: true },
-    });
-
-    return { id: user.id, name: user.name, email: user.email, role: role?.role || 'MEMBER', passwordHash: user.passwordHash }; // Assuming role is 'admin' for this example. Adjust as necessary.
+    return user; // Default role to 'MEMBER' for now
   }
   
 }
