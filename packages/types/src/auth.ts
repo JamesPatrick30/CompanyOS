@@ -17,8 +17,7 @@ export interface TOKEN_NAMES {
 
 export interface JwtPayload {
   sub: string;
-  email: string;
-  role: 'OWNER' | 'ADMIN' | 'MEMBER';
+  role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
 }
 
 export interface LoginResponse {
