@@ -9,13 +9,14 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 import { RefreshTokenStrategy } from './strategies/refreshToken.strategy';
 import { PrismaModule } from '../prisma/prisma.module';
 import { OnboardStrategy } from './strategies/onboard.strategy';
-
+import { CommonModule } from '../common/common.module';
 import { ApiRedisModule } from "../redis/redis.module";
 import { ConfigModule } from '@nestjs/config';
+import { MembershipsModule } from '../memberships/memberships.module';
 @Module({
   providers: [AuthService, JwtStrategy, RefreshTokenStrategy, OnboardStrategy],
   controllers: [AuthController],
-  imports: [UsersModule, PassportModule, JwtModule.register({}), PrismaModule, ApiRedisModule, ConfigModule],
+  imports: [CommonModule, MembershipsModule, UsersModule, PassportModule, JwtModule.register({}), PrismaModule, ApiRedisModule, ConfigModule],
   exports: [AuthService],
 })
 export class AuthModule {}

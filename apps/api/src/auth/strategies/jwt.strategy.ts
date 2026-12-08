@@ -1,14 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
-import {  tokenPayload } from '../interfaces/jwt-payload.interface';
+import {  AccessTokenPayload } from '../interfaces/jwt-payload.interface';
 import { TOKEN_NAMES } from '../interfaces/jwt-payload.interface';
-
+import { RedisService } from '../../redis/redis.service';
+import { CacheKeysService } from '../../common/keys/cache-keys.service';
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(configService: ConfigService) {
+  constructor(configService: ConfigService,
+    private readonly redisService: RedisService,
+    private readonly cacheKeys: CacheKeysService
+  ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
         (request) => request?.cookies?.[TOKEN_NAMES.ACCESS_TOKEN] ?? null,
@@ -20,11 +24,23 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: tokenPayload): Promise<tokenPayload> {
+  async validate(payload: AccessTokenPayload): Promise<AccessTokenPayload> {
+
+    const sid = payload.sid;
+
+    // Check if the sid exists in Redis
+    const isSessionValid = await this.redisService.get(this.cacheKeys.sessionKey(sid));
+
+    if (!isSessionValid) {
+      throw new UnauthorizedException('Invalid or expired session');
+    }
+
     return {
       sub: payload.sub,
-      email: payload.email,
+      sid: payload.sid,
       role: payload.role,
+      organizationId: payload.organizationId,
+      membershipId: payload.membershipId,
     };
   }
 }
