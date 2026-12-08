@@ -1,4 +1,9 @@
+
 @import "tailwindcss";
+
+/* ========================================
+   GLOBAL RESET
+======================================== */
 
 * {
   box-sizing: border-box;
@@ -7,4 +12,176 @@
 html,
 body {
   min-height: 100%;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========================================
+   COMPANYOS THEME TOKENS
+   Modern Professional
+======================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Base */
+  --background: #f5f7fa;
+  --foreground: #202938;
+
+  /* Surfaces */
+  --card: #ffffff;
+  --popover: #ffffff;
+  --sidebar: #ffffff;
+  --muted: #f1f4f8;
+  --muted-foreground: #718096;
+
+  /* Borders */
+  --border: #e5eaf0;
+  --input: #e2e8f0;
+  --ring: #4779e8;
+
+  /* Brand */
+  --primary: #4779e8;
+  --primary-foreground: #ffffff;
+  --primary-hover: #3566d5;
+  --secondary: #eaf0ff;
+  --secondary-foreground: #315fc0;
+
+  /* Accent */
+  --accent: #edf2ff;
+  --accent-foreground: #315fc0;
+
+  /* Status */
+  --success: #16a36a;
+  --success-background: #e8f7ef;
+
+  --warning: #d99528;
+  --warning-background: #fff5df;
+
+  --destructive: #dc5656;
+  --destructive-background: #fff0f0;
+
+  --info: #4789d8;
+  --info-background: #eaf3ff;
+
+  /* Radius */
+  --radius: 0.625rem;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.04);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.06);
+  --shadow-lg: 0 12px 32px rgb(15 23 42 / 0.08);
+}
+
+/* ========================================
+   DARK THEME
+======================================== */
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --background: #0d1320;
+  --foreground: #e8edf5;
+
+  --card: #151e2d;
+  --popover: #192334;
+  --sidebar: #111a29;
+  --muted: #202c3d;
+  --muted-foreground: #94a3b8;
+
+  --border: #29374a;
+  --input: #344258;
+  --ring: #6b94f5;
+
+  --primary: #6b94f5;
+  --primary-foreground: #ffffff;
+  --primary-hover: #83a5fa;
+  --secondary: #243453;
+  --secondary-foreground: #a8c1ff;
+
+  --accent: #202f4b;
+  --accent-foreground: #a8c1ff;
+
+  --success: #36c58a;
+  --success-background: #153a30;
+
+  --warning: #efb653;
+  --warning-background: #42351f;
+
+  --destructive: #f07878;
+  --destructive-background: #442626;
+
+  --info: #70a9ed;
+  --info-background: #1d3551;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.15);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.2);
+  --shadow-lg: 0 12px 32px rgb(0 0 0 / 0.3);
+}
+
+/* ========================================
+   INTERACTIONS
+======================================== */
+
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a {
+  transition:
+    color 150ms ease,
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    opacity 150ms ease;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+::selection {
+  background: var(--primary);
+  color: white;
+}
+
+/* ========================================
+   ACCESSIBILITY
+======================================== */
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
