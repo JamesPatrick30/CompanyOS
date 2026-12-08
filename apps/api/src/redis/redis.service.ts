@@ -23,7 +23,7 @@ export class RedisService {
     return this.redis.get(key);
   }
 
-  async delete(key: string) {
+  async del(key: string) {
     return this.redis.del(key);
   }
 

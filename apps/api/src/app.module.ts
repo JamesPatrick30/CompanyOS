@@ -11,6 +11,8 @@ import { ApiRedisModule } from "./redis/redis.module";
 import { BullModule } from '@nestjs/bullmq';
 import { InvitationModule } from './invitation/invitation.module';
 import { DepartmentModule } from './department/department.module';
+import { MembershipsModule } from './memberships/memberships.module';
+import { CommonModule } from './common/common.module';
 
 @Module({
   imports: [
@@ -26,7 +28,7 @@ import { DepartmentModule } from './department/department.module';
         },
       }),
     }),
-    PrismaModule, UsersModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule, OrganizationModule, RedisModule, ApiRedisModule, InvitationModule, DepartmentModule],
+    PrismaModule, UsersModule, ConfigModule.forRoot({ isGlobal: true }), AuthModule, OrganizationModule, RedisModule, ApiRedisModule, InvitationModule, DepartmentModule, MembershipsModule, CommonModule],
   controllers: [AppController],
   providers: [AppService],
 })

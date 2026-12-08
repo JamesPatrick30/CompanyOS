@@ -1,8 +1,8 @@
 import { createParamDecorator, ExecutionContext } from "@nestjs/common";
-import type { onboardingTokenPayload } from "../../auth/interfaces/jwt-payload.interface";
+import type { OnboardingTokenPayload } from "../../auth/interfaces/jwt-payload.interface";
 
 export const OnboardingUser = createParamDecorator(
-  (_data: unknown, ctx: ExecutionContext): onboardingTokenPayload => {
+  (_data: unknown, ctx: ExecutionContext): OnboardingTokenPayload => {
     const request = ctx.switchToHttp().getRequest();
 
     return request.user;
