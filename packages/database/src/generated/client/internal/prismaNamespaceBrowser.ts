@@ -95,6 +95,7 @@ export const OrganizationScalarFieldEnum = {
   industry: 'industry',
   companySize: 'companySize',
   createdByUserId: 'createdByUserId',
+  isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -119,6 +120,7 @@ export const DepartmentScalarFieldEnum = {
   id: 'id',
   name: 'name',
   organizationId: 'organizationId',
+  isActive: 'isActive',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -136,7 +138,9 @@ export const InvitationScalarFieldEnum = {
   expiresAt: 'expiresAt',
   acceptedAt: 'acceptedAt',
   revokedAt: 'revokedAt',
+  role: 'role',
   membershipId: 'membershipId',
+  departmentId: 'departmentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

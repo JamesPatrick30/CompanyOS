@@ -43,6 +43,7 @@ model Organization {
 
   createdByUserId String
 
+  isActive Boolean @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -100,6 +101,7 @@ enum MembershipStatus {
   INACTIVE
   PENDING
   SUSPENDED
+  TERMINATED
 }
 
 // ==========================================
@@ -115,6 +117,10 @@ model Department {
 
   assignments DepartmentMembership[]
 
+  isActive Boolean @default(true)
+
+  invitations Invitation[]
+  
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -140,13 +146,17 @@ model Invitation {
   acceptedAt DateTime?
   revokedAt  DateTime?
 
+  role MembershipRole
   membershipId String? @unique
 
+  departmentId String
   organization Organization @relation(fields: [organizationId],references: [organizationId],onDelete: Cascade)
 
   invitedBy User @relation("InvitationInviter",fields: [invitedByUserId],references: [id],onDelete: Restrict)
 
   membership Membership? @relation("InvitationMembership",fields: [membershipId],references: [id],onDelete: SetNull)
+
+  department Department @relation(fields: [departmentId],references: [id],onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
