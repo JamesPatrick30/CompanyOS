@@ -15,7 +15,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
-        (request) => request?.cookies?.[TOKEN_NAMES.ACCESS_TOKEN] ?? null,
+        (request) => {
+          return request?.cookies?.[TOKEN_NAMES.ACCESS_TOKEN] ?? null;
+        },
       ]),
       ignoreExpiration: false,
       secretOrKey: configService.getOrThrow<string>(

@@ -9,6 +9,14 @@ import { RedisService } from '../redis/redis.service';
 
 import { CacheKeysService} from '../common/keys/cache-keys.service';
 import { MembershipsService } from '../memberships/memberships.service';
+
+interface TokensPayload {
+    id: string;
+    role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
+    organizationId: string;
+    membershipId: string;
+    sid: string;
+}
 @Injectable()
 export class AuthService {
     constructor(
@@ -163,7 +171,7 @@ export class AuthService {
         const sid = Math.random().toString(36).substring(2, 15); // Generate a random session ID
 
         // Store the session ID in Redis with the specified TTL
-        const tokensPayload = {
+        const tokensPayload:TokensPayload = {
             id: userId,
             role: membership.role, // You might want to fetch the user's role from the database
             organizationId: membership.organizationId, // You might want to fetch the user's organizationId from the database
@@ -171,14 +179,14 @@ export class AuthService {
             sid: sid,
         }
 
-        await this.redisService.set(this.cacheKeys.sessionKey(sid), tokensPayload.toString(), cacheTTL);
+        await this.redisService.set(this.cacheKeys.sessionKey(sid), JSON.stringify(tokensPayload) , cacheTTL);
 
         // Generate access and refresh tokens with the session ID
         const { accessToken, refreshToken } = await this.generateTokens(tokensPayload);
         return { accessToken, refreshToken, slug: membership.slug };
     }
 
-    async getSessionPayload(sid: string): Promise<{ userId: string; role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD'; organizationId: string, membershipId: string }> {
+    async getSessionPayload(sid: string): Promise<TokensPayload> {
         const sessionData = await this.redisService.get(this.cacheKeys.sessionKey(sid));
 
         if (!sessionData) {

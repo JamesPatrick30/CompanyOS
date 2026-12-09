@@ -18,7 +18,7 @@ export function signUp(data: SignUpRequest) {
         '/auth/register',
         {
             method: 'POST',
-            body: data,
+            body: JSON.stringify(data),
         },
     );
 }

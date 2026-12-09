@@ -37,7 +37,6 @@ export class AuthController {
             getAuthCookieOptions(15 * 60 * 1000),
         );
 
-        console.log('Onboarding token generated:', onboardingToken);
         
         if (!isChoosingMembership) {
             return {
@@ -61,10 +60,16 @@ export class AuthController {
         @OnboardingUser() onboardingUser: OnboardingTokenPayload, 
         @Res({ passthrough: true }) res: Response,
     ): Promise<ChooseMembershipResponse> {
+
         // Implement the logic for choosing a membership
 
         const Cache_TTL: number = 7 * 24 * 60 * 60 * 1000; // 7 days in milliseconds
         const { accessToken, refreshToken, slug } = await this.authService.chooseMembership(onboardingUser.sub, membershipId, Cache_TTL);
+
+        res.clearCookie(
+            TOKEN_NAMES.ONBOARDING_TOKEN,
+            getAuthCookieOptions(0),
+        );
 
         res.cookie(
             TOKEN_NAMES.ACCESS_TOKEN,
@@ -89,7 +94,7 @@ export class AuthController {
     async refreshToken(@Res({ passthrough: true }) res: Response, @Req() req: Request, @CurrentUserRefresh() user: RefreshTokenPayload) {
         const payload = await this.authService.getSessionPayload(user.sid);
         const tokens = await this.authService.generateTokens({
-            id: payload.userId,
+            id: payload.id,
             role: payload.role,
             organizationId: payload.organizationId,
             membershipId: payload.membershipId,
