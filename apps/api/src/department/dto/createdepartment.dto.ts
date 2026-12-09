@@ -4,8 +4,4 @@ export class CreateDepartmentDto implements CreateDepartmentDtoType {
     @IsString()
     @IsNotEmpty()
     name!: string;
-
-    @IsString()
-    @IsNotEmpty()
-    organizationId!: string;
 }

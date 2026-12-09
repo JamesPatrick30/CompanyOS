@@ -1,59 +1,136 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { MembershipsService } from '../memberships/memberships.service';
+import type { GetDepartmentResponse } from '@repo/types';
+
+import { Prisma } from '@repo/database';
 @Injectable()
 export class DepartmentService {
   constructor(private readonly prismaService: PrismaService, private readonly membershipService: MembershipsService) {}
 
+
+  private isUniqueConstraintError(error: unknown): boolean {
+    return (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    );
+  }
   // create a new department
-    async createDepartment(name: string, organizationId: string, ownerId: string) {
+    private generateUniqueName(
+      requestedName: string,
+      existingNames: string[],
+    ): string {
+      const names = new Set(
+        existingNames.map((name) => name.toLowerCase()),
+      );
 
-      const isOwner = await this.membershipService.validateMembership(ownerId, organizationId);
-
-      if (!isOwner) {
-        throw new ConflictException('You are not a member of this organization');
+      if (!names.has(requestedName.toLowerCase())) {
+        return requestedName;
       }
 
-      const isAuthorized = await this.prismaService.organization.findFirst({
+      let suffix = 2;
+
+      while (names.has(`${requestedName} (${suffix})`.toLowerCase())) {
+        suffix++;
+      }
+
+      return `${requestedName} (${suffix})`;
+    }
+
+    async createDepartment(
+      name: string,
+      organizationId: string,
+      ownerId: string,
+    ) {
+      const normalizedName = name.trim();
+
+      if (!normalizedName) {
+        throw new ConflictException('Department name cannot be empty');
+      }
+
+      // 1. Validate membership
+      const isMember = await this.membershipService.validateMembership(
+        ownerId,
+        organizationId,
+      );
+
+      if (!isMember) {
+        throw new ForbiddenException(
+          'You are not a member of this organization',
+        );
+      }
+
+      // 2. Validate organization and ownership
+      const organization = await this.prismaService.organization.findFirst({
         where: {
-          organizationId: organizationId,
+          organizationId,
           isActive: true,
         },
         select: {
           createdByUserId: true,
         },
       });
-      if (!isAuthorized) {
+
+      if (!organization) {
         throw new NotFoundException('Organization not found or not active');
       }
 
-      if (isAuthorized.createdByUserId !== ownerId) {
-        throw new ConflictException('You are not the owner of this organization');
+      if (organization.createdByUserId !== ownerId) {
+        throw new ForbiddenException(
+          'You are not authorized to create departments',
+        );
       }
 
-        const existingDepartment = await this.prismaService.department.count({
+      // 3. Retry if another request creates the same name concurrently
+      for (let attempt = 0; attempt < 5; attempt++) {
+        const existingDepartments =
+          await this.prismaService.department.findMany({
             where: {
-                name,
-                organizationId,
+              organizationId,
+              OR: [
+                {
+                  name: {
+                    equals: normalizedName,
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  name: {
+                    startsWith: `${normalizedName} (`,
+                    mode: 'insensitive',
+                  },
+                },
+              ],
             },
-        });
-
-        if (existingDepartment > 0) {
-          const newName = `${name} (${existingDepartment + 1})`;
-          return this.prismaService.department.create({
-              data: {
-                  name: newName,
-                  organizationId,
-              },
+            select: {
+              name: true,
+            },
           });
-        }
 
-        return this.prismaService.department.create({
+        const uniqueName = this.generateUniqueName(
+          normalizedName,
+          existingDepartments.map((department) => department.name),
+        );
+
+        try {
+          return await this.prismaService.department.create({
             data: {
-                name,
-                organizationId,
+              name: uniqueName,
+              organizationId,
             },
-        });
+          });
+        } catch (error: unknown) {
+          if (this.isUniqueConstraintError(error)) {
+            continue;
+          }
+
+          throw error;
+        }
+      }
+
+      throw new ConflictException(
+        'Unable to generate a unique department name. Please try again.',
+      );
     }
 
     async changeDepartmentName(departmentId: string, newName: string, ownerId: string, organizationId) {
@@ -66,10 +143,7 @@ export class DepartmentService {
 
       const existingDepartment = await this.prismaService.department.findFirst({
           where: {
-              name: newName,
-              id: {
-                  not: departmentId,
-              },
+              id: departmentId
           },
       });
 
@@ -81,9 +155,6 @@ export class DepartmentService {
         throw new ConflictException('Department is not active');
       }
       
-      if (existingDepartment) {
-          throw new ConflictException('Department name already exists');
-      }
 
       
       return this.prismaService.department.update({
@@ -150,5 +221,48 @@ export class DepartmentService {
           data: { isActive: false },
         });
       });
+    }
+
+    async getDepartmentByOwner(ownerId: string, organizationId: string): Promise<GetDepartmentResponse[] | null> {
+      const isOwner = await this.membershipService.validateMembership(ownerId, organizationId);
+
+      if (!isOwner) {
+        throw new ConflictException('You are not a member of this organization');
+      }
+
+      const department = await this.prismaService.department.findMany({
+        where: {
+          organizationId,
+        },
+        select: {
+          id: true,
+          name: true,
+          assignments: {
+            select: {
+              membershipId: true,
+              role: true,
+            },
+          },
+          isActive: true,
+          createdAt: true,
+        },
+      });
+
+      if (!department || department.length === 0) {
+        return [];
+        throw new NotFoundException('No departments found for this organization');
+      }
+
+      const formattedDepartments: GetDepartmentResponse[] = department.map((dept) => ({
+        id: dept.id,
+        name: dept.name,
+        assignments: dept.assignments.map((assignment) => ({
+          membershipId: assignment.membershipId,
+          role: assignment.role,
+        })),
+        isActive: dept.isActive,
+        createdAt: dept.createdAt.toISOString(),
+      }));
+      return formattedDepartments;
     }
 }
