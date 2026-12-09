@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { MembershipStatus, type MembershipRole, type DepartmentRole } from '@repo/database';
+import { MembershipStatus, type MembershipRole, type DepartmentRole, Membership } from '@repo/database';
 import { RedisService } from '../redis/redis.service';
 import { CacheKeysService } from '../common/keys/cache-keys.service';
 import type { ChooseMembership } from '@repo/types';
@@ -80,7 +80,6 @@ export class MembershipsService {
     const cached = await this.redis.get(cacheKey);
 
     if (cached !== null) {
-      console.log('Returning memberships from cache for userId:', JSON.parse(cached));
       return JSON.parse(cached);
     }
   
@@ -128,7 +127,13 @@ export class MembershipsService {
     return departmentRole || 'MEMBER';
 
   }
-  async getMembershipByMembershipId(membershipId: string, userId: string): Promise<{ membershipId: string; role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD'; status: 'ACTIVE' | 'INACTIVE' | 'PENDING' | 'SUSPENDED' | 'TERMINATED'; organizationId: string, slug: string } | null> {
+  async getMembershipByMembershipId(membershipId: string, userId: string): Promise<{
+    membershipId: string;
+    role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
+    status: MembershipStatus;
+    organizationId: string;
+    slug: string;
+  } | null> {
     const membership = await this.prisma.membership.findUnique(
       {
         where:

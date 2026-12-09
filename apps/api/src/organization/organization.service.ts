@@ -47,7 +47,6 @@ export class OrganizationService {
     async getOrganizationBySlug(slug: string): Promise<Organization | null> {
         const cachedOrg = await this.redis.get(`organization:${slug}`);
         if (cachedOrg) {
-            console.log(`Cache hit for organization with slug: ${slug}`);
             return JSON.parse(cachedOrg);
         }
 
@@ -67,7 +66,6 @@ export class OrganizationService {
         
         const cachedOrg = await this.redis.get(`organization:owner:${id}`);
         if (cachedOrg) {
-            console.log(`Cache hit for organization owned by user with id: ${id}`);
             return JSON.parse(cachedOrg);
         }
 
