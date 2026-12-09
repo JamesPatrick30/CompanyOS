@@ -56,7 +56,6 @@ export default function SignUpPage() {
     try {
       const response = await signUp(form);
 
-      console.log('Registration successful:', response);
 
       // TODO: Redirect to login or onboarding.
       // Example: router.push('/login');

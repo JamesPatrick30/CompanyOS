@@ -4,7 +4,7 @@
 import type { ChooseMembership } from '@repo/types';
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getMemberships, chooseMembership } from '@/api/membership';
+import { getMemberships, chooseMembership } from '@/api/membership/membership';
 
 const statusStyles = {
   ACTIVE: 'bg-emerald-50 text-emerald-700',
