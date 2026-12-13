@@ -27,4 +27,15 @@ export class UsersService {
     return user; // Default role to 'MEMBER' for now
   }
   
+  async findUserById(id: string): Promise<{ id: string; name: string; email: string, passwordHash: string } | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true, name: true, email: true, passwordHash: true },
+    });
+
+    if (!user) {
+      return null; // Return null if the user is not found
+    }
+    return user; // Default role to 'MEMBER' for now
+  }
 }

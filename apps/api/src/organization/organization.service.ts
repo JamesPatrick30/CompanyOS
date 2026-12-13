@@ -87,5 +87,22 @@ export class OrganizationService {
         return user.createdOrganizations[0];
     }
 
+    async getOrganizationById(id: string): Promise<Organization | null> {
+        const cachedOrg = await this.redis.get(`organization:id:${id}`);
+        if (cachedOrg) {
+            return JSON.parse(cachedOrg);
+        }
+
+        const org = await this.prisma.organization.findUnique({
+            where: {
+                organizationId: id,
+            },
+        });
+
+        if (org) {
+            await this.redis.set(`organization:id:${id}`, JSON.stringify(org), 3600); // Cache for 1 hour
+        }
+        return org;
+    }
     
 }

@@ -1,232 +1,206 @@
-import { Injectable } from '@nestjs/common';
+import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { EmailQueueService } from './queue/email/email-queue.service';
-import { EmailJobData } from '@repo/types';
+import { EmailJobData, Invitation } from '@repo/types';
+import { PrismaService } from '../prisma/prisma.service';
+import { MembershipsService } from '../memberships/memberships.service';
+import { InvitationStatus, MembershipRole } from '@repo/database';
+import { UsersService } from '../users/users.service';
+import { OrganizationService } from '../organization/organization.service';
+import { randomBytes } from 'crypto';
 
-interface InvitationEmailData {
-  name: string;
-  email: string;
-  organizationName: string;
-  invitedBy: string;
-  role: string;
-  invitationUrl: string;
-  expiresAt: Date;
-}
+import { ConfigService } from '@nestjs/config';
+import { CacheKeysService } from '../common/keys/cache-keys.service';
+import { RedisService } from '../redis/redis.service';
+
+import type { InvitationEmailData, InvitationResponse } from '@repo/types';
+// interface InvitationEmailCacheData {
+//   nameOfInvitedUser: string;
+//   email: string;
+//   organizationName: string;
+//   invitedBy: string;
+//   role: MembershipRole;
+//   invitationUrl: string;
+//   expiresAt: Date;
+// }
 
 @Injectable()
 export class InvitationService {
   constructor(
+    private readonly configService: ConfigService,
+    private readonly usersService: UsersService,
+    private readonly membershipsService: MembershipsService,
     private readonly emailQueueService: EmailQueueService,
+    private readonly cacheKeys: CacheKeysService,
+    private readonly redis: RedisService,
+    private readonly organizationService: OrganizationService,
+    private readonly prisma: PrismaService, // Assuming you have a PrismaService for database operations
   ) {}
 
-  async sendInvitation(invitationId: string) {
-    const organizationName = 'Example Org'; // Replace with actual organization name logic
-    const emailData: EmailJobData = {
-        invitationId,
-        to: 'test@test.com', // Replace with actual email logic
-        subject: `You\'re invited to join ${{organizationName}} on CompanyOS`, // Replace with actual subject logic
-        html: this.htmlBuilder({ 
-          name: 'John Doe',
-          email: 'john.doe@example.com',
-          organizationName: organizationName,
-          invitedBy: 'Jane Smith',
-          role: 'Member',
-          invitationUrl: 'https://example.com/invite',
-          expiresAt: new Date(),
-        }), // Replace with actual HTML logic
+
+
+  async addInvitationToCache(cacheKey: string, invitation: Invitation) {
+    console.log('Adding invitation to cache:', invitation, 'with cacheKey:', cacheKey);
+    await this.redis.lpush(cacheKey, JSON.stringify(invitation), 3600); // Cache for 1 hour
+  }
+
+  async getInvitationsByOrganizationId(
+    organizationId: string,
+  ): Promise<Invitation[]> {
+    console.log('Fetching invitations for organizationId:', organizationId);
+    const cacheKey = this.cacheKeys.invitationsByOrganizationIdKey(organizationId);
+    const cachedInvitations = await this.redis.lrange(cacheKey);
+
+    if (cachedInvitations) {
+      console.log('Returning cached invitations:', cachedInvitations);
+      return cachedInvitations.map((invitation) => JSON.parse(invitation));
     }
-    const job = await this.emailQueueService.sendEmailInvitation(emailData);
 
-    return {
-      message: `Invitation job created with `,
-    };
-  }
-    
-  private escapeHtml(value: string): string {
-    return value.replace(/[&<>"']/g, (char) => {
-      const entities: Record<string, string> = {
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;",
-      };
-
-      return entities[char];
-    });
-  }
-
-  htmlBuilder(data: InvitationEmailData): string {
-    const name = this.escapeHtml(data.name);
-    const organization = this.escapeHtml(data.organizationName);
-    const invitedBy = this.escapeHtml(data.invitedBy);
-    const role = this.escapeHtml(data.role);
-
-    const expiresAt = data.expiresAt.toLocaleDateString(
-      "en-US",
-      {
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-        timeZone: "UTC",
+    const invitations = await this.prisma.invitation.findMany({
+      where: { organizationId },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        departmentId: true,
+        invitedByUserId: true,
+        organizationId: true,
+        status: true,
+        createdAt: true,
+        updatedAt: true,
+        expiresAt: true,
       },
+    });
+
+    console.log('Fetched invitations from database:', invitations);
+    // Cache the invitations for 1 hour
+    invitations.forEach(async (invitation) => {
+      await this.addInvitationToCache(cacheKey, invitation);
+    });
+
+    return invitations;
+  }
+
+  async createInvitation( email: string, organizationId: string, invitedBy: string, role: MembershipRole, departmentId: string, nameOfInvitedUser: string) {
+    // Implementation for creating an invitation
+
+    const isValid = await this.membershipsService.validateMembership(invitedBy, organizationId);
+    if (!isValid) {
+      throw new Error('Invalid invitation');
+    }
+
+    const invitedByUser = await this.usersService.findUserById(invitedBy);
+
+    if (!invitedByUser) {
+      throw new NotFoundException('Inviting user not found');
+    }
+
+    const organization = await this.organizationService.getOrganizationById(organizationId);
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found');
+    }
+
+    // Generate a unique token for the invitation
+    const tokenHash = randomBytes(32).toString('hex'); // You can use a more secure method for generating tokens
+
+    const invitationData = await this.prisma.invitation.create({
+      data: {
+        tokenHash: tokenHash, // Replace with actual token hashing logic
+        email,
+        organizationId,
+        invitedByUserId: invitedBy,
+        role,
+        departmentId,
+        expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Expires in 7 days
+      },
+    });
+
+    const url = new URL(`${this.configService.get<string>('CLIENT_URL')}/invite?token=${tokenHash}`);
+    await this.sendInvitation(
+      invitationData.email,
+      organization.name,
+      invitedByUser.name,
+      role,
+      url.toString(),
+      new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      nameOfInvitedUser
     );
 
-    // Only allow trusted HTTPS invitation URLs.
-    const url = new URL(data.invitationUrl);
-
-    if (
-      url.protocol !== "https:" ||
-      url.origin !== process.env.FRONTEND_URL
-    ) {
-      throw new Error("Invalid invitation URL");
-    }
-
-    const invitationUrl = this.escapeHtml(url.href);
-
-    return `
-      <!DOCTYPE html>
-      <html lang="en">
-      <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>You're invited to CompanyOS</title>
-      </head>
-      <body style="
-        margin: 0;
-        padding: 40px 16px;
-        background-color: #f5f6f8;
-        font-family: Arial, Helvetica, sans-serif;
-        color: #171717;
-      ">
-        <div style="
-          max-width: 520px;
-          margin: 0 auto;
-          background: #ffffff;
-          border-radius: 12px;
-          overflow: hidden;
-          border: 1px solid #e5e7eb;
-        ">
-
-          <div style="padding: 32px 32px 20px;">
-            <h2 style="margin: 0; font-size: 22px;">
-              CompanyOS
-            </h2>
-
-            <div style="
-              margin-top: 32px;
-              font-size: 12px;
-              color: #2563eb;
-              font-weight: bold;
-              letter-spacing: 1px;
-            ">
-              ORGANIZATION INVITATION
-            </div>
-
-            <h1 style="
-              margin: 12px 0;
-              font-size: 28px;
-              line-height: 1.3;
-            ">
-              You're invited, ${name}.
-            </h1>
-
-            <p style="
-              color: #525252;
-              font-size: 15px;
-              line-height: 1.7;
-            ">
-              <strong>${invitedBy}</strong> has invited you
-              to join <strong>${organization}</strong>
-              on CompanyOS.
-            </p>
-
-            <div style="
-              background: #f8fafc;
-              border: 1px solid #e5e7eb;
-              border-radius: 8px;
-              padding: 20px;
-              margin: 24px 0;
-            ">
-              <p style="margin: 0 0 6px; color: #737373; font-size: 12px;">
-                ORGANIZATION
-              </p>
-
-              <h3 style="margin: 0 0 20px; font-size: 18px;">
-                ${organization}
-              </h3>
-
-              <p style="margin: 0 0 6px; color: #737373; font-size: 12px;">
-                YOUR ROLE
-              </p>
-
-              <strong>${role}</strong>
-
-              <p style="
-                margin: 20px 0 0;
-                color: #737373;
-                font-size: 12px;
-              ">
-                Invitation expires on ${expiresAt}
-              </p>
-            </div>
-
-            <a href="${invitationUrl}" style="
-              display: block;
-              background: #2563eb;
-              color: #ffffff;
-              text-decoration: none;
-              text-align: center;
-              padding: 15px;
-              border-radius: 8px;
-              font-size: 15px;
-              font-weight: bold;
-            ">
-              Accept Invitation
-            </a>
-
-            <p style="
-              margin-top: 24px;
-              color: #737373;
-              font-size: 13px;
-              line-height: 1.6;
-            ">
-              If the button doesn't work, copy and paste this link
-              into your browser:
-              <br />
-              <a href="${invitationUrl}" style="color: #2563eb;">
-                ${invitationUrl}
-              </a>
-            </p>
-
-            <p style="
-              margin-top: 24px;
-              color: #737373;
-              font-size: 13px;
-              line-height: 1.6;
-            ">
-              If you weren't expecting this invitation,
-              you can safely ignore this email.
-            </p>
-          </div>
-
-          <div style="
-            padding: 20px 32px;
-            background: #f9fafb;
-            border-top: 1px solid #e5e7eb;
-            text-align: center;
-            color: #a3a3a3;
-            font-size: 12px;
-          ">
-            © ${new Date().getFullYear()} CompanyOS. All rights reserved.
-          </div>
-
-        </div>
-      </body>
-      </html>
-    `;
+    const cacheKey = this.cacheKeys.invitationsByOrganizationIdKey(organizationId);
+    await this.addInvitationToCache(cacheKey, {
+      id: invitationData.id,
+      email: invitationData.email,
+      role: invitationData.role,
+      status: invitationData.status,
+      expiresAt: invitationData.expiresAt,
+    });
+    return invitationData;
   }
 
+  async sendInvitation(to: string, organizationName: string, invitedByName: string, role: MembershipRole, invitationUrl: string, expiresAt: Date, nameOfInvitedUser: string) {
+    const emailData: InvitationEmailData = {
+        nameOfInvitedUser: nameOfInvitedUser,
+        organizationName: organizationName,
+        invitedBy: invitedByName,
+        role: role,
+        expiresAt: expiresAt,
+        invitationUrl: invitationUrl,
+        EmailData: {
+          to: to,
+          subject: `You're invited to join ${organizationName} on CompanyOS`,
+        },
+    }
+
+    await this.emailQueueService.sendEmailInvitation(emailData);
+
+    return {
+      message: `Invitation job created with ${to}`,
+    };
+  }
+
+  async getInvitationByToken(token: string): Promise<InvitationResponse | null> {
+
+    const cacheKey = this.cacheKeys.invitationByTokenKey(token);
+    const cachedInvitation = await this.redis.get(cacheKey);
+
+    if (cachedInvitation) {
+      return JSON.parse(cachedInvitation);
+    }
+    const invitation = await this.prisma.invitation.findUnique({
+      where: { tokenHash: token },
+      select: {
+        organization:{
+          select: {
+            name: true,
+          }
+        },
+        expiresAt: true,
+        email: true,
+        role: true,
+        invitedByUserId: true,
+        status: true,
+      }
+    });
+
+    if (!invitation) {
+      throw new NotFoundException('Invitation not found');
+    }
+
+    if (invitation.expiresAt < new Date()) {
+      throw new ConflictException('Invitation has expired');
+    }
+
+    if (invitation.status === 'ACCEPTED') {
+      throw new ConflictException('Invitation has already been accepted');
+    }
+
+    await this.redis.set(cacheKey, JSON.stringify(invitation), 3600); // Cache for 1 hour
+
+    return invitation;
+  }
 }
+
+
 
 
 
