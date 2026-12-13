@@ -3,7 +3,8 @@ import { apiFetch } from '../fetcher';
 import type {
   ChooseMembership,
   ChooseMembershipResponse,
-  Membership,
+  MembershipsResponse,
+  MembershipOverviewResponse,
 } from '@repo/types';
 
 export const getMemberships = (): Promise<ChooseMembership[]> =>
@@ -15,6 +16,8 @@ export const chooseMembership = (
   apiFetch(`/auth/${membershipId}/choose`, {
     method: 'POST',
   });
-export const getMyMembership = (): Promise<Membership> =>
+export const getMyMembership = (): Promise<MembershipsResponse> =>
   apiFetch('/memberships/me');
 
+export const getMembershipOverview = (): Promise<MembershipOverviewResponse> =>
+  apiFetch('/memberships/overview');

@@ -1,8 +1,8 @@
 // src/api/membership/membership.server.ts
 import 'server-only';
 import { serverFetch } from '../server-fetch';
-import type { Membership } from '@repo/types';
+import type { MembershipsResponse } from '@repo/types';
 
 export function getMyMembership() {
-  return serverFetch<Membership>('/memberships/me'); // use your real route
+  return serverFetch<MembershipsResponse>('/memberships/me'); // use your real route
 }

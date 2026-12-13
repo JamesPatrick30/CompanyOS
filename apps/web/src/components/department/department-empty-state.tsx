@@ -1,35 +1,46 @@
+import { Building2, SearchX } from 'lucide-react';
 
-import { Building2, Plus } from 'lucide-react';
-
-interface DepartmentEmptyStateProps {
+type Props = {
+  hasFilters: boolean;
+  query: string;
   onCreate: () => void;
-}
+  onClear: () => void;
+};
 
 export function DepartmentEmptyState({
+  hasFilters,
+  query,
   onCreate,
-}: DepartmentEmptyStateProps) {
+  onClear,
+}: Props) {
+  const Icon = hasFilters ? SearchX : Building2;
+  const term = query.trim();
+
   return (
-    <section className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--border)] bg-[var(--card)] px-6 py-12 text-center">
-      <div className="flex size-16 items-center justify-center rounded-2xl bg-[var(--accent)] text-[var(--accent-foreground)]">
-        <Building2 size={30} />
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-[var(--border)] px-6 py-20 text-center">
+      <div className="grid size-14 place-items-center rounded-2xl bg-[var(--muted)] text-[var(--muted-foreground)]">
+        <Icon className="size-6" aria-hidden />
       </div>
 
-      <h2 className="mt-5 text-xl font-semibold text-[var(--foreground)]">
-        No departments yet
+      <h2 className="mt-5 text-lg font-semibold tracking-tight text-[var(--foreground)]">
+        {hasFilters
+          ? term
+            ? `No departments match “${term}”`
+            : 'No departments in this view'
+          : 'No departments yet'}
       </h2>
-
-      <p className="mt-2 max-w-sm text-sm leading-6 text-[var(--muted-foreground)]">
-        Start organizing your organization by creating your first department.
-        You can assign employees and managers later.
+      <p className="mt-1.5 max-w-sm text-sm text-[var(--muted-foreground)]">
+        {hasFilters
+          ? 'Check the spelling, or clear the search and filter.'
+          : 'Create your first department to start organizing managers, leads and members.'}
       </p>
 
       <button
-        onClick={onCreate}
-        className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)]"
+        onClick={hasFilters ? onClear : onCreate}
+        className="mt-6 h-11 rounded-xl bg-[var(--primary)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] motion-reduce:transition-none"
       >
-        <Plus size={17} />
-        Create your first department
+        {hasFilters ? 'Clear search and filter' : 'Create department'}
       </button>
-    </section>
+    </div>
   );
 }

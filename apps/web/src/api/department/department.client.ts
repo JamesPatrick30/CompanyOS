@@ -30,3 +30,13 @@ export function renameDepartment({ departmentId, newName }: ChangeDepartmentName
     }
   );
 }
+
+export function setDepartmentStatus({ departmentId, isActive }: { departmentId: string; isActive: boolean }) {
+  return apiFetch(`/department/set-status`, {
+    method: 'PATCH',
+    body: {
+      departmentId,
+      isActive,
+    },
+  });
+}

@@ -1,146 +1,169 @@
-
 'use client';
 
-import { useEffect, useState } from 'react';
-import { X, Building2, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { Modal } from '@/components/department/modal';
 
-type DialogMode = 'create' | 'rename';
-
-interface DepartmentFormDialogProps {
+type Props = {
   open: boolean;
-  mode: DialogMode;
+  mode: 'create' | 'rename';
   initialName: string;
+  /** Lower-cased names of the other departments, used to block duplicates. */
+  existingNames: string[];
   submitting: boolean;
+  serverError: string | null;
   onClose: () => void;
-  onSubmit: (name: string) => Promise<void>;
-}
+  onSubmit: (name: string) => void | Promise<void>;
+};
+
+const MAX = 80;
 
 export function DepartmentFormDialog({
   open,
   mode,
   initialName,
+  existingNames,
   submitting,
+  serverError,
   onClose,
   onSubmit,
-}: DepartmentFormDialogProps) {
+}: Props) {
   const [name, setName] = useState(initialName);
+  const [touched, setTouched] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
       setName(initialName);
+      setTouched(false);
     }
   }, [open, initialName]);
 
-  if (!open) return null;
-
   const isCreate = mode === 'create';
-  const trimmedName = name.trim();
+  const trimmed = name.trim();
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const fieldError =
+    touched && trimmed === ''
+      ? 'Enter a department name.'
+      : existingNames.includes(trimmed.toLowerCase())
+        ? `“${trimmed}” already exists. Choose a different name.`
+        : null;
 
-    if (!trimmedName || submitting) return;
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setTouched(true);
 
-    await onSubmit(trimmedName);
+    if (trimmed === '' || fieldError || submitting) return;
+    if (!isCreate && trimmed === initialName) return onClose();
+
+    void onSubmit(trimmed);
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+    <Modal
+      open={open}
+      onClose={onClose}
+      labelledBy="department-dialog-title"
+      initialFocusRef={inputRef}
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="department-dialog-title"
-        className="w-full max-w-md rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 shadow-[var(--shadow-lg)]"
-      >
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl bg-[var(--accent)] text-[var(--accent-foreground)]">
-              <Building2 size={21} />
-            </div>
-
-            <div>
-              <h2
-                id="department-dialog-title"
-                className="text-lg font-semibold text-[var(--foreground)]"
-              >
-                {isCreate ? 'Create department' : 'Rename department'}
-              </h2>
-
-              <p className="text-sm text-[var(--muted-foreground)]">
-                {isCreate
-                  ? 'Add a new department to your organization.'
-                  : 'Update your department name.'}
-              </p>
-            </div>
-          </div>
-
-          <button
-            onClick={onClose}
-            disabled={submitting}
-            aria-label="Close dialog"
-            className="rounded-lg p-2 text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1">
+          <h2
+            id="department-dialog-title"
+            className="text-xl font-semibold tracking-tight text-[var(--foreground)]"
           >
-            <X size={18} />
-          </button>
+            {isCreate ? 'New department' : 'Rename department'}
+          </h2>
+          <p className="text-sm text-[var(--muted-foreground)]">
+            {isCreate
+              ? 'Give it a name your team will recognize.'
+              : 'Members and roles stay exactly as they are.'}
+          </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-          <div className="space-y-2">
+        <button
+          onClick={onClose}
+          aria-label="Close"
+          className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-xl text-[var(--muted-foreground)] hover:bg-[var(--muted)]"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
+
+      <form className="mt-6 space-y-6" onSubmit={handleSubmit} noValidate>
+        <div className="space-y-2">
+          <div className="flex items-baseline justify-between">
             <label
               htmlFor="department-name"
               className="text-sm font-medium text-[var(--foreground)]"
             >
               Department name
             </label>
+            {name.length >= MAX - 20 && (
+              <span className="text-xs tabular-nums text-[var(--muted-foreground)]">
+                {name.length}/{MAX}
+              </span>
+            )}
+          </div>
 
-            <input
-              id="department-name"
-              autoFocus
-              required
-              maxLength={100}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-              placeholder="e.g. Engineering"
-              disabled={submitting}
-              className="h-11 w-full rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm text-[var(--foreground)] outline-none placeholder:text-[var(--muted-foreground)] focus:border-[var(--ring)] focus:ring-2 focus:ring-[var(--ring)]/20 disabled:opacity-50"
-            />
+          <input
+            id="department-name"
+            ref={inputRef}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={() => setTouched(true)}
+            maxLength={MAX}
+            placeholder="e.g. Customer Support"
+            aria-invalid={Boolean(fieldError)}
+            aria-describedby={fieldError ? 'department-name-error' : undefined}
+            className={`h-11 w-full rounded-xl border bg-[var(--card)] px-3.5 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted-foreground)] focus:ring-4 motion-reduce:transition-none ${
+              fieldError
+                ? 'border-[var(--destructive)] focus:ring-[var(--destructive-background)]'
+                : 'border-[var(--input)] focus:border-[var(--ring)] focus:ring-[color-mix(in_srgb,var(--ring)_18%,transparent)]'
+            }`}
+          />
 
-            <p className="text-xs text-[var(--muted-foreground)]">
-              Choose a clear name that represents this department.
+          {fieldError && (
+            <p
+              id="department-name-error"
+              className="text-sm text-[var(--destructive)]"
+            >
+              {fieldError}
             </p>
-          </div>
+          )}
+        </div>
 
-          <div className="flex justify-end gap-3 border-t border-[var(--border)] pt-5">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="h-10 rounded-lg border border-[var(--border)] px-4 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)]"
-            >
-              Cancel
-            </button>
+        {serverError && (
+          <p
+            role="alert"
+            className="rounded-xl border border-[var(--destructive)] bg-[var(--destructive-background)] px-3.5 py-3 text-sm text-[var(--destructive)]"
+          >
+            {serverError}
+          </p>
+        )}
 
-            <button
-              type="submit"
-              disabled={!trimmedName || submitting}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-[var(--primary)] px-4 text-sm font-semibold text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {submitting && <Loader2 size={16} className="animate-spin" />}
-
-              {submitting
-                ? 'Saving...'
-                : isCreate
-                  ? 'Create department'
-                  : 'Save changes'}
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={submitting}
+            className="h-11 rounded-xl border border-[var(--border)] px-5 text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)] disabled:opacity-50"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="h-11 rounded-xl bg-[var(--primary)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
+          >
+            {submitting
+              ? 'Saving…'
+              : isCreate
+                ? 'Create department'
+                : 'Save name'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 }
