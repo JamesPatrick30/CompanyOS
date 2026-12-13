@@ -21,4 +21,16 @@ export class CacheKeysService {
     membershipsByUserIdKey(userId: string): string {
         return `memberships:${userId}`;
     }
+
+    membershipOverviewKey(organizationId: string): string {
+        return `membership-overview:${organizationId}`;
+    }
+
+    invitationsByOrganizationIdKey(organizationId: string): string {
+        return `invitations:${organizationId}`;
+    }
+
+    invitationByTokenKey(token: string): string {
+        return `invitation:${token}`;
+    }
 }

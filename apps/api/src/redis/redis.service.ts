@@ -30,4 +30,39 @@ export class RedisService {
   async exists(key: string) {
     return this.redis.exists(key);
   }
+
+  // add a value to a list
+  async lpush(
+    key: string,
+    value: string,
+    ttl?: number,
+  ): Promise<number> {
+    const pipeline = this.redis.pipeline();
+
+    pipeline.lpush(key, value);
+
+    if (ttl !== undefined && ttl > 0) {
+      pipeline.expire(key, ttl);
+    }
+
+    const results = await pipeline.exec();
+
+    if (!results) {
+      throw new Error('Redis pipeline execution failed');
+    }
+
+    const [pushResult] = results;
+
+    const [pushError, length] = pushResult;
+
+    if (pushError) {
+      throw pushError;
+    }
+
+    return length as number;
+  }
+  // get all items from a list
+  async lrange(key: string) {
+    return this.redis.lrange(key, 0, -1);
+  }
 }

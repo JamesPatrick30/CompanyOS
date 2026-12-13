@@ -4,7 +4,7 @@ import { AppService } from './app.service';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { PrismaModule } from './prisma/prisma.module';
 import { BullModule } from '@nestjs/bullmq';
-import { RedisModule } from "@repo/redis";
+import { RedisModule } from '@repo/redis';
 import { EmailModule } from './email/email.module';
 
 @Module({
@@ -20,7 +20,12 @@ import { EmailModule } from './email/email.module';
           maxRetriesPerRequest: null,
         },
       }),
-    }),ConfigModule.forRoot(), PrismaModule, RedisModule, EmailModule],
+    }),
+    ConfigModule.forRoot(),
+    PrismaModule,
+    RedisModule,
+    EmailModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })

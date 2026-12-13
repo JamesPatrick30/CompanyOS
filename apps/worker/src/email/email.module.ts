@@ -4,7 +4,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { EmailProcessor } from './email.processor';
 import { EmailService } from './email.service';
 
-import { ConfigModule } from "@nestjs/config";
+import { ConfigModule } from '@nestjs/config';
 @Module({
   imports: [
     ConfigModule,
@@ -12,12 +12,7 @@ import { ConfigModule } from "@nestjs/config";
       name: 'email',
     }),
   ],
-  providers: [
-    EmailProcessor,
-    EmailService,
-  ],
-  exports: [
-    EmailService,
-  ],
+  providers: [EmailProcessor, EmailService],
+  exports: [EmailService],
 })
 export class EmailModule {}

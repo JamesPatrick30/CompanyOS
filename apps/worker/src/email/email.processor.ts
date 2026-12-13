@@ -1,28 +1,22 @@
-import {
-  Processor,
-  WorkerHost,
-  OnWorkerEvent,
-} from '@nestjs/bullmq';
+import { Processor, WorkerHost, OnWorkerEvent } from '@nestjs/bullmq';
 
 import { Job } from 'bullmq';
 import { Logger } from '@nestjs/common';
 
 import { EmailService } from './email.service';
 
-import type { EmailJobData } from '@repo/types';
+import type { InvitationEmailData } from '@repo/types';
 @Processor('email', {
   concurrency: 5,
 })
 export class EmailProcessor extends WorkerHost {
   private readonly logger = new Logger(EmailProcessor.name);
 
-  constructor(
-    private readonly emailService: EmailService,
-  ) {
+  constructor(private readonly emailService: EmailService) {
     super();
   }
 
-  async process(job: Job<EmailJobData>): Promise<void> {
+  async process(job: Job<InvitationEmailData>): Promise<void> {
     switch (job.name) {
       case 'send-invitation':
         await this.handleInvitation(job);
@@ -33,14 +27,7 @@ export class EmailProcessor extends WorkerHost {
     }
   }
 
-  private async handleInvitation(
-    job: Job<EmailJobData>,
-  ): Promise<void> {
-    const { invitationId } = job.data;
-
-    this.logger.log(
-      `Processing invitation: ${invitationId}`,
-    );
+  private async handleInvitation(job: Job<InvitationEmailData>): Promise<void> {
 
     await this.emailService.sendInvitation(job.data);
   }
@@ -52,8 +39,6 @@ export class EmailProcessor extends WorkerHost {
 
   @OnWorkerEvent('failed')
   onFailed(job: Job | undefined, error: Error) {
-    this.logger.error(
-      `Job ${job?.id} failed: ${error.message}`,
-    );
+    this.logger.error(`Job ${job?.id} failed: ${error.message}`);
   }
 }

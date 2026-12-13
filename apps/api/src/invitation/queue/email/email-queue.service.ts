@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectQueue } from '@nestjs/bullmq';
 import { Queue } from 'bullmq';
-import { EmailJobData } from '@repo/types';
+import { InvitationEmailData } from '@repo/types';
 @Injectable()
 export class EmailQueueService {
   constructor(
@@ -9,7 +9,7 @@ export class EmailQueueService {
     private readonly emailQueue: Queue,
   ) {}
 
-    async sendEmailInvitation(emailData: EmailJobData) {
+    async sendEmailInvitation(emailData: InvitationEmailData) {
     const job = await this.emailQueue.add(
       'send-invitation',
       emailData,

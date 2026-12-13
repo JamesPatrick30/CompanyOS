@@ -1,33 +1,41 @@
 import { Injectable, Logger } from '@nestjs/common';
 import type { EmailJobData } from '@repo/types';
-import { ConfigService } from "@nestjs/config";
-import { Resend } from "resend";
+import { ConfigService } from '@nestjs/config';
+import { Resend } from 'resend';
+import { renderInvitationEmail } from './email-template';
+import type { InvitationEmailData } from '@repo/types';
 @Injectable()
 export class EmailService {
-    private readonly logger = new Logger(EmailService.name);
-    private readonly resend: Resend;
+  private readonly logger = new Logger(EmailService.name);
+  private readonly resend: Resend;
 
-    constructor(private readonly configService: ConfigService) {
-        this.resend = new Resend(this.configService.get('RESEND_API_KEY'));
+  private readonly ClientUrl: string = null as unknown as string;
+  constructor(private readonly configService: ConfigService) {
+    this.resend = new Resend(this.configService.get('RESEND_API_KEY'));
+    this.ClientUrl = this.configService.getOrThrow<string>('CLIENT_URL');
+  }
+
+
+  async sendInvitation(job: InvitationEmailData): Promise<any> {
+    const html = renderInvitationEmail(job, {
+      clientUrl: this.ClientUrl,
+      isProd: this.configService.get('NODE_ENV') === 'production',
+    });
+
+    const { data, error } = await this.resend.emails.send({
+      from: 'CompanyOS <noreply@jamespatrick.online>',
+      to: job.EmailData.to,
+      subject: job.EmailData.subject,
+      html,
+    });
+
+
+    if (error) {
+      this.logger.error(`Email delivery failed: ${error.message}`);
+      throw new Error(error.message);
     }
 
-    async sendInvitation(job: EmailJobData): Promise<any> {
-        // Implement the logic to send an invitation email using your preferred email service provider
-        const { data, error } = await this.resend.emails.send({
-            from: this.configService.getOrThrow<string>("EMAIL_FROM"),
-            to: job.to,
-            subject: job.subject,
-            html: job.html,
-        });
+    return data;
+  }
 
-        if (error) {
-            this.logger.error(
-                `Email delivery failed: ${error.message}`,
-            );
-
-            throw new Error(error.message);
-        }
-
-        return data;
-    }
 }
