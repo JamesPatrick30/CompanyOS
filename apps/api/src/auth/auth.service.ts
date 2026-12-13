@@ -1,4 +1,4 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { OnboardingTokenPayload, AccessTokenPayload, RefreshTokenPayload } from './interfaces/jwt-payload.interface';
 import { JwtService } from '@nestjs/jwt';
@@ -10,6 +10,7 @@ import { RedisService } from '../redis/redis.service';
 import { CacheKeysService} from '../common/keys/cache-keys.service';
 import { MembershipsService } from '../memberships/memberships.service';
 
+import { randomUUID } from 'node:crypto';
 interface TokensPayload {
     id: string;
     role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
@@ -167,8 +168,14 @@ export class AuthService {
             throw new ConflictException('Membership not found or does not belong to the user');
         }
 
+        if (!membership || membership.status !== 'ACTIVE') {
+            throw new ForbiddenException(
+                'Membership is unavailable',
+            );
+        }
+
         // If the membership is found, proceed with generating tokens
-        const sid = Math.random().toString(36).substring(2, 15); // Generate a random session ID
+        const sid = randomUUID(); // Generate a unique session ID for this membership selection
 
         // Store the session ID in Redis with the specified TTL
         const tokensPayload:TokensPayload = {
