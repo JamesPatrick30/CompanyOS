@@ -7,6 +7,7 @@ import { ApiRedisModule } from "../redis/redis.module";
 @Module({
   providers: [OrganizationService],
   controllers: [OrganizationController],
-  imports: [PrismaModule, AuthModule, ApiRedisModule]
+  imports: [PrismaModule, AuthModule, ApiRedisModule],
+  exports: [OrganizationService]
 })
 export class OrganizationModule {}
