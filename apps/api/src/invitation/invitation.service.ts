@@ -1,4 +1,8 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { EmailQueueService } from './queue/email/email-queue.service';
 import { EmailJobData, Invitation } from '@repo/types';
 import { PrismaService } from '../prisma/prisma.service';
@@ -36,10 +40,13 @@ export class InvitationService {
     private readonly prisma: PrismaService, // Assuming you have a PrismaService for database operations
   ) {}
 
-
-
   async addInvitationToCache(cacheKey: string, invitation: Invitation) {
-    console.log('Adding invitation to cache:', invitation, 'with cacheKey:', cacheKey);
+    console.log(
+      'Adding invitation to cache:',
+      invitation,
+      'with cacheKey:',
+      cacheKey,
+    );
     await this.redis.lpush(cacheKey, JSON.stringify(invitation), 3600); // Cache for 1 hour
   }
 
@@ -47,11 +54,11 @@ export class InvitationService {
     organizationId: string,
   ): Promise<Invitation[]> {
     console.log('Fetching invitations for organizationId:', organizationId);
-    const cacheKey = this.cacheKeys.invitationsByOrganizationIdKey(organizationId);
+    const cacheKey =
+      this.cacheKeys.invitationsByOrganizationIdKey(organizationId);
     const cachedInvitations = await this.redis.lrange(cacheKey);
 
-    if (cachedInvitations) {
-      console.log('Returning cached invitations:', cachedInvitations);
+    if (cachedInvitations.length > 0) {
       return cachedInvitations.map((invitation) => JSON.parse(invitation));
     }
 
@@ -80,10 +87,20 @@ export class InvitationService {
     return invitations;
   }
 
-  async createInvitation( email: string, organizationId: string, invitedBy: string, role: MembershipRole, departmentId: string, nameOfInvitedUser: string) {
+  async createInvitation(
+    email: string,
+    organizationId: string,
+    invitedBy: string,
+    role: MembershipRole,
+    departmentId: string,
+    nameOfInvitedUser: string,
+  ) {
     // Implementation for creating an invitation
 
-    const isValid = await this.membershipsService.validateMembership(invitedBy, organizationId);
+    const isValid = await this.membershipsService.validateMembership(
+      invitedBy,
+      organizationId,
+    );
     if (!isValid) {
       throw new Error('Invalid invitation');
     }
@@ -94,7 +111,8 @@ export class InvitationService {
       throw new NotFoundException('Inviting user not found');
     }
 
-    const organization = await this.organizationService.getOrganizationById(organizationId);
+    const organization =
+      await this.organizationService.getOrganizationById(organizationId);
 
     if (!organization) {
       throw new NotFoundException('Organization not found');
@@ -115,7 +133,9 @@ export class InvitationService {
       },
     });
 
-    const url = new URL(`${this.configService.get<string>('CLIENT_URL')}/invite?token=${tokenHash}`);
+    const url = new URL(
+      `${this.configService.get<string>('CLIENT_URL')}/invite?token=${tokenHash}`,
+    );
     await this.sendInvitation(
       invitationData.email,
       organization.name,
@@ -123,10 +143,11 @@ export class InvitationService {
       role,
       url.toString(),
       new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
-      nameOfInvitedUser
+      nameOfInvitedUser,
     );
 
-    const cacheKey = this.cacheKeys.invitationsByOrganizationIdKey(organizationId);
+    const cacheKey =
+      this.cacheKeys.invitationsByOrganizationIdKey(organizationId);
     await this.addInvitationToCache(cacheKey, {
       id: invitationData.id,
       email: invitationData.email,
@@ -137,19 +158,27 @@ export class InvitationService {
     return invitationData;
   }
 
-  async sendInvitation(to: string, organizationName: string, invitedByName: string, role: MembershipRole, invitationUrl: string, expiresAt: Date, nameOfInvitedUser: string) {
+  async sendInvitation(
+    to: string,
+    organizationName: string,
+    invitedByName: string,
+    role: MembershipRole,
+    invitationUrl: string,
+    expiresAt: Date,
+    nameOfInvitedUser: string,
+  ) {
     const emailData: InvitationEmailData = {
-        nameOfInvitedUser: nameOfInvitedUser,
-        organizationName: organizationName,
-        invitedBy: invitedByName,
-        role: role,
-        expiresAt: expiresAt,
-        invitationUrl: invitationUrl,
-        EmailData: {
-          to: to,
-          subject: `You're invited to join ${organizationName} on CompanyOS`,
-        },
-    }
+      nameOfInvitedUser: nameOfInvitedUser,
+      organizationName: organizationName,
+      invitedBy: invitedByName,
+      role: role,
+      expiresAt: expiresAt,
+      invitationUrl: invitationUrl,
+      EmailData: {
+        to: to,
+        subject: `You're invited to join ${organizationName} on CompanyOS`,
+      },
+    };
 
     await this.emailQueueService.sendEmailInvitation(emailData);
 
@@ -158,8 +187,9 @@ export class InvitationService {
     };
   }
 
-  async getInvitationByToken(token: string): Promise<InvitationResponse | null> {
-
+  async getInvitationByToken(
+    token: string,
+  ): Promise<InvitationResponse | null> {
     const cacheKey = this.cacheKeys.invitationByTokenKey(token);
     const cachedInvitation = await this.redis.get(cacheKey);
 
@@ -169,17 +199,17 @@ export class InvitationService {
     const invitation = await this.prisma.invitation.findUnique({
       where: { tokenHash: token },
       select: {
-        organization:{
+        organization: {
           select: {
             name: true,
-          }
+          },
         },
         expiresAt: true,
         email: true,
         role: true,
         invitedByUserId: true,
         status: true,
-      }
+      },
     });
 
     if (!invitation) {
@@ -199,8 +229,3 @@ export class InvitationService {
     return invitation;
   }
 }
-
-
-
-
-
