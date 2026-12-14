@@ -15,9 +15,7 @@ export class UsersService {
     return createdUser;
   }
 
-  async findUserByEmail(
-    email: string,
-  ): Promise<{
+  async findUserByEmail(email: string): Promise<{
     id: string;
     name: string;
     email: string;
@@ -34,9 +32,7 @@ export class UsersService {
     return user; // Default role to 'MEMBER' for now
   }
 
-  async findUserById(
-    id: string,
-  ): Promise<{
+  async findUserById(id: string): Promise<{
     id: string;
     name: string;
     email: string;

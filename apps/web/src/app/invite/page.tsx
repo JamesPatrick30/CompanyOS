@@ -1,6 +1,17 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { getInvitationByToken } from "@/api/invitation/invitation.server";
 import type { InvitationResponse } from "@repo/types";
+import { InvitationCard } from "./invitation-card";
+import { InviteShell, InviteSkeleton, InviteStateCard } from "./invite-states";
+
+// The URL carries a secret token: keep it out of search results and out of
+// the Referer header sent to any third-party request from this page.
+export const metadata: Metadata = {
+  title: "Accept invitation · CompanyOS",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
 
 interface InvitePageProps {
   searchParams: Promise<{
@@ -8,66 +19,88 @@ interface InvitePageProps {
   }>;
 }
 
-interface InviteContentProps {
-  searchParams: InvitePageProps["searchParams"];
-}
-
-// Static page shell
 export default function InvitePage({ searchParams }: InvitePageProps) {
   return (
-    <Suspense fallback={<InviteLoading />}>
-      <InviteContent searchParams={searchParams} />
-    </Suspense>
+    <InviteShell>
+      <Suspense fallback={<InviteSkeleton />}>
+        <InviteContent searchParams={searchParams} />
+      </Suspense>
+    </InviteShell>
   );
 }
 
-// Dynamic server-rendered content
-async function InviteContent({ searchParams }: InviteContentProps) {
+/**
+ * Formatted on the server and passed down as plain strings. Formatting dates
+ * inside the client component can produce a different result on the server and
+ * in the browser (locale / time zone) and cause a hydration mismatch.
+ */
+function getExpiry(expiresAt: string | Date) {
+  const date = new Date(expiresAt);
+  const msLeft = date.getTime() - Date.now();
+  const hoursLeft = Math.max(1, Math.ceil(msLeft / 3_600_000));
+  const daysLeft = Math.ceil(msLeft / 86_400_000);
+
+  const relative =
+    hoursLeft < 24
+      ? `in ${hoursLeft} ${hoursLeft === 1 ? "hour" : "hours"}`
+      : `in ${daysLeft} ${daysLeft === 1 ? "day" : "days"}`;
+
+  return {
+    expired: msLeft <= 0,
+    relative,
+    date: new Intl.DateTimeFormat("en-US", { dateStyle: "long" }).format(date),
+    urgent: msLeft > 0 && msLeft <= 2 * 86_400_000,
+  };
+}
+
+async function InviteContent({ searchParams }: InvitePageProps) {
   const { token } = await searchParams;
 
   if (!token) {
-    return <div>Invalid invitation link.</div>;
+    return (
+      <InviteStateCard
+        variant="error"
+        title="This invitation link is incomplete"
+        description="The link is missing its invitation code. Open it again from your invitation email, or ask for a new one."
+      />
+    );
   }
 
   let invitation: InvitationResponse;
 
   try {
-    const response = await getInvitationByToken(token);
+    invitation = await getInvitationByToken(token);
+  } catch {
+    return (
+      <InviteStateCard
+        variant="error"
+        title="This invitation isn’t valid"
+        description="It may have expired, been cancelled, or already been used."
+      />
+    );
+  }
 
-    if (!response) {
-      return <div>Invalid or expired invitation link.</div>;
-    }
+  const expiry = getExpiry(invitation.expiresAt);
 
-    invitation = response;
-  } catch (error) {
-    console.error("Failed to fetch invitation:", error);
-
-    return <div>Unable to load invitation.</div>;
+  if (expiry.expired) {
+    return (
+      <InviteStateCard
+        variant="expired"
+        title={`Your invitation to ${invitation.organization.name} has expired`}
+        description={`It expired on ${expiry.date}.`}
+      />
+    );
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center py-2">
-      <h1 className="text-4xl font-bold">You're Invited!</h1>
-
-      <div className="mt-6 rounded-lg border p-6 shadow">
-        <h2 className="text-2xl font-semibold">Invitation Details</h2>
-
-        <p className="mt-2">Organization: {invitation.organization.name}</p>
-
-        <p className="mt-2">Role: {invitation.role}</p>
-
-        <p className="mt-2">
-          Expires At: {new Date(invitation.expiresAt).toLocaleString()}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-function InviteLoading() {
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <p className="text-gray-500">Loading invitation...</p>
-    </div>
+    <InvitationCard
+      invitation={invitation}
+      token={token}
+      expiry={{
+        relative: expiry.relative,
+        date: expiry.date,
+        urgent: expiry.urgent,
+      }}
+    />
   );
 }

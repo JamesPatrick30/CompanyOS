@@ -12,6 +12,6 @@ export function login(data: LoginRequest) {
 export function signUp(data: SignUpRequest) {
   return apiFetch<{ success: boolean; message: string }>("/auth/register", {
     method: "POST",
-    body: JSON.stringify(data),
+    body: data,
   });
 }

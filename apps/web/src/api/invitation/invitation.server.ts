@@ -6,5 +6,7 @@ import { serverFetch } from "../server-fetch";
 export function getInvitationByToken(
   token: string,
 ): Promise<InvitationResponse> {
-  return serverFetch<InvitationResponse>(`/invitation/${token}`);
+  return serverFetch<InvitationResponse>(
+    `/invitation/${encodeURIComponent(token)}`,
+  );
 }

@@ -3,7 +3,12 @@ import { InvitationService } from './invitation.service';
 import { SendInvitationDto } from './dto/sendInvitation.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/user';
-import type { AccessTokenPayload } from '../auth/interfaces/jwt-payload.interface';
+import type {
+  AccessTokenPayload,
+  OnboardingTokenPayload,
+} from '../auth/interfaces/jwt-payload.interface';
+import { OnboardGuard } from '../auth/guards/onboard.guard';
+import { OnboardingUser } from '../common/decorators/onboarding';
 @Controller('invitation')
 export class InvitationController {
   constructor(private readonly invitationService: InvitationService) {}
@@ -19,6 +24,15 @@ export class InvitationController {
   @Get(':token')
   async getInvitationByToken(@Param('token') token: string) {
     return this.invitationService.getInvitationByToken(token);
+  }
+
+  @Post('accept/:token')
+  @UseGuards(OnboardGuard)
+  async acceptInvitation(
+    @Param('token') token: string,
+    @OnboardingUser() user: OnboardingTokenPayload,
+  ) {
+    return this.invitationService.acceptInvitation(token, user);
   }
 
   @Post('send')

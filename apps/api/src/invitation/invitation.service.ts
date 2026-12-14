@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -17,6 +18,8 @@ import { CacheKeysService } from '../common/keys/cache-keys.service';
 import { RedisService } from '../redis/redis.service';
 
 import type { InvitationEmailData, InvitationResponse } from '@repo/types';
+import { OnboardingTokenPayload } from '../auth/interfaces/jwt-payload.interface';
+import { createHash } from 'node:crypto';
 // interface InvitationEmailCacheData {
 //   nameOfInvitedUser: string;
 //   email: string;
@@ -40,6 +43,9 @@ export class InvitationService {
     private readonly prisma: PrismaService, // Assuming you have a PrismaService for database operations
   ) {}
 
+  private hashInvitationToken(token: string): string {
+    return createHash('sha256').update(token).digest('hex');
+  }
   async addInvitationToCache(cacheKey: string, invitation: Invitation) {
     console.log(
       'Adding invitation to cache:',
@@ -119,7 +125,8 @@ export class InvitationService {
     }
 
     // Generate a unique token for the invitation
-    const tokenHash = randomBytes(32).toString('hex'); // You can use a more secure method for generating tokens
+    const rawToken = randomBytes(32).toString('hex');
+    const tokenHash = this.hashInvitationToken(rawToken);
 
     const invitationData = await this.prisma.invitation.create({
       data: {
@@ -134,7 +141,7 @@ export class InvitationService {
     });
 
     const url = new URL(
-      `${this.configService.get<string>('CLIENT_URL')}/invite?token=${tokenHash}`,
+      `${this.configService.get<string>('CLIENT_URL')}/invite?token=${rawToken}`,
     );
     await this.sendInvitation(
       invitationData.email,
@@ -196,8 +203,10 @@ export class InvitationService {
     if (cachedInvitation) {
       return JSON.parse(cachedInvitation);
     }
+
+    const tokenHash = this.hashInvitationToken(token);
     const invitation = await this.prisma.invitation.findUnique({
-      where: { tokenHash: token },
+      where: { tokenHash: tokenHash },
       select: {
         organization: {
           select: {
@@ -227,5 +236,89 @@ export class InvitationService {
     await this.redis.set(cacheKey, JSON.stringify(invitation), 3600); // Cache for 1 hour
 
     return invitation;
+  }
+
+  async acceptInvitation(token: string, user: OnboardingTokenPayload) {
+    const tokenHash = this.hashInvitationToken(token);
+
+    return this.prisma.$transaction(async (tx) => {
+      const currentUser = await tx.user.findUnique({
+        where: { id: user.sub },
+      });
+
+      if (!currentUser) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Soon, we might want to check if the user's email is verified before allowing them to accept an invitation. This is commented out for now, but can be enabled in the future.
+      // if (!currentUser.emailVerified) {
+      //   throw new ForbiddenException('Please verify your email first');
+      // }
+
+      const invitation = await tx.invitation.findUnique({
+        where: { tokenHash },
+      });
+
+      if (!invitation) {
+        throw new NotFoundException('Invitation not found');
+      }
+
+      if (invitation.status === InvitationStatus.ACCEPTED) {
+        throw new ConflictException('Invitation has already been accepted');
+      }
+
+      if (invitation.status !== InvitationStatus.PENDING) {
+        throw new ConflictException('Invitation is no longer valid');
+      }
+
+      const now = new Date();
+
+      if (invitation.expiresAt <= now) {
+        throw new ConflictException('Invitation has expired');
+      }
+
+      if (
+        invitation.email.trim().toLowerCase() !==
+        currentUser.email.trim().toLowerCase()
+      ) {
+        throw new ForbiddenException(
+          'This invitation is not for the current user',
+        );
+      }
+
+      const claimed = await tx.invitation.updateMany({
+        where: {
+          id: invitation.id,
+          status: InvitationStatus.PENDING,
+          expiresAt: { gt: now },
+        },
+        data: {
+          status: InvitationStatus.ACCEPTED,
+          acceptedAt: now,
+        },
+      });
+
+      if (claimed.count !== 1) {
+        throw new ConflictException('Invitation is no longer available');
+      }
+
+      const membership = await this.membershipsService.createMembership(
+        user.sub,
+        invitation.organizationId,
+        invitation.role,
+        invitation.departmentId,
+        tx,
+      );
+
+      await tx.invitation.update({
+        where: { id: invitation.id },
+        data: { membershipId: membership.id },
+      });
+
+      return {
+        message: 'Invitation accepted successfully',
+        membership,
+      };
+    });
   }
 }

@@ -5,10 +5,11 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { Prisma } from '@repo/database';
 import {
   MembershipStatus,
-  type MembershipRole,
-  type DepartmentRole,
+  MembershipRole,
+  DepartmentRole,
 } from '@repo/database';
 import { RedisService } from '../redis/redis.service';
 import { CacheKeysService } from '../common/keys/cache-keys.service';
@@ -32,14 +33,46 @@ export class MembershipsService {
     userId: string,
     organizationId: string,
     role: MembershipRole,
+    departmentId: string | null,
+    tx: Prisma.TransactionClient,
   ) {
-    return this.prisma.membership.create({
+    const membership = await tx.membership.create({
       data: {
         userId,
         organizationId,
         role,
       },
     });
+
+    if (departmentId) {
+      const department = await tx.department.findFirst({
+        where: {
+          id: departmentId,
+          organizationId,
+        },
+      });
+
+      if (!department) {
+        throw new NotFoundException(
+          'Department not found in this organization',
+        );
+      }
+
+      const departmentRole =
+        role === MembershipRole.ADMIN
+          ? DepartmentRole.MANAGER
+          : DepartmentRole.MEMBER;
+
+      await tx.departmentMembership.create({
+        data: {
+          membershipId: membership.id,
+          departmentId,
+          role: departmentRole,
+        },
+      });
+    }
+
+    return membership;
   }
 
   async validateMembership(

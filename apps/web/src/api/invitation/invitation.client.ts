@@ -12,3 +12,26 @@ export async function getInvitations(): Promise<Invitation[]> {
     method: "GET",
   });
 }
+
+import type { InvitationResponse } from "@repo/types";
+
+export async function acceptInvitation(
+  token: string,
+): Promise<InvitationResponse> {
+  const response = (await apiFetch(
+    `/invitation/accept/${encodeURIComponent(token)}`,
+    {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    },
+  )) as Response;
+
+  if (!response.ok) {
+    throw new Error("Failed to accept invitation");
+  }
+
+  return response.json();
+}
