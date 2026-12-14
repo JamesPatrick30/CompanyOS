@@ -9,7 +9,7 @@ changes:
       glob: "**/*.{prisma,ts,mts,cts,sql,json}"
       matches:
         - '(?<![\w$])Money(?![\w$])'
-        - 'pg/money@1'
+        - "pg/money@1"
         - '::\s*(?:money|MONEY)(?![\w$])'
   - id: pg-is-a-peer-dependency
     summary: |
@@ -39,8 +39,8 @@ changes:
     detection:
       glob: "**/*.{ts,mts,cts}"
       matches:
-        - '@prisma/orm-framework/config/config-types'
-        - '@prisma/orm-toolchain/cli/config-types'
+        - "@prisma/orm-framework/config/config-types"
+        - "@prisma/orm-toolchain/cli/config-types"
   - id: control-api-takes-types-module
     summary: |
       The control client's `emit` requires `contractConfig.typesModule`, and `renderContractDts` requires `typesModule`: the module the generated contract types import from. The `projectDir` option of the control API's contract emit, `migration new` and `migration plan` operations is removed.
@@ -49,21 +49,21 @@ changes:
       matches:
         - 'contractConfig\s*:'
         - '(?<![\w$])renderContractDts\s*\('
-        - '@prisma/orm-toolchain/cli/control-api'
+        - "@prisma/orm-toolchain/cli/control-api"
   - id: toolchain-publish-surface-entrypoints-removed
     summary: |
       `@prisma/orm-toolchain/publish-surface`, `@prisma/orm-toolchain/publish-surface/import-roots` and `@prisma/orm-toolchain/publish-surface/shells` are removed. Nothing replaces them.
     detection:
       glob: "**/*.{ts,mts,cts,tsx,js,mjs,cjs}"
       matches:
-        - '@prisma/orm-toolchain/publish-surface'
+        - "@prisma/orm-toolchain/publish-surface"
   - id: typescript-contract-for-another-target-refused
     summary: |
       `prisma contract emit` now refuses a SQL config's TypeScript contract that imports `defineContract` from another target's package, such as a contract that imports `defineContract` from `@prisma/orm-sqlite/contract-builder` in a project whose config comes from `@prisma/orm-postgres/config`. Such a contract used to emit and then fail when the client loaded it. The CLI reports it as `CONTRACT.TARGET_MISMATCH`, with `expected`, `actual` and `contract` in its `meta`, and its fix names the module to import `defineContract` from. A PostgreSQL config whose `contract` is a ready contract config, such as `typescriptContract(contract)`, is refused the same way when its contract was built for another target. The detection matches TypeScript files that import `defineContract` from a SQL target package.
     detection:
       glob: "**/*.{ts,mts,cts,tsx}"
       matches:
-        - '@prisma/orm-(?:postgres|sqlite|mysql|mariadb)/contract-builder'
+        - "@prisma/orm-(?:postgres|sqlite|mysql|mariadb)/contract-builder"
   - id: typescript-contract-from-path-requires-target
     summary: |
       `typescriptContractFromPath` from `@prisma/orm-family-sql/contract-ts/config-types` now takes three arguments: the contract path, the output path (or `undefined`), and an options object that must hold the configured target's pack ref as `target` and that target's `contract-builder` module as `contractBuilderModule`. Calls with one or two arguments, or with only `defaultControlPolicy` and `createNamespace`, no longer compile, and in JavaScript they throw. The detection matches TypeScript and JavaScript files that import it from the SQL family, under any name; the MongoDB family's function of the same name is unchanged.
@@ -208,7 +208,7 @@ changes:
     detection:
       glob: "**/contract.d.ts"
       matches:
-        - '@prisma/orm-[a-z-]+/(contract/types|family-contract|target/(codec|operation)-types|adapter/codec-types)'
+        - "@prisma/orm-[a-z-]+/(contract/types|family-contract|target/(codec|operation)-types|adapter/codec-types)"
   - id: re-emit-for-include-capabilities
     summary: |
       SQL adapters report two new capabilities in the `sql` group, `outerReferencesInDerivedTables` and `jsonAggWithoutTruncation`, which together with `sql.jsonAgg` decide whether the ORM loads includes with the one-query include or with one query per relation. The PostgreSQL and MySQL adapters now also report `sql.jsonAgg`. Run `prisma contract emit` to record them in `contract.json` and `contract.d.ts`. A contract that is not re-emitted keeps working, because the runtime merges the adapter's capabilities over the contract's, and the profile hash does not change, so no database needs signing again. The contract snapshots under `migrations/snapshots/` need no change.
@@ -268,21 +268,21 @@ changes:
     detection:
       glob: "**/*.prisma"
       matches:
-        - 'json`[^`]*__proto__'
+        - "json`[^`]*__proto__"
   - id: mongo-proto-names-refused
     summary: |
       A MongoDB contract now refuses a model, composite type or value object, collection or root named `__proto__`, and the TypeScript builder refuses an enum with that name too. In a PSL contract, an enum named `__proto__` is not refused: it is left out of the contract without an error, together with every field typed by it. Choose another name.
     detection:
       glob: "**/*.{prisma,ts}"
       matches:
-        - '__proto__'
+        - "__proto__"
   - id: sql-proto-names-refused
     summary: |
       A SQL contract now refuses a namespace, table, column, model, field or enum named `__proto__` with `CONTRACT.NAME_UNUSABLE_AS_KEY`, and a `__proto__` key in an object literal of a TypeScript contract. Before, the entry was dropped or the contract came out wrong. Choose another name.
     detection:
       glob: "**/*.{prisma,ts}"
       matches:
-        - '__proto__'
+        - "__proto__"
   - id: update-data-refuses-discriminator
     summary: |
       Update data on a polymorphic model no longer takes the discriminator field: setting it is a type error, and at run time it is refused with `ORM.FIELD_IMMUTABLE`. Before, it changed only the base table and left the variant's rows inconsistent. Remove the discriminator from update data.
@@ -382,13 +382,13 @@ changes:
     detection:
       glob: "**/*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,snap,json,sh,bash,yml,yaml}"
       matches:
-        - 'needs? a statement'
-        - '--yes cannot give'
-        - '--yes cannot grant'
-        - '--yes does not give it'
-        - 'requires explicit consent, (?:and|which)'
-        - 'Grant it by passing --confirm'
-        - 'session is not interactive'
+        - "needs? a statement"
+        - "--yes cannot give"
+        - "--yes cannot grant"
+        - "--yes does not give it"
+        - "requires explicit consent, (?:and|which)"
+        - "Grant it by passing --confirm"
+        - "session is not interactive"
 ---
 
 # 8.0.0-rc.24 → 8.0.0-rc.25 — User upgrade instructions
@@ -407,7 +407,6 @@ Do the steps in this order, and skip a step that does not apply to the project:
 6. Before you plan any migration, read what the planner now does: on PostgreSQL and SQLite a changed stored name is a rename (`sql-stored-name-change-is-a-rename`, `sql-stored-name-delete-is-unused`, `sql-stored-name-empty-table`, `sql-stored-name-swaps-refused`, `sql-lowered-table-names-renamed`), and on MongoDB changes inside documents are asked about and planned (`mongo-nested-removals-are-asked`, `mongo-nested-statements-are-planned`, `mongo-nested-required-field-gets-temporary-value`). A migration planned in the next step can hold such renames. If you add `@@map` to keep a table's old name, run `prisma contract emit` again first.
 7. Bring each database up to date. Plan and apply a migration for a new unique key (`has-one-key-must-be-unique`), for a JSON default that has a `__proto__` key (`json-default-proto-key-kept`) and for the indexes and foreign keys of single-table variants (`sti-variant-unscoped-index-refused`, `sti-variant-foreign-keys-stored`). On SQLite, fix stored values the stricter codecs refuse (`sqlite-decimal-codec`, `sqlite-integer-safe-range`), then sign the database with the new contract as the SQLite section describes. One migration can cover all of these. In a project that applied its earlier migrations with `db migrate` and no `--advance-ref`, there is no `db` ref for `migration plan` to start from: pass `--from <latest migration>`, as the SQLite section shows.
 8. Change the application code: work sent on a transaction while an ORM write runs on it (`orm-write-inside-transaction-suspends-tx`), update data that sets a discriminator (`update-data-refuses-discriminator`), `update()` data that sets a foreign key and also has a callback on its relation (`foreign-key-with-relation-callback-refused`), tables whose only unique key has a nullable column (`nullable-unique-key-is-no-row-identity`), the ORM error codes of nested relation mutations (`relation-mutation-error-codes-merged`), nested creates on a polymorphic model (`nested-create-on-polymorphic-target-needs-variant`, `variant-create-without-returning-names-create`), `disconnect` (`disconnect-on-required-relation-refused`, `to-one-disconnect-criteria-applied`, `disconnect-empty-criteria-disconnects-nothing`), `onConflict: 'skip'` (`create-all-skip-refuses-rows-without-conflict-key`, `create-all-skip-refuses-tables-without-keys`), SQL builder comparisons (`sql-builder-enum-comparison-values-are-checked`), code that reads `meta.target` from a MySQL error (`mysql-errors-drop-meta-target`), scripts that read the `--json` result of `prisma orm init` (`init-target-takes-a-package-name`) and code that matches the first line of `CLI.CONSENT_REQUIRED` (`consent-required-summary-is-one-fixed-sentence`). Three of these fixes change the contract: giving a table a primary key or required key fields (`nullable-unique-key-is-no-row-identity`), giving a table a key for `onConflict: 'skip'` (`create-all-skip-refuses-tables-without-keys`), and making a foreign key optional (`disconnect-on-required-relation-refused`). After any of them, emit the contract and plan and apply a migration again.
-
 
 ## PostgreSQL: `money` needs the database's `lc_monetary` to print the `C` form
 
@@ -441,7 +440,6 @@ Raw SQL of your own that selects a `money` value as text printed the `C` form, `
 
 The CLI needs nothing: it sets `lc_monetary` itself while it reads the database and applies migrations.
 
-
 ## Dependencies: `pg` and `@types/pg` are peer dependencies, and `temporal-polyfill` moves to `^1.0.8`
 
 ### `pg-is-a-peer-dependency`
@@ -463,7 +461,6 @@ Without `pg`, the application fails at startup because Node.js cannot find the p
 
 In each `package.json`, or catalog in `pnpm-workspace.yaml`, that `detection` matches, change the `temporal-polyfill` range to `^1.0.8`, then reinstall. If the range is a reference such as `catalog:`, change the range it resolves to. A project that does not declare `temporal-polyfill` itself needs no change: its package manager installs the peer at a version inside the new range.
 
-
 ## `PrismaNextConfig` is now `PrismaConfig`
 
 ### `config-type-renamed-to-prisma-config`
@@ -472,14 +469,13 @@ In every file the detection matches, rename each import, re-export and type use 
 
 ```ts
 // Before
-import type { PrismaNextConfig } from '@prisma/orm-toolchain/cli/config-types';
-const config: PrismaNextConfig<'sql', 'postgres'> = defineConfig({ /* ... */ });
+import type { PrismaNextConfig } from "@prisma/orm-toolchain/cli/config-types";
+const config: PrismaNextConfig<"sql", "postgres"> = defineConfig({/* ... */});
 
 // After
-import type { PrismaConfig } from '@prisma/orm-toolchain/cli/config-types';
-const config: PrismaConfig<'sql', 'postgres'> = defineConfig({ /* ... */ });
+import type { PrismaConfig } from "@prisma/orm-toolchain/cli/config-types";
+const config: PrismaConfig<"sql", "postgres"> = defineConfig({/* ... */});
 ```
-
 
 ## Generated files import from the module the target package names
 
@@ -494,7 +490,11 @@ Run `prisma contract emit` and commit the regenerated `contract.json` and `contr
 The generated `contract.d.ts` now has one import statement for its framework, family and target types:
 
 ```ts
-import type { CodecTypes as PgTypes, Contract as ContractType, ContractWithTypeMaps } from '@prisma/orm-postgres/contract-types';
+import type {
+  CodecTypes as PgTypes,
+  Contract as ContractType,
+  ContractWithTypeMaps,
+} from "@prisma/orm-postgres/contract-types";
 ```
 
 where it had several, from `@prisma/orm-postgres/contract/types`, `@prisma/orm-postgres/family-contract/types` and `@prisma/orm-postgres/target/codec-types`. Each extension's types still come from the extension's own package.
@@ -517,19 +517,19 @@ defineConfig({
   target,
   adapter,
   driver,
-  contract: { ...contractSource, typesModule: '#contract-types' },
-  migrations: { module: '@prisma/orm-target-postgres/target/migration' },
-})
+  contract: { ...contractSource, typesModule: "#contract-types" },
+  migrations: { module: "@prisma/orm-target-postgres/target/migration" },
+});
 ```
 
 - `contract.typesModule` names a module that exports the framework's contract types, the family's contract types and the target's codec and operation types. Write one in the application that re-exports them:
 
   ```ts
   // src/contract-types.ts
-  export type * from '@prisma/orm-framework/contract/types';
-  export type * from '@prisma/orm-family-sql/contract/types';
-  export type * from '@prisma/orm-target-postgres/target/codec-types';
-  export type * from '@prisma/orm-target-postgres/target/operation-types';
+  export type * from "@prisma/orm-framework/contract/types";
+  export type * from "@prisma/orm-family-sql/contract/types";
+  export type * from "@prisma/orm-target-postgres/target/codec-types";
+  export type * from "@prisma/orm-target-postgres/target/operation-types";
   ```
 
   and give it a name private to the application, in `package.json`:
@@ -559,7 +559,6 @@ A script that calls the control API's contract emit, `migration new` or `migrati
 
 Remove every import of `@prisma/orm-toolchain/publish-surface` and its two subpaths. They held the table and the functions that translated module names when files were generated. That translation no longer happens, so there is nothing to call in their place.
 
-
 ## A TypeScript contract must be built for the config's target
 
 ### `typescript-contract-for-another-target-refused`
@@ -570,10 +569,10 @@ For each file the detection matches that is a contract a `prisma.config.ts` name
 // prisma.config.ts imports defineConfig from '@prisma/orm-postgres/config'
 
 // Before
-import { defineContract } from '@prisma/orm-sqlite/contract-builder';
+import { defineContract } from "@prisma/orm-sqlite/contract-builder";
 
 // After
-import { defineContract } from '@prisma/orm-postgres/contract-builder';
+import { defineContract } from "@prisma/orm-postgres/contract-builder";
 ```
 
 ### `typescript-contract-from-path-requires-target`
@@ -582,22 +581,21 @@ In every file the detection matches, give each call of `typescriptContractFromPa
 
 ```ts
 // Before
-typescriptContractFromPath('prisma/contract.ts', 'prisma/contract.json', {
-  defaultControlPolicy: 'external',
+typescriptContractFromPath("prisma/contract.ts", "prisma/contract.json", {
+  defaultControlPolicy: "external",
   createNamespace: postgresCreateNamespace,
 });
 
 // After
-typescriptContractFromPath('prisma/contract.ts', 'prisma/contract.json', {
+typescriptContractFromPath("prisma/contract.ts", "prisma/contract.json", {
   target: postgresPackRef,
-  contractBuilderModule: '@prisma/orm-postgres/contract-builder',
-  defaultControlPolicy: 'external',
+  contractBuilderModule: "@prisma/orm-postgres/contract-builder",
+  defaultControlPolicy: "external",
   createNamespace: postgresCreateNamespace,
 });
 ```
 
 An application whose call passes neither `defaultControlPolicy` nor `createNamespace` can instead pass the contract's path to its target's `defineConfig`, such as `defineConfig({ contract: './prisma/contract.ts' })` from `@prisma/orm-postgres/config`, which calls `typescriptContractFromPath` with `target` and `contractBuilderModule` itself. `defineConfig` passes no control policy, so a call that sets one must keep calling `typescriptContractFromPath`.
-
 
 ## `migrate` takes the target ref whole, and consents to a policy change
 
@@ -611,7 +609,7 @@ await client.migrate({
   invocation,
   refHash: entry.hash,
   refInvariants: entry.invariants,
-  refName: 'production',
+  refName: "production",
 });
 
 // After
@@ -619,7 +617,7 @@ await client.migrate({
   contract,
   migrationsDir,
   invocation,
-  target: { kind: 'ref', ref: { name: 'production', ...entry } },
+  target: { kind: "ref", ref: { name: "production", ...entry } },
   // or, for a contract hash rather than a ref: target: { kind: 'hash', hash },
   // Only when the deploy should write the ref's declared policies into the database:
   permitPolicyChange: true,
@@ -642,13 +640,15 @@ A ref file may now carry `policies`:
   "invariants": [],
   "policies": {
     "change": ["migrate"],
-    "dataProtection": { "dataLoss": "data-loss-with-consent", "accessWidening": "access-widening-forbidden" }
+    "dataProtection": {
+      "dataLoss": "data-loss-with-consent",
+      "accessWidening": "access-widening-forbidden"
+    }
   }
 }
 ```
 
 Code that writes ref files keeps the `policies` and `invariants` it read. Pass `permitPolicyChange: true` to `migrate` or `dbUpdate` only when the person running the deploy has said the ref's policies should be applied. A successful `migrate` that recorded policies returns them in `databasePoliciesUpdated`, one `{ setting, declared, inForce }` per setting it changed; `setting` is the key path in the ref's `policies` (`change`, `dataProtection.dataLoss`, `dataProtection.accessWidening`). `dbUpdate`'s result carries the same field.
-
 
 ## Prisma schema files must be valid UTF-8
 
@@ -657,7 +657,6 @@ Code that writes ref files keeps the `policies` and `invariants` it read. Pass `
 If `contract emit` or another command now fails with `PSL_SCHEMA_READ_FAILED` and the message says the encoded data is not valid UTF-8, the named schema file contains bytes in another encoding. A common case is a Windows-1252 character, such as an em dash, typed into a comment on Windows.
 
 Reopen the file in the encoding it was written in, for example with your editor's "Reopen with Encoding" set to Windows-1252, then save it as UTF-8 and run the command again. Opening the file as UTF-8 and saving it does not help, because the editor keeps the replacement character instead of the original one. If the text was already saved with replacement characters, restore it from a good copy, such as version control.
-
 
 ## PostgreSQL's `Json` is a convenience type, and `sql.String(n)` is `sql.Varchar(n)`
 
@@ -695,13 +694,12 @@ The contract does not change.
 The detection matches a file that imports or re-exports `jsonColumn` from `@prisma/orm-postgres/adapter/column-types` or `@prisma/orm-target-postgres/adapter/column-types`, or imports one of them as a namespace and reads `jsonColumn` from it. In that file, rename the import or re-export and every use of the name. Any other form, such as a dynamic import, fails type-checking because the export is gone; rename it where the compiler reports it:
 
 ```ts
-import { plainJsonColumn } from '@prisma/orm-postgres/adapter/column-types';
+import { plainJsonColumn } from "@prisma/orm-postgres/adapter/column-types";
 
 field.column(plainJsonColumn); // was jsonColumn
 ```
 
 `field.column(type.Json())` and `field.column(type.PlainJson())` give the same column. A file that imports `jsonColumn` from a SQLite package is covered by `ts-renamed-sqlite-column-helpers`, not this one.
-
 
 ## SQLite scalars get convenience types
 
@@ -730,14 +728,17 @@ The `Decimal` and `BigIntNumber` changes below change the contract's storage has
 
 The detection matches a file that imports or re-exports `integerColumn`, `bigintColumn` or `jsonColumn` from `@prisma/orm-sqlite/adapter/column-types` or `@prisma/orm-target-sqlite/adapter/column-types`, or imports one of them as a namespace and reads one of those names from it. In that file, rename the import or re-export and every use of the name:
 
-| Old name | New name | Explicit type |
-| --- | --- | --- |
+| Old name        | New name              | Explicit type                             |
+| --------------- | --------------------- | ----------------------------------------- |
 | `integerColumn` | `integerNumberColumn` | `IntegerNumber`, codec `sqlite/integer@1` |
-| `bigintColumn` | `integerBigIntColumn` | `IntegerBigInt`, codec `sqlite/bigint@1` |
-| `jsonColumn` | `plainJsonColumn` | `PlainJson`, codec `sqlite/json@1` |
+| `bigintColumn`  | `integerBigIntColumn` | `IntegerBigInt`, codec `sqlite/bigint@1`  |
+| `jsonColumn`    | `plainJsonColumn`     | `PlainJson`, codec `sqlite/json@1`        |
 
 ```ts
-import { integerNumberColumn, plainJsonColumn } from '@prisma/orm-sqlite/adapter/column-types';
+import {
+  integerNumberColumn,
+  plainJsonColumn,
+} from "@prisma/orm-sqlite/adapter/column-types";
 
 field.column(integerNumberColumn); // was integerColumn
 field.column(plainJsonColumn); // was jsonColumn
@@ -834,7 +835,6 @@ WHERE "quantity" IS NOT NULL
 
 Set each row it returns to an integer within the range. A fraction inside the range can be rounded, such as `UPDATE "line_item" SET "quantity" = CAST(round("quantity") AS INTEGER) WHERE typeof("quantity") = 'real' AND abs("quantity") <= 9007199254740991;`. A value outside the range cannot be repaired by a cast, which stops at the 64-bit limit and stays outside the range: set it to the value the application means, or change the field to `BigInt`, which reads the full 64-bit range. Run the query again afterward; the upgrade is done when it returns no rows. A project whose rows the query does not return needs no change.
 
-
 ## MongoDB scalars get convenience types
 
 On MongoDB, `Int`, `BigInt`, `Float`, `Decimal`, `Boolean`, `Bytes`, `String` and `Json` are now convenience types, as on PostgreSQL. Each chooses one explicit type named after the BSON type that stores it: `Int` is `Int32`, `BigInt` is `Int64BigInt`, `BigInt(as: number)` is `Int64Number`, `Float` is `Double`, `Decimal` is `Decimal128`, `Boolean` is `Bool`, `Bytes` is `Binary`, `String` is `BsonString` and `Json` is `PlainJson`. Every contract stays the same.
@@ -879,7 +879,6 @@ model Order {
 
 The contract does not change. Do this only in a MongoDB schema: on other targets `Int32`, `Double` and `Bool` are different types or do not exist. Leave `Int32` in a codec id such as `mongo/int32@1`, and leave names that only start with these, such as a composite type named `DoubleValue`, as they are. Leave the `contract.prisma` copy inside each migration folder under `migrations/` as it is: it records the schema that migration was planned from.
 
-
 ## A `hasOne` relation needs a unique key on the target
 
 ### `has-one-key-must-be-unique`
@@ -904,7 +903,7 @@ Add a unique constraint over exactly the `by` fields of the target model. For on
 
 ```ts
 // Before
-const Profile = model('Profile', {
+const Profile = model("Profile", {
   fields: {
     id: field.column(int4Column).id(),
     userId: field.column(int4Column),
@@ -912,7 +911,7 @@ const Profile = model('Profile', {
 });
 
 // After
-const Profile = model('Profile', {
+const Profile = model("Profile", {
   fields: {
     id: field.column(int4Column).id(),
     userId: field.column(int4Column).unique(),
@@ -925,7 +924,6 @@ For several fields, add `constraints.unique([fields.a, fields.b])` to the target
 #### A parent can have several related rows: use `hasMany`
 
 Replace `rel.hasOne(Target, { by })` with `rel.hasMany(Target, { by })`. The relation then reads as an array of rows instead of one row or `null`, so update the code that reads or writes it.
-
 
 ## Constraints declared on a single-table variant
 
@@ -982,7 +980,6 @@ When another model of the table maps the same column, it must declare the same r
 4. If you removed the relation of the other model of the table in step 1, clear the old column on the variant's rows, as in `UPDATE actor SET "contactId" = NULL WHERE kind = 'human'`, because that relation's foreign key will apply to every row of the table.
 5. Restore the relations you removed, the variant's on its new column, with their back-relations. Plan and apply the migration that adds their foreign keys, and drop the old column only when no model maps it any more.
 
-
 ## Re-emit SQL contracts for the include capabilities
 
 ### `re-emit-for-include-capabilities`
@@ -998,7 +995,6 @@ Run `prisma contract emit` for every SQL contract. The emitted `capabilities.sql
 ```
 
 A MariaDB contract gains only `"jsonAgg": true`: MariaDB does not report the other two, and the emitter leaves out a capability that is `false`. Without them the ORM loads includes on MariaDB with one query per relation.
-
 
 ## MySQL and MariaDB: scalars get convenience types, and the ORM's aggregates run
 
@@ -1022,13 +1018,11 @@ pnpm prisma contract emit
 
 The generated `contract.d.ts` gains entries under `AggregateTypes` for the new codecs, such as `sum` over `mysql/decimal@1` and `avg` over `mysql/double@1`. The hashes in `contract.json` do not change, so the database's signature stays as it is and no migration is needed; `contract.json` changes only by the capabilities `re-emit-for-include-capabilities` describes. Leave the `contract.d.ts` copy inside each migration snapshot under `migrations/snapshots/` as it is.
 
-
 ## Contracts that record an extension's version
 
 ### `contract-artifacts-restamp`
 
 For every `contract.json` matched by `detection`, run the project's emit command (`prisma contract emit`, or the project's `contract:emit` script) once after upgrading. This entry accounts for the extension's embedded `version` moving to `8.0.0-rc.25`; any other difference in the emitted files comes from an earlier entry in this guide.
-
 
 ## A changed stored name is a rename on PostgreSQL and SQLite
 
@@ -1091,7 +1085,6 @@ model UserProfile {
 }
 ```
 
-
 ## MongoDB plans rewrite value objects, embedded models, enum values and variants
 
 ### `mongo-nested-removals-are-asked`
@@ -1114,7 +1107,6 @@ If you rewrote such documents by hand in `mongosh` or in a `dataTransform` becau
 ### `mongo-nested-required-field-gets-temporary-value`
 
 To write your own value instead, plan the change with `migration plan --backfill Address.zip` and write an aggregation expression in the `placeholder('Address.zip:value')` slot of each `fillStoredKey` it writes, such as `{ $literal: 'unknown' }`. A field whose type has no temporary value, such as a date, gets none, and the validator change's document check stops the apply while objects lack it; use `--backfill` for it.
-
 
 ## Names and keys that JavaScript objects inherit
 
@@ -1160,7 +1152,6 @@ Choose another name. In a TypeScript contract, an object literal with a `__proto
 
 A SQL query builder `select` that names a result column `__proto__` is refused with `RUNTIME.AST_INVALID`; choose another alias.
 
-
 ## Concurrent work on `tx` during an ORM write
 
 ### `orm-write-inside-transaction-suspends-tx`
@@ -1168,12 +1159,14 @@ A SQL query builder `select` that names a result column `__proto__` is refused w
 Inside `db.transaction(async (tx) => ...)`, where an ORM write of several statements runs at the same time as other work on `tx`, for example in `Promise.all`, await the write before sending the other work:
 
 ```ts
-await tx.orm.public.Post.create({ title, author: (author) => author.create(user) });
+await tx.orm.public.Post.create({
+  title,
+  author: (author) => author.create(user),
+});
 await tx.execute(plan);
 ```
 
 On any SQL database, when such a write fails with an error that ends the whole transaction, such as a deadlock on MySQL or MariaDB, the rollback to the savepoint fails too. The write then rejects with `RUNTIME.TRANSACTION_ROLLBACK_FAILED`, whose `cause` is the database's error, and the transaction is closed. Before, it rejected with the database's error itself. Code that retries on the database's deadlock error reads that error from `error.cause`.
-
 
 ## `update()` data refuses a foreign key together with a callback on its relation
 
@@ -1209,12 +1202,11 @@ The relation callback's `update` and `delete` are new in this release. To use on
 ```ts
 await db.transaction(async (tx) => {
   await tx.orm.public.Post.where({ id: 10 }).update({
-    author: (author) => author.update({ name: 'Ada' }),
+    author: (author) => author.update({ name: "Ada" }),
   });
   await tx.orm.public.Post.where({ id: 10 }).update({ authorId: 2 });
 });
 ```
-
 
 ## Update data cannot set the discriminator of a polymorphic model
 
@@ -1223,7 +1215,6 @@ await db.transaction(async (tx) => {
 `update()`, `updateAll()`, `updateAndCount()`, the `update` data of `upsert()` and a nested `updateAll` no longer take the discriminator field of a polymorphic model. Setting it is a type error, and at run time it is refused with `ORM.FIELD_IMMUTABLE` before any statement runs. Before, the update changed the discriminator in the base table only, so the row's variant data no longer matched it.
 
 Remove the discriminator from the update data. To move a row to another variant, delete it and create it as that variant.
-
 
 ## A unique key with a nullable column is no row identity
 
@@ -1243,7 +1234,6 @@ Find each model whose table has no `@id` and whose `@unique` or `@@unique` field
 - Add a primary key to the table (`@id` or `@@id`), and create a migration for it.
 - Make the unique key's fields required, so its columns are `NOT NULL`, and create a migration for it.
 
-
 ## Nested relation mutation errors use the general ORM codes
 
 ### `relation-mutation-error-codes-merged`
@@ -1254,7 +1244,6 @@ Replace every comparison with the old codes:
 - `ORM.RELATION_MUTATION_UNSUPPORTED` becomes `ORM.OPERATION_UNSUPPORTED`.
 
 The `meta` of these errors keeps its fields (`kind`, `relation`, `problem`, `reason` and the others). Code that needs to tell a nested relation mutation error from another error with the same code can check `meta.relation`, which the nested relation mutation errors with these two codes carry.
-
 
 ## A nested create on a polymorphic model names its variant
 
@@ -1267,12 +1256,12 @@ For each call, take the value of the discriminator field from the data, pass it 
 ```ts
 // before
 await db.orm.public.Project.where({ id: 1 }).update({
-  tasks: (tasks) => tasks.create({ title: 'Crash on login', type: 'bug' }),
+  tasks: (tasks) => tasks.create({ title: "Crash on login", type: "bug" }),
 });
 
 // after
 await db.orm.public.Project.where({ id: 1 }).update({
-  tasks: (tasks) => tasks.variant('bug').create({ title: 'Crash on login' }),
+  tasks: (tasks) => tasks.variant("bug").create({ title: "Crash on login" }),
 });
 ```
 
@@ -1283,7 +1272,6 @@ A variant stored in its own table needs the contract capability `returning`; wit
 ### `variant-create-without-returning-names-create`
 
 On a contract without the `returning` capability, `db.orm.public.Task.variant('feature').create(data)` for a variant stored in its own table is refused with `ORM.CAPABILITY_MISSING`. Its message is now `create() requires contract capability "returning"` and its `meta.action` is `'create()'`; they used to name `createAll()`. `createAll()` on the variant still names `createAll()`. Code or tests that match this error of a `create()` call by its message or by `meta.action === 'createAll()'` match `create()` instead.
-
 
 ## `disconnect` on a required relation is refused, and to-one `disconnect` applies its criteria
 
@@ -1371,7 +1359,6 @@ On a relation whose target is a polymorphic model and whose foreign key is optio
 
 Find each `disconnect(...)` whose criteria list can be empty, such as one built from a filtered array. Where the call is meant to unlink everything when the list is empty, call `disconnect()` without criteria in that case.
 
-
 ## `onConflict: 'skip'` refuses rows that cannot conflict
 
 ### `create-all-skip-refuses-rows-without-conflict-key`
@@ -1389,7 +1376,6 @@ For each call that throws:
 
 Without `conflictOn`, a call on a table with no primary key, unique constraint or unique index over columns now throws `ORM.ARGUMENT_INVALID` with `problem: 'no-conflict-key'` before any statement runs, since nothing in the table can collide. Before, every row was inserted. Leave `onConflict` out of such a call, or give the table a key and name it in `conflictOn`.
 
-
 ## SQL builder comparisons check values against the column's type
 
 ### `sql-builder-enum-comparison-values-are-checked`
@@ -1402,13 +1388,11 @@ A value whose type is wider than the column's is also refused. For example, `fns
 
 To find rows that hold a value the column's type no longer lists, compare with a raw SQL operand, which keeps the codec's input type: ``fns.eq(fns.raw`kind`.returns('pg/text@1'), 'old_value')``.
 
-
 ## Errors from MySQL's shared code carry no `meta.target`
 
 ### `mysql-errors-drop-meta-target`
 
 Find code that reads `meta.target` from an error a MySQL or MariaDB client raised, and read the target from the client instead: `db.stack.target.targetId` is `'mysql'` or `'mariadb'`.
-
 
 ## `prisma orm init --target` takes any target package by name
 
@@ -1429,22 +1413,21 @@ In each matched file that reads the `--json` result of `prisma orm init`:
 - The result has a new string field, `package`: the name of the target package, such as `@prisma/orm-postgres`. A reader that refuses unknown fields must allow it.
 - `target` is still `postgres` or `mongodb` for those packages, also when the package was given by name (`--target @prisma/orm-postgres` reports `target: "postgres"`). For any other package it is the package name, so a reader that checks `target` against the two short names must accept any string. Use `package` when you need the package name.
 
-
 ## `db migrate` advances the `db` ref
 
 ### `db-migrate-advances-db-ref`
 
 `prisma db migrate` now moves the `db` ref to the contract the database is at after it applies, the way `db init` and `db update` do. It does so only when the connection comes from `db.connection` in `prisma.config.ts` and the CLI does not detect CI. Unless the `CI` environment variable is `false`, which turns detection off whatever else is set, the CLI detects CI when `CI` is set or when a variable that CI services set is present, such as `BUILD_NUMBER`, `BUILD_ID` or `GITHUB_ACTIONS`. When CI detection is what stops the advance, the command says so with `MIGRATION.REF_NOT_ADVANCED_IN_CI`. A pipeline that runs `db migrate` from the config silences that notice with `--no-advance-ref`.
 
-| Situation | Ref advancement |
-| --- | --- |
-| Connection from `prisma.config.ts`, CI not detected | `db` |
-| Connection from `prisma.config.ts`, CI detected | None |
-| `--db <url>` | None |
-| `--advance-ref <name>` | `<name>` instead, in every case above |
-| `--no-advance-ref` | None |
-| The run ends at the empty contract, for example `--to @empty`; connection from `prisma.config.ts`, neither flag | None; `db` is left unchanged, with a warning when it exists |
-| The run ends at the empty contract, `--advance-ref <name>` | Refused before anything is applied; before, the write failed after the apply |
+| Situation                                                                                                       | Ref advancement                                                              |
+| --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Connection from `prisma.config.ts`, CI not detected                                                             | `db`                                                                         |
+| Connection from `prisma.config.ts`, CI detected                                                                 | None                                                                         |
+| `--db <url>`                                                                                                    | None                                                                         |
+| `--advance-ref <name>`                                                                                          | `<name>` instead, in every case above                                        |
+| `--no-advance-ref`                                                                                              | None                                                                         |
+| The run ends at the empty contract, for example `--to @empty`; connection from `prisma.config.ts`, neither flag | None; `db` is left unchanged, with a warning when it exists                  |
+| The run ends at the empty contract, `--advance-ref <name>`                                                      | Refused before anything is applied; before, the write failed after the apply |
 
 Change the commands the project runs:
 
@@ -1460,7 +1443,6 @@ Change the commands the project runs:
 - Add `--no-advance-ref`, or pass the URL with `--db`, wherever `db migrate` runs from the config outside a CI runner and must not change files in the repository. That covers deploys: a container entrypoint, a Kubernetes job, a release command such as Fly's `release_command`, or a deploy script on a server checkout. On a persistent checkout the run would otherwise rewrite the tracked `migrations/app/refs/db.json` to the deployed contract, and the next `git pull` that touches that file refuses. It also covers a job that commits its results.
 
 A ref that `db migrate` cannot write, for example on a read-only filesystem, is now a warning, `MIGRATION.REF_NOT_WRITTEN`, and the command exits 0. Before, a failed `--advance-ref` write failed the command after the migrations had applied. A script that checked the exit code to detect that failure reads the warning from the `--json` result's diagnostics instead.
-
 
 ## The CLI engine is 0.10.4, and its consent error has one fixed first line
 

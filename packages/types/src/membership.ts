@@ -1,35 +1,35 @@
-import { MembershipRole, MembershipStatus } from '@repo/database';
+import { MembershipRole, MembershipStatus } from "@repo/database";
 
-export interface ChooseMembership{
-    role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
-    organizationName: string;
-    membershipId: string;
-    departmentNames: string[];
-    status: 'ACTIVE' | 'INACTIVE' | 'PENDING' | 'SUSPENDED' | 'TERMINATED';
+export interface ChooseMembership {
+  role: "OWNER" | "MANAGER" | "MEMBER" | "LEAD";
+  organizationName: string;
+  membershipId: string;
+  departmentNames: string[];
+  status: "ACTIVE" | "INACTIVE" | "PENDING" | "SUSPENDED" | "TERMINATED";
 }
 
 export interface ChooseMembershipResponse {
-    success: boolean;
-    redirectTo: string 
+  success: boolean;
+  redirectTo: string;
 }
 
-export interface UpdateMembershipStatus{
-    status: MembershipStatus;
+export interface UpdateMembershipStatus {
+  status: MembershipStatus;
 }
 
-export interface MembershipRoleEnum{
-    role: MembershipRole;
+export interface MembershipRoleEnum {
+  role: MembershipRole;
 }
-export interface UpdateMembershipRole{
-    role: MembershipRole;
+export interface UpdateMembershipRole {
+  role: MembershipRole;
 }
 
 export interface MembershipsResponse {
-    membershipId: string;
-    role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
-    status: MembershipStatus;
-    organizationId: string;
-    slug: string;
+  membershipId: string;
+  role: "OWNER" | "MANAGER" | "MEMBER" | "LEAD";
+  status: MembershipStatus;
+  organizationId: string;
+  slug: string;
 }
 export interface MembershipOverviewResponse {
   summary: {

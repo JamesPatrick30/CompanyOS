@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEntered } from '@/hooks/use-entered';
-import { formatNumber, percentage } from '@/lib/format';
+import { useEntered } from "@/hooks/use-entered";
+import { formatNumber, percentage } from "@/lib/format";
 
 export function BarRow({
   label,
@@ -30,7 +30,7 @@ export function BarRow({
       <div className="h-1.5 overflow-hidden rounded-full bg-[var(--muted)]">
         <div
           className="h-full rounded-full bg-[var(--primary)] transition-[width] duration-700 ease-out"
-          style={{ width: entered ? `${percent}%` : '0%' }}
+          style={{ width: entered ? `${percent}%` : "0%" }}
         />
       </div>
     </div>

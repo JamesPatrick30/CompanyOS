@@ -1,15 +1,15 @@
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 /** Base surface used by every card on the page. */
 export const CARD_CLASS =
-  'rounded-[calc(var(--radius)*1.6)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-sm)]';
+  "rounded-[calc(var(--radius)*1.6)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-sm)]";
 
 export function SectionCard({
   title,
   description,
   action,
   children,
-  className = '',
+  className = "",
 }: {
   title: string;
   description?: string;

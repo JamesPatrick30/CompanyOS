@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export const useEntered = (): boolean => {
   const [entered, setEntered] = useState(false);
@@ -9,4 +9,4 @@ export const useEntered = (): boolean => {
   }, []);
 
   return entered;
-}
+};

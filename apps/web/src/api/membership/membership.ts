@@ -1,23 +1,22 @@
-
-import { apiFetch } from '../fetcher';
+import { apiFetch } from "../fetcher";
 import type {
   ChooseMembership,
   ChooseMembershipResponse,
   MembershipsResponse,
   MembershipOverviewResponse,
-} from '@repo/types';
+} from "@repo/types";
 
 export const getMemberships = (): Promise<ChooseMembership[]> =>
-  apiFetch('/memberships');
+  apiFetch("/memberships");
 
 export const chooseMembership = (
   membershipId: string,
 ): Promise<ChooseMembershipResponse> =>
   apiFetch(`/auth/${membershipId}/choose`, {
-    method: 'POST',
+    method: "POST",
   });
 export const getMyMembership = (): Promise<MembershipsResponse> =>
-  apiFetch('/memberships/me');
+  apiFetch("/memberships/me");
 
 export const getMembershipOverview = (): Promise<MembershipOverviewResponse> =>
-  apiFetch('/memberships/overview');
+  apiFetch("/memberships/overview");

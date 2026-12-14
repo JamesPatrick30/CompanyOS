@@ -1,5 +1,4 @@
-
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 
 interface Props {
   children: ReactNode;
@@ -8,15 +7,8 @@ interface Props {
   }>;
 }
 
-export async function OrganizationContent({
-  children,
-  params,
-}: Props) {
+export async function OrganizationContent({ children, params }: Props) {
   const { slug } = await params;
 
-  return (
-    <div data-organization={slug}>
-      {children}
-    </div>
-  );
+  return <div data-organization={slug}>{children}</div>;
 }

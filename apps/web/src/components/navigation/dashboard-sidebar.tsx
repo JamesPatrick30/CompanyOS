@@ -1,9 +1,8 @@
+"use client";
 
-'use client';
-
-import Link from 'next/link';
-import { Suspense, useState } from 'react';
-import { usePathname } from 'next/navigation';
+import Link from "next/link";
+import { Suspense, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   Menu,
   X,
@@ -14,17 +13,17 @@ import {
   ClipboardList,
   CalendarDays,
   Settings,
-} from 'lucide-react';
+} from "lucide-react";
 
-import type { DashboardSidebarProps } from './navigation.types';
+import type { DashboardSidebarProps } from "./navigation.types";
 
 const iconMap = {
-  'layout-dashboard': LayoutDashboard,
-  'building-2': Building2,
+  "layout-dashboard": LayoutDashboard,
+  "building-2": Building2,
   users: Users,
-  'briefcase-business': BriefcaseBusiness,
-  'clipboard-list': ClipboardList,
-  'calendar-days': CalendarDays,
+  "briefcase-business": BriefcaseBusiness,
+  "clipboard-list": ClipboardList,
+  "calendar-days": CalendarDays,
   settings: Settings,
 } as const;
 
@@ -99,22 +98,21 @@ function DashboardSidebarContent({
                 const active = isActive(item.href, item.exact);
 
                 const Icon =
-                  iconMap[item.icon as keyof typeof iconMap] ??
-                  LayoutDashboard;
+                  iconMap[item.icon as keyof typeof iconMap] ?? LayoutDashboard;
 
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    aria-current={active ? 'page' : undefined}
+                    aria-current={active ? "page" : undefined}
                     className={`
                       flex items-center gap-3 rounded-lg px-3 py-2.5
                       text-sm font-medium transition-colors duration-150
                       ${
                         active
-                          ? 'bg-[var(--accent)] text-[var(--accent-foreground)]'
-                          : 'text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]'
+                          ? "bg-[var(--accent)] text-[var(--accent-foreground)]"
+                          : "text-[var(--muted-foreground)] hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
                       }
                     `}
                   >
@@ -170,9 +168,7 @@ function DashboardSidebarContent({
           transition-transform duration-200
           lg:sticky lg:top-0 lg:z-30
           lg:h-screen lg:translate-x-0
-          ${
-            mobileOpen ? 'translate-x-0' : '-translate-x-full'
-          }
+          ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
         `}
       >
         {sidebarContent}

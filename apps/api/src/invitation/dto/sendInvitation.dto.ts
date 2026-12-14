@@ -1,18 +1,17 @@
-import type{ CreateInvitationDto } from '@repo/types';
+import type { CreateInvitationDto } from '@repo/types';
 import { IsEmail, IsNotEmpty, IsString, IsEnum } from 'class-validator';
 export class SendInvitationDto implements CreateInvitationDto {
+  @IsString()
+  nameOfInvitedUser!: string;
 
-    @IsString()
-    nameOfInvitedUser!: string;
+  @IsEmail()
+  email!: string;
 
-    @IsEmail()
-    email!: string;
+  @IsEnum(['ADMIN', 'MEMBER'])
+  @IsNotEmpty()
+  role!: 'ADMIN' | 'MEMBER';
 
-    @IsEnum(['ADMIN', 'MEMBER'])
-    @IsNotEmpty()
-    role!: 'ADMIN'| 'MEMBER';
-
-    @IsString()
-    @IsNotEmpty()
-    departmentId!: string;
+  @IsString()
+  @IsNotEmpty()
+  departmentId!: string;
 }

@@ -201,6 +201,7 @@ A contract with generated defaults (`temporal.createdAt()`, `temporal.updatedAt(
    The script reads every `.json` and `.d.ts` file under a `migrations/` directory, skipping `node_modules`, `.git` and `dist`, and changes only `execution.mutations.defaults[].ref` entries. In each one it renames `table` to `entry` and `column` to `field`, and writes the keys in the order `entry`, `field`, `namespace`, which is the order `prisma contract emit` writes. The old key order varies between files: older `contract.d.ts` files list `namespace`, `table`, `column`, newer ones `column`, `namespace`, `table`. The script handles any order; a hand edit or a search-and-replace that assumes one order misses some refs. A `contract.json` in canonical form stays canonical, so a snapshot matches a fresh emit apart from `executionHash`; an indented JSON file keeps its indentation. The script leaves every `executionHash` as it is. That hash no longer matches the renamed content, but the snapshot loader re-hashes only the storage section, so nothing checks it. `storageHash` and `profileHash` do not move, so snapshot directory names stay the same. A second run changes nothing. Pass `--check` to list the files it would change without writing them; it exits 1 if any would change. A `.json` file it cannot parse is listed as `NOT JSON` and also makes it exit 1.
 
    To confirm the rewrite, run the script again with `--check`; it exits 0 when no ref is left to rename. No CLI command reads the package's own `migrations/snapshots/`: run from the package root, the CLI looks for migrations in `migrations/app/`, and a contract-space package keeps them directly under `migrations/`. The CLI reads an extension's contract space in an app that installs the extension, from the app's `migrations/<space-id>/` and `migrations/snapshots/`. There, `prisma migration check --space <space-id>` loads the contract at the space's head and fails with `MIGRATION.CHECK_CONTRACT_UNREADABLE` while its refs still say `table` and `column`. The head is the only snapshot of an extension space the CLI loads; `prisma db migrate --to <hash>` selects a snapshot of the app space, not of an extension.
+
 3. Code that reads the section directly changes `.ref.table` to `.ref.entry` and `.ref.column` to `.ref.field`.
 
 `executionHash` changes for every contract with generated defaults, because the canonical JSON changes. Nothing compares it against the database, so no migration or re-sign is needed.
@@ -217,10 +218,10 @@ The mutation-default generator runtime now lives in the framework and serves eve
 
 ```ts
 // before
-import type { RuntimeMutationDefaultGenerator } from '@prisma/orm-family-sql/runtime';
+import type { RuntimeMutationDefaultGenerator } from "@prisma/orm-family-sql/runtime";
 
 // after
-import type { RuntimeMutationDefaultGenerator } from '@prisma/orm-framework/components/runtime';
+import type { RuntimeMutationDefaultGenerator } from "@prisma/orm-framework/components/runtime";
 ```
 
 Do the same for `GeneratorStability`. The shape is unchanged: `{ id, generate(params?), stability: 'field' | 'row' | 'query' }`.
@@ -231,11 +232,21 @@ Code that calls `applyMutationDefaults` on an execution context, or stubs it in 
 
 ```ts
 // before
-const applied = context.applyMutationDefaults({ op: 'create', table: tableName, namespace, values });
+const applied = context.applyMutationDefaults({
+  op: "create",
+  table: tableName,
+  namespace,
+  values,
+});
 for (const def of applied) row[def.column] = def.value;
 
 // after
-const applied = context.applyMutationDefaults({ op: 'create', entry: tableName, namespace, values });
+const applied = context.applyMutationDefaults({
+  op: "create",
+  entry: tableName,
+  namespace,
+  values,
+});
 for (const def of applied) row[def.field] = def.value;
 ```
 
@@ -256,15 +267,15 @@ import {
   temporalAuthoringPresets,
   temporalCodecPreset,
   timestampNowControlDescriptor,
-} from '@prisma/orm-family-sql/family/control';
+} from "@prisma/orm-family-sql/family/control";
 
 // after
 import {
   TIMESTAMP_NOW_GENERATOR_ID,
   temporalAuthoringPresets,
   temporalCodecPreset,
-} from '@prisma/orm-framework/components/authoring';
-import { timestampNowControlDescriptor } from '@prisma/orm-framework/components/control';
+} from "@prisma/orm-framework/components/authoring";
+import { timestampNowControlDescriptor } from "@prisma/orm-framework/components/control";
 ```
 
 The same applies to the `family/control` subpaths of `@prisma/orm-postgres` and `@prisma/orm-sqlite` (move to their `components/authoring` and `components/control` subpaths), and to `@internal/family-sql/control` (move to `@internal/framework-components/authoring` and `@internal/framework-components/control`, published as the `components/authoring` and `components/control` subpaths of `@prisma/orm-framework`). Keep importing `temporalCodecPresetWithPrecision` and `temporalStringAuthoringPresets` from `family/control`.
@@ -275,17 +286,23 @@ The builders now carry the codec's whole storage template through, so their type
 
 ```ts
 // before
-temporalAuthoringPresets<'pg/timestamptz@1', 'timestamptz'>({ codecId: 'pg/timestamptz@1', nativeType: 'timestamptz' });
+temporalAuthoringPresets<"pg/timestamptz@1", "timestamptz">({
+  codecId: "pg/timestamptz@1",
+  nativeType: "timestamptz",
+});
 
 // after
-temporalAuthoringPresets({ codecId: 'pg/timestamptz@1', nativeType: 'timestamptz' });
+temporalAuthoringPresets({
+  codecId: "pg/timestamptz@1",
+  nativeType: "timestamptz",
+});
 ```
 
 If you need to name them, the first type parameter is the storage template object type (`{ readonly codecId: ...; readonly nativeType: ... }`).
 
 ## `ts-defaults-encoded-by-codec`
 
-A TypeScript contract used to store the value passed to `.default(value)` as it stood. The column's codec now encodes it, so the value must be the codec's input type. For a field built inside the `defineContract` factory, `.default()` is typed with that input type, so a wrong value is a type error in `contract.ts`. PSL contracts, `.default(now())`, `.default(autoincrement())` and `` .default(sql`...`) `` are not affected.
+A TypeScript contract used to store the value passed to `.default(value)` as it stood. The column's codec now encodes it, so the value must be the codec's input type. For a field built inside the `defineContract` factory, `.default()` is typed with that input type, so a wrong value is a type error in `contract.ts`. PSL contracts, `.default(now())`, `.default(autoincrement())` and ``.default(sql`...`)`` are not affected.
 
 What now fails, on Postgres:
 
@@ -302,11 +319,11 @@ CONTRACT.DEFAULT_INVALID: Field "Event.createdAt" has a default that its codec r
 2. Type-check the contract file, then run `prisma contract emit`. TypeScript reports a default of the wrong type; the emit reports each default the codec refuses, with its model and field.
 3. For each one, either pass the codec's type or change the preset:
 
-| You have | Write |
-| --- | --- |
-| an ISO 8601 string | `field.temporal.timestamptzString().default('2024-01-01T00:00:00Z')` |
-| a JavaScript `Date` | `field.temporal.timestamptzJsDate().default(new Date('2024-01-01T00:00:00Z'))` |
-| a `Temporal.Instant` | `field.dateTime().default(Temporal.Instant.from('2024-01-01T00:00:00Z'))` |
+| You have             | Write                                                                          |
+| -------------------- | ------------------------------------------------------------------------------ |
+| an ISO 8601 string   | `field.temporal.timestamptzString().default('2024-01-01T00:00:00Z')`           |
+| a JavaScript `Date`  | `field.temporal.timestamptzJsDate().default(new Date('2024-01-01T00:00:00Z'))` |
+| a `Temporal.Instant` | `field.dateTime().default(Temporal.Instant.from('2024-01-01T00:00:00Z'))`      |
 
 Changing the preset changes the column's codec, and so the type your queries read and write for that field. On Postgres, `field.bigint()` takes a `bigint` and `field.bytes()` takes a `Uint8Array`. On SQLite, `field.temporal.datetime()` takes a `Date`, `field.column(bigintColumn)` takes a `bigint` and `field.column(blobColumn)` takes a `Uint8Array`.
 
@@ -318,11 +335,11 @@ A JavaScript `number` on a `bigint` field (codec `pg/int8@1`), such as `field.bi
 
 A default that gets past the type check, for example from an untyped caller, is stored in a different form than before:
 
-| Default | Stored before | Stored now |
-| --- | --- | --- |
-| `field.bigint().default(1)` (also SQLite `bigintColumn`) | `1` | `"1"` |
-| `field.bytes().default('x')` | `"x"` | `"eA=="` (base64) |
-| SQLite `blobColumn` with `.default('x')` | `"x"` | `"78"` (hex) |
+| Default                                                  | Stored before | Stored now        |
+| -------------------------------------------------------- | ------------- | ----------------- |
+| `field.bigint().default(1)` (also SQLite `bigintColumn`) | `1`           | `"1"`             |
+| `field.bytes().default('x')`                             | `"x"`         | `"eA=="` (base64) |
+| SQLite `blobColumn` with `.default('x')`                 | `"x"`         | `"78"` (hex)      |
 
 A contract with such a default emits a different `contract.json` and a different storage hash. Re-emit the contract and review the diff of `contract.json`.
 
@@ -353,7 +370,7 @@ The source returned by `prisma7Schema()` now declares `format: 'psl'`, because a
 printPsl(ast, {
   pslBlockDescriptors,
   description:
-    'Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.',
+    "Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.",
 });
 ```
 
@@ -405,13 +422,13 @@ Update code that reads these fields to use the whole lists and pair them by inde
 
 Rewrite each specifier. The exported names are unchanged.
 
-| Before | After |
-| --- | --- |
-| `@internal/adapter-mongo/codec-types` | `@internal/target-mongo/codec-types` |
-| `@internal/adapter-mongo/codecs` | `@internal/target-mongo/codecs` |
-| `@internal/adapter-mongo/codec-ids` | `@internal/target-mongo/codec-ids` |
-| `@internal/adapter-mongo/data-types` | `@internal/target-mongo/data-types` |
-| `@prisma/orm-mongo/adapter/<same four>` | `@prisma/orm-mongo/target/<same four>` |
+| Before                                         | After                                         |
+| ---------------------------------------------- | --------------------------------------------- |
+| `@internal/adapter-mongo/codec-types`          | `@internal/target-mongo/codec-types`          |
+| `@internal/adapter-mongo/codecs`               | `@internal/target-mongo/codecs`               |
+| `@internal/adapter-mongo/codec-ids`            | `@internal/target-mongo/codec-ids`            |
+| `@internal/adapter-mongo/data-types`           | `@internal/target-mongo/data-types`           |
+| `@prisma/orm-mongo/adapter/<same four>`        | `@prisma/orm-mongo/target/<same four>`        |
 | `@prisma/orm-target-mongo/adapter/<same four>` | `@prisma/orm-target-mongo/target/<same four>` |
 
 An extension outside this repository imports the published forms in the last two rows. Then re-sort the import block with the package's formatter (the new specifier sorts after `@internal/mongo-*`). A package that imports from `@internal/target-mongo` for the first time needs it in `dependencies`. A pack that emits a Mongo `contract.d.ts` re-emits it with `prisma contract emit`, or applies the same rewrite to the committed file; the contract JSON and hashes do not change.
@@ -422,13 +439,22 @@ An extension outside this repository imports the published forms in the last two
 
 ```ts
 // before
-import { createMongoRunnerDeps, extractDb } from '@prisma/orm-mongo/adapter/control';
-import { MongoDriverImpl } from '@prisma/orm-mongo/driver';
-const deps = createMongoRunnerDeps(controlDriver, MongoDriverImpl.fromDb(extractDb(controlDriver)), family);
+import {
+  createMongoRunnerDeps,
+  extractDb,
+} from "@prisma/orm-mongo/adapter/control";
+import { MongoDriverImpl } from "@prisma/orm-mongo/driver";
+const deps = createMongoRunnerDeps(
+  controlDriver,
+  MongoDriverImpl.fromDb(extractDb(controlDriver)),
+  family,
+);
 
 // after
-import { MongoControlAdapterImpl } from '@prisma/orm-mongo/adapter/control';
-const deps = new MongoControlAdapterImpl().createRunnerDependencies(controlDriver);
+import { MongoControlAdapterImpl } from "@prisma/orm-mongo/adapter/control";
+const deps = new MongoControlAdapterImpl().createRunnerDependencies(
+  controlDriver,
+);
 ```
 
 Inside this repository the same imports are `@internal/adapter-mongo/control` and `@internal/driver-mongo`.
@@ -455,7 +481,11 @@ Create the family instance from a control stack that includes the Mongo adapter:
 
 ```ts
 createMongoFamilyInstance(
-  createControlStack({ family: mongoFamilyDescriptor, target: mongoTargetDescriptor, adapter: mongoAdapterDescriptor }),
+  createControlStack({
+    family: mongoFamilyDescriptor,
+    target: mongoTargetDescriptor,
+    adapter: mongoAdapterDescriptor,
+  }),
 );
 ```
 
@@ -470,7 +500,12 @@ Build contexts with `createMongoExecutionContext({ contract, stack })` and nothi
 const context: MongoExecutionContext = { contract, codecs, stack };
 
 // after
-const context: MongoExecutionContext = { contract, codecs, stack, applyMutationDefaults: () => [] };
+const context: MongoExecutionContext = {
+  contract,
+  codecs,
+  stack,
+  applyMutationDefaults: () => [],
+};
 ```
 
 ## `mongo-field-builder-execution-defaults-parameter`
@@ -478,8 +513,14 @@ const context: MongoExecutionContext = { contract, codecs, stack, applyMutationD
 Code that constrains on a bare `FieldBuilder` (for example `Fields extends Record<string, FieldBuilder>`) accepts only builders without execution defaults; pass `ExecutionMutationDefaultPhases | undefined` as the fifth type argument to accept preset fields:
 
 ```ts
-import type { ContractFieldType, ExecutionMutationDefaultPhases } from '@prisma/orm-mongo/contract/types';
-import type { EnumTypeHandle, FieldBuilder } from '@prisma/orm-mongo/contract-builder';
+import type {
+  ContractFieldType,
+  ExecutionMutationDefaultPhases,
+} from "@prisma/orm-mongo/contract/types";
+import type {
+  EnumTypeHandle,
+  FieldBuilder,
+} from "@prisma/orm-mongo/contract-builder";
 
 type AnyField = FieldBuilder<
   ContractFieldType,
@@ -489,7 +530,8 @@ type AnyField = FieldBuilder<
   ExecutionMutationDefaultPhases | undefined
 >;
 ```
- There is no detection pattern: a bare `FieldBuilder` reference is too common to tell which uses need the wider type.
+
+There is no detection pattern: a bare `FieldBuilder` reference is too common to tell which uses need the wider type.
 
 ## `mongo-bson-codec-added`
 

@@ -6,6 +6,6 @@ import { MembershipsModule } from '../memberships/memberships.module';
 @Module({
   providers: [DepartmentService],
   controllers: [DepartmentController],
-  imports: [PrismaModule, MembershipsModule]
+  imports: [PrismaModule, MembershipsModule],
 })
 export class DepartmentModule {}

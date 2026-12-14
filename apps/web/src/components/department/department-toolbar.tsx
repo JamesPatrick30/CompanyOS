@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import { useEffect, useRef } from 'react';
-import { Search, X } from 'lucide-react';
+import { useEffect, useRef } from "react";
+import { Search, X } from "lucide-react";
 
-export type StatusFilter = 'all' | 'active' | 'inactive';
+export type StatusFilter = "all" | "active" | "inactive";
 
 type Props = {
   query: string;
@@ -14,9 +14,9 @@ type Props = {
 };
 
 const OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'active', label: 'Active' },
-  { value: 'inactive', label: 'Inactive' },
+  { value: "all", label: "All" },
+  { value: "active", label: "Active" },
+  { value: "inactive", label: "Inactive" },
 ];
 
 export function DepartmentToolbar({
@@ -33,12 +33,12 @@ export function DepartmentToolbar({
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement;
       const typing =
-        el.tagName === 'INPUT' ||
-        el.tagName === 'TEXTAREA' ||
+        el.tagName === "INPUT" ||
+        el.tagName === "TEXTAREA" ||
         el.isContentEditable;
 
       if (
-        e.key !== '/' ||
+        e.key !== "/" ||
         typing ||
         e.metaKey ||
         e.ctrlKey ||
@@ -50,8 +50,8 @@ export function DepartmentToolbar({
       inputRef.current?.focus();
     };
 
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
 
   return (
@@ -67,9 +67,9 @@ export function DepartmentToolbar({
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Escape' && query) {
+            if (e.key === "Escape" && query) {
               e.stopPropagation();
-              onQueryChange('');
+              onQueryChange("");
             }
           }}
           placeholder="Search departments"
@@ -81,7 +81,7 @@ export function DepartmentToolbar({
         {query ? (
           <button
             onClick={() => {
-              onQueryChange('');
+              onQueryChange("");
               inputRef.current?.focus();
             }}
             aria-label="Clear search"

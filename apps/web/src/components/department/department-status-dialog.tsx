@@ -1,8 +1,8 @@
-'use client';
+"use client";
 
-import { useRef } from 'react';
-import type { GetDepartmentResponse } from '@repo/types';
-import { Modal } from '@/components/department/modal';
+import { useRef } from "react";
+import type { GetDepartmentResponse } from "@repo/types";
+import { Modal } from "@/components/department/modal";
 
 type Props = {
   department: GetDepartmentResponse | null;

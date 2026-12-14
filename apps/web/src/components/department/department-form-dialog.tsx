@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
-import { Modal } from '@/components/department/modal';
+import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
+import { Modal } from "@/components/department/modal";
 
 type Props = {
   open: boolean;
-  mode: 'create' | 'rename';
+  mode: "create" | "rename";
   initialName: string;
   /** Lower-cased names of the other departments, used to block duplicates. */
   existingNames: string[];
@@ -39,12 +39,12 @@ export function DepartmentFormDialog({
     }
   }, [open, initialName]);
 
-  const isCreate = mode === 'create';
+  const isCreate = mode === "create";
   const trimmed = name.trim();
 
   const fieldError =
-    touched && trimmed === ''
-      ? 'Enter a department name.'
+    touched && trimmed === ""
+      ? "Enter a department name."
       : existingNames.includes(trimmed.toLowerCase())
         ? `“${trimmed}” already exists. Choose a different name.`
         : null;
@@ -53,7 +53,7 @@ export function DepartmentFormDialog({
     e.preventDefault();
     setTouched(true);
 
-    if (trimmed === '' || fieldError || submitting) return;
+    if (trimmed === "" || fieldError || submitting) return;
     if (!isCreate && trimmed === initialName) return onClose();
 
     void onSubmit(trimmed);
@@ -72,12 +72,12 @@ export function DepartmentFormDialog({
             id="department-dialog-title"
             className="text-xl font-semibold tracking-tight text-[var(--foreground)]"
           >
-            {isCreate ? 'New department' : 'Rename department'}
+            {isCreate ? "New department" : "Rename department"}
           </h2>
           <p className="text-sm text-[var(--muted-foreground)]">
             {isCreate
-              ? 'Give it a name your team will recognize.'
-              : 'Members and roles stay exactly as they are.'}
+              ? "Give it a name your team will recognize."
+              : "Members and roles stay exactly as they are."}
           </p>
         </div>
 
@@ -115,11 +115,11 @@ export function DepartmentFormDialog({
             maxLength={MAX}
             placeholder="e.g. Customer Support"
             aria-invalid={Boolean(fieldError)}
-            aria-describedby={fieldError ? 'department-name-error' : undefined}
+            aria-describedby={fieldError ? "department-name-error" : undefined}
             className={`h-11 w-full rounded-xl border bg-[var(--card)] px-3.5 text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted-foreground)] focus:ring-4 motion-reduce:transition-none ${
               fieldError
-                ? 'border-[var(--destructive)] focus:ring-[var(--destructive-background)]'
-                : 'border-[var(--input)] focus:border-[var(--ring)] focus:ring-[color-mix(in_srgb,var(--ring)_18%,transparent)]'
+                ? "border-[var(--destructive)] focus:ring-[var(--destructive-background)]"
+                : "border-[var(--input)] focus:border-[var(--ring)] focus:ring-[color-mix(in_srgb,var(--ring)_18%,transparent)]"
             }`}
           />
 
@@ -157,10 +157,10 @@ export function DepartmentFormDialog({
             className="h-11 rounded-xl bg-[var(--primary)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] disabled:cursor-wait disabled:opacity-60 motion-reduce:transition-none"
           >
             {submitting
-              ? 'Saving…'
+              ? "Saving…"
               : isCreate
-                ? 'Create department'
-                : 'Save name'}
+                ? "Create department"
+                : "Save name"}
           </button>
         </div>
       </form>

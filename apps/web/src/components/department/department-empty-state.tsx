@@ -1,4 +1,4 @@
-import { Building2, SearchX } from 'lucide-react';
+import { Building2, SearchX } from "lucide-react";
 
 type Props = {
   hasFilters: boolean;
@@ -26,20 +26,20 @@ export function DepartmentEmptyState({
         {hasFilters
           ? term
             ? `No departments match “${term}”`
-            : 'No departments in this view'
-          : 'No departments yet'}
+            : "No departments in this view"
+          : "No departments yet"}
       </h2>
       <p className="mt-1.5 max-w-sm text-sm text-[var(--muted-foreground)]">
         {hasFilters
-          ? 'Check the spelling, or clear the search and filter.'
-          : 'Create your first department to start organizing managers, leads and members.'}
+          ? "Check the spelling, or clear the search and filter."
+          : "Create your first department to start organizing managers, leads and members."}
       </p>
 
       <button
         onClick={hasFilters ? onClear : onCreate}
         className="mt-6 h-11 rounded-xl bg-[var(--primary)] px-6 text-sm font-semibold text-white transition-colors hover:bg-[var(--primary-hover)] motion-reduce:transition-none"
       >
-        {hasFilters ? 'Clear search and filter' : 'Create department'}
+        {hasFilters ? "Clear search and filter" : "Create department"}
       </button>
     </div>
   );

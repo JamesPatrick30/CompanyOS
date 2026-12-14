@@ -1,13 +1,15 @@
-'use client';
+"use client";
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { Invitation, MembershipOverviewResponse } from '@repo/types';
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Invitation, MembershipOverviewResponse } from "@repo/types";
 
-import { getInvitations } from '@/api/invitation/invitation.client';
-import { getMembershipOverview } from '@/api/membership/membership';
+import { getInvitations } from "@/api/invitation/invitation.client";
+import { getMembershipOverview } from "@/api/membership/membership";
 
 export function useMembershipOverview() {
-  const [overview, setOverview] = useState<MembershipOverviewResponse | null>(null);
+  const [overview, setOverview] = useState<MembershipOverviewResponse | null>(
+    null,
+  );
   const [invitations, setInvitations] = useState<Invitation[]>([]);
 
   const [overviewLoading, setOverviewLoading] = useState(true);
@@ -19,10 +21,10 @@ export function useMembershipOverview() {
 
   const requestId = useRef(0);
 
-  const load = useCallback(async (mode: 'initial' | 'refresh') => {
+  const load = useCallback(async (mode: "initial" | "refresh") => {
     const id = ++requestId.current;
 
-    if (mode === 'refresh') {
+    if (mode === "refresh") {
       setRefreshing(true);
     } else {
       setOverviewLoading(true);
@@ -40,18 +42,21 @@ export function useMembershipOverview() {
     // A newer request (or unmount) superseded this one.
     if (id !== requestId.current) return;
 
-    if (overviewResult.status === 'fulfilled') {
+    if (overviewResult.status === "fulfilled") {
       setOverview(overviewResult.value);
     } else {
-      console.error('Error fetching membership overview:', overviewResult.reason);
-      setOverviewError('Unable to load membership overview.');
+      console.error(
+        "Error fetching membership overview:",
+        overviewResult.reason,
+      );
+      setOverviewError("Unable to load membership overview.");
     }
 
-    if (invitationsResult.status === 'fulfilled') {
+    if (invitationsResult.status === "fulfilled") {
       setInvitations(invitationsResult.value);
     } else {
-      console.error('Error fetching invitations:', invitationsResult.reason);
-      setInvitationsError('Unable to load invitations.');
+      console.error("Error fetching invitations:", invitationsResult.reason);
+      setInvitationsError("Unable to load invitations.");
     }
 
     setOverviewLoading(false);
@@ -60,15 +65,15 @@ export function useMembershipOverview() {
   }, []);
 
   useEffect(() => {
-    load('initial');
+    load("initial");
 
     return () => {
       requestId.current += 1;
     };
   }, [load]);
 
-  const retry = useCallback(() => load('initial'), [load]);
-  const refresh = useCallback(() => load('refresh'), [load]);
+  const retry = useCallback(() => load("initial"), [load]);
+  const refresh = useCallback(() => load("refresh"), [load]);
 
   return {
     overview,

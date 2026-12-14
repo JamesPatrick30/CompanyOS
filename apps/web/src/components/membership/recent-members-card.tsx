@@ -1,10 +1,10 @@
-import { EmptyState } from '@/components/shared/empty-state';
-import { SectionCard } from '@/components/shared/section-card';
-import { Skeleton } from '@/components/shared/skeleton';
-import { StatusPill } from '@/components/shared/status-pill';
-import { formatDate, getInitials, toLabel } from '@/lib/format';
+import { EmptyState } from "@/components/shared/empty-state";
+import { SectionCard } from "@/components/shared/section-card";
+import { Skeleton } from "@/components/shared/skeleton";
+import { StatusPill } from "@/components/shared/status-pill";
+import { formatDate, getInitials, toLabel } from "@/lib/format";
 
-import type { RecentMember } from './types';
+import type { RecentMember } from "./types";
 
 export function RecentMembersCard({
   members,

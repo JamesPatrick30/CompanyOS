@@ -1,10 +1,10 @@
-import { EmptyState } from '@/components/shared/empty-state';
-import { SectionCard } from '@/components/shared/section-card';
-import { Skeleton } from '@/components/shared/skeleton';
-import { formatNumber, percentage } from '@/lib/format';
+import { EmptyState } from "@/components/shared/empty-state";
+import { SectionCard } from "@/components/shared/section-card";
+import { Skeleton } from "@/components/shared/skeleton";
+import { formatNumber, percentage } from "@/lib/format";
 
-import { LegendRow } from './legend-row';
-import type { MembershipInvitationSummary } from './types';
+import { LegendRow } from "./legend-row";
+import type { MembershipInvitationSummary } from "./types";
 
 export function InvitationsOverviewCard({
   invitations,
@@ -14,7 +14,10 @@ export function InvitationsOverviewCard({
   loading: boolean;
 }) {
   return (
-    <SectionCard title="Invitations" description="Responses to invites you've sent.">
+    <SectionCard
+      title="Invitations"
+      description="Responses to invites you've sent."
+    >
       {loading ? (
         <div>
           <Skeleton className="h-10 w-28" />
@@ -34,10 +37,26 @@ export function InvitationsOverviewCard({
           </p>
 
           <div className="mt-6 space-y-3">
-            <LegendRow label="Accepted" value={invitations.accepted} color="var(--success)" />
-            <LegendRow label="Pending" value={invitations.pending} color="var(--warning)" />
-            <LegendRow label="Expired" value={invitations.expired} color="var(--destructive)" />
-            <LegendRow label="Revoked" value={invitations.revoked} color="var(--muted-foreground)" />
+            <LegendRow
+              label="Accepted"
+              value={invitations.accepted}
+              color="var(--success)"
+            />
+            <LegendRow
+              label="Pending"
+              value={invitations.pending}
+              color="var(--warning)"
+            />
+            <LegendRow
+              label="Expired"
+              value={invitations.expired}
+              color="var(--destructive)"
+            />
+            <LegendRow
+              label="Revoked"
+              value={invitations.revoked}
+              color="var(--muted-foreground)"
+            />
           </div>
         </div>
       ) : (

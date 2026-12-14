@@ -1,28 +1,48 @@
-import { MembershipOverviewResponse } from '@repo/types';
+import { MembershipOverviewResponse } from "@repo/types";
 // import { CARD } from '@/components/ui/card';
-import { formatNumber, percentage } from '@/lib/format';
-import { useEntered } from '@/components/membership/membership-useEntered';
+import { formatNumber, percentage } from "@/lib/format";
+import { useEntered } from "@/components/membership/membership-useEntered";
 const CARD =
-  'rounded-[calc(var(--radius)*1.6)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-sm)]';
+  "rounded-[calc(var(--radius)*1.6)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-sm)]";
 
 export function MembershipHero({
   summary,
 }: {
-  summary: MembershipOverviewResponse['summary'];
+  summary: MembershipOverviewResponse["summary"];
 }) {
   const entered = useEntered();
 
   const segments = [
-    { key: 'active', label: 'Active', value: summary.active, color: 'var(--success)' },
-    { key: 'pending', label: 'Pending', value: summary.pending, color: 'var(--warning)' },
-    { key: 'suspended', label: 'Suspended', value: summary.suspended, color: 'var(--info)' },
     {
-      key: 'inactive',
-      label: 'Inactive',
-      value: summary.inactive,
-      color: 'color-mix(in srgb, var(--muted-foreground) 55%, transparent)',
+      key: "active",
+      label: "Active",
+      value: summary.active,
+      color: "var(--success)",
     },
-    { key: 'terminated', label: 'Terminated', value: summary.terminated, color: 'var(--destructive)' },
+    {
+      key: "pending",
+      label: "Pending",
+      value: summary.pending,
+      color: "var(--warning)",
+    },
+    {
+      key: "suspended",
+      label: "Suspended",
+      value: summary.suspended,
+      color: "var(--info)",
+    },
+    {
+      key: "inactive",
+      label: "Inactive",
+      value: summary.inactive,
+      color: "color-mix(in srgb, var(--muted-foreground) 55%, transparent)",
+    },
+    {
+      key: "terminated",
+      label: "Terminated",
+      value: summary.terminated,
+      color: "var(--destructive)",
+    },
   ];
 
   const activeRate = percentage(summary.active, summary.total);
@@ -48,7 +68,7 @@ export function MembershipHero({
         role="img"
         aria-label={`Membership status: ${segments
           .map((s) => `${s.label} ${s.value}`)
-          .join(', ')}`}
+          .join(", ")}`}
         className="mt-8 flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-[var(--muted)]"
       >
         {segments
@@ -61,7 +81,7 @@ export function MembershipHero({
                 backgroundColor: segment.color,
                 width: entered
                   ? `${(segment.value / summary.total) * 100}%`
-                  : '0%',
+                  : "0%",
               }}
             />
           ))}

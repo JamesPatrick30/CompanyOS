@@ -1,31 +1,28 @@
-
 // src/api/server-fetch.ts
-import 'server-only';
+import "server-only";
 
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
-import { ApiError } from './api-error';
+import { ApiError } from "./api-error";
 
 const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL;
 
 if (!API_URL) {
-  throw new Error('API_URL is not configured');
+  throw new Error("API_URL is not configured");
 }
 
-const ACCESS_TOKEN = 'access_token';
-const REFRESH_TOKEN = 'refresh_token';
+const ACCESS_TOKEN = "access_token";
+const REFRESH_TOKEN = "refresh_token";
 
-async function refreshSession(
-  cookieHeader: string,
-): Promise<string | null> {
+async function refreshSession(cookieHeader: string): Promise<string | null> {
   try {
     const response = await fetch(`${API_URL}/auth/refreshToken`, {
-      method: 'POST',
+      method: "POST",
       headers: {
         Cookie: cookieHeader,
       },
-      cache: 'no-store',
+      cache: "no-store",
     });
 
     if (!response.ok) {
@@ -35,9 +32,7 @@ async function refreshSession(
     // Read updated cookies returned by the backend.
     const setCookies = response.headers.getSetCookie();
 
-    return setCookies.length > 0
-      ? setCookies.join('; ')
-      : null;
+    return setCookies.length > 0 ? setCookies.join("; ") : null;
   } catch {
     return null;
   }
@@ -54,7 +49,7 @@ async function send<T>(
       ...init.headers,
       Cookie: cookieHeader,
     },
-    cache: 'no-store',
+    cache: "no-store",
   });
 }
 
@@ -73,7 +68,7 @@ export async function serverFetch<T>(
     const refreshedCookies = await refreshSession(cookieHeader);
 
     if (!refreshedCookies) {
-      redirect('/login');
+      redirect("/login");
     }
 
     // Retry using the newly issued cookies.
@@ -83,7 +78,7 @@ export async function serverFetch<T>(
   const data = await response.json().catch(() => null);
 
   if (response.status === 401) {
-    redirect('/login');
+    redirect("/login");
   }
 
   if (!response.ok) {

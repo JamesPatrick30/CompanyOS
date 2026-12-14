@@ -1,11 +1,11 @@
 // apps/web/src/app/[slug]/departments/page.tsx
-import { Suspense } from 'react';
-import { getMyMembership } from '@/api/membership/membership.server';
-import DepartmentMemberPage from '@/components/department/pages/department-member';
-import DepartmentManagerPage from '@/components/department/pages/department-maneger';
-import DepartmentOwnerPage from '@/components/department/pages/department-owner';
-import DepartmentLeadPage from '@/components/department/pages/department-lead';
-import DepartmentSkeleton from '@/components/department/department-skeleton';
+import { Suspense } from "react";
+import { getMyMembership } from "@/api/membership/membership.server";
+import DepartmentMemberPage from "@/components/department/pages/department-member";
+import DepartmentManagerPage from "@/components/department/pages/department-maneger";
+import DepartmentOwnerPage from "@/components/department/pages/department-owner";
+import DepartmentLeadPage from "@/components/department/pages/department-lead";
+import DepartmentSkeleton from "@/components/department/department-skeleton";
 
 export default function DepartmentPage() {
   return (
@@ -19,13 +19,13 @@ async function DepartmentByRole() {
   const membershipInfo = await getMyMembership();
 
   switch (membershipInfo.role) {
-    case 'OWNER':
+    case "OWNER":
       return <DepartmentOwnerPage />;
-    case 'MANAGER':
+    case "MANAGER":
       return <DepartmentManagerPage />;
-    case 'LEAD':
+    case "LEAD":
       return <DepartmentLeadPage />;
-    case 'MEMBER':
+    case "MEMBER":
       return <DepartmentMemberPage />;
     default:
       return <div>Unknown role</div>;

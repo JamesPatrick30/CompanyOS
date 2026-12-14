@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import {
   useCallback,
@@ -6,51 +6,51 @@ import {
   useEffect,
   useMemo,
   useState,
-} from 'react';
+} from "react";
 import type {
   CreateDepartmentDto,
   ChangeDepartmentNameDto,
   GetDepartmentResponse,
-} from '@repo/types';
+} from "@repo/types";
 
 import {
   createDepartment,
   getDepartment,
   renameDepartment,
   setDepartmentStatus,
-} from '@/api/department/department.client';
+} from "@/api/department/department.client";
 
-import { DepartmentHeader } from '@/components/department/department-header';
+import { DepartmentHeader } from "@/components/department/department-header";
 import {
   DepartmentToolbar,
   type StatusFilter,
-} from '@/components/department/department-toolbar';
-import { DepartmentGrid } from '@/components/department/department-grid';
-import { DepartmentFormDialog } from '@/components/department/department-form-dialog';
-import { DepartmentStatusDialog } from '@/components/department/department-status-dialog';
-import { DepartmentEmptyState } from '@/components/department/department-empty-state';
-import { Toast, useToast } from '@/components/department/department-toast';
+} from "@/components/department/department-toolbar";
+import { DepartmentGrid } from "@/components/department/department-grid";
+import { DepartmentFormDialog } from "@/components/department/department-form-dialog";
+import { DepartmentStatusDialog } from "@/components/department/department-status-dialog";
+import { DepartmentEmptyState } from "@/components/department/department-empty-state";
+import { Toast, useToast } from "@/components/department/department-toast";
 
 type Department = GetDepartmentResponse;
-type DialogMode = 'create' | 'rename';
+type DialogMode = "create" | "rename";
 
 export default function DepartmentOwnerPage() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
-  const [filter, setFilter] = useState<StatusFilter>('all');
+  const [filter, setFilter] = useState<StatusFilter>("all");
 
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [dialogMode, setDialogMode] = useState<DialogMode>('create');
+  const [dialogMode, setDialogMode] = useState<DialogMode>("create");
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [selected, setSelected] = useState<Department | null>(null);
 
   const [statusTarget, setStatusTarget] = useState<Department | null>(null);
-  const [pendingIds, setPendingIds] = useState<ReadonlySet<Department['id']>>(
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<Department["id"]>>(
     new Set(),
   );
 
@@ -62,8 +62,10 @@ export default function DepartmentOwnerPage() {
     try {
       setDepartments(await getDepartment());
     } catch (err) {
-      console.error('Failed to fetch departments:', err);
-      setLoadError('Unable to load departments. Check your connection and retry.');
+      console.error("Failed to fetch departments:", err);
+      setLoadError(
+        "Unable to load departments. Check your connection and retry.",
+      );
     } finally {
       setLoading(false);
     }
@@ -88,9 +90,9 @@ export default function DepartmentOwnerPage() {
 
     return departments
       .filter((d) => {
-        if (filter === 'active' && !d.isActive) return false;
-        if (filter === 'inactive' && d.isActive) return false;
-        return term === '' || d.name.toLowerCase().includes(term);
+        if (filter === "active" && !d.isActive) return false;
+        if (filter === "inactive" && d.isActive) return false;
+        return term === "" || d.name.toLowerCase().includes(term);
       })
       .sort(
         (a, b) =>
@@ -99,11 +101,11 @@ export default function DepartmentOwnerPage() {
       );
   }, [departments, deferredQuery, filter]);
 
-  const hasFilters = query.trim() !== '' || filter !== 'all';
+  const hasFilters = query.trim() !== "" || filter !== "all";
 
   const clearFilters = () => {
-    setQuery('');
-    setFilter('all');
+    setQuery("");
+    setFilter("all");
   };
 
   const existingNames = useMemo(
@@ -116,14 +118,14 @@ export default function DepartmentOwnerPage() {
 
   const openCreateDialog = () => {
     setSelected(null);
-    setDialogMode('create');
+    setDialogMode("create");
     setDialogError(null);
     setDialogOpen(true);
   };
 
   const openRenameDialog = (department: Department) => {
     setSelected(department);
-    setDialogMode('rename');
+    setDialogMode("rename");
     setDialogError(null);
     setDialogOpen(true);
   };
@@ -138,7 +140,7 @@ export default function DepartmentOwnerPage() {
     setDialogError(null);
 
     try {
-      if (dialogMode === 'create') {
+      if (dialogMode === "create") {
         const payload: CreateDepartmentDto = { name };
         await createDepartment(payload);
       } else {
@@ -154,16 +156,14 @@ export default function DepartmentOwnerPage() {
       await fetchDepartments();
       setDialogOpen(false);
       notify(
-        dialogMode === 'create'
-          ? `${name} created.`
-          : `Renamed to ${name}.`,
+        dialogMode === "create" ? `${name} created.` : `Renamed to ${name}.`,
       );
     } catch (err) {
-      console.error('Department operation failed:', err);
+      console.error("Department operation failed:", err);
       setDialogError(
-        dialogMode === 'create'
-          ? 'Couldn’t create the department. Check your connection and try again.'
-          : 'Couldn’t rename the department. Check your connection and try again.',
+        dialogMode === "create"
+          ? "Couldn’t create the department. Check your connection and try again."
+          : "Couldn’t rename the department. Check your connection and try again.",
       );
     } finally {
       setSubmitting(false);
@@ -184,13 +184,13 @@ export default function DepartmentOwnerPage() {
 
     try {
       await setDepartmentStatus({ departmentId: department.id, isActive });
-      notify(`${department.name} ${isActive ? 'activated' : 'deactivated'}.`);
+      notify(`${department.name} ${isActive ? "activated" : "deactivated"}.`);
     } catch (err) {
-      console.error('Department status change failed:', err);
+      console.error("Department status change failed:", err);
       patch(!isActive);
       notify(
-        `Couldn’t ${isActive ? 'activate' : 'deactivate'} ${department.name}. Try again.`,
-        'error',
+        `Couldn’t ${isActive ? "activate" : "deactivate"} ${department.name}. Try again.`,
+        "error",
       );
     } finally {
       setPendingIds((prev) => {
@@ -243,12 +243,17 @@ export default function DepartmentOwnerPage() {
           onQueryChange={setQuery}
           filter={filter}
           onFilterChange={setFilter}
-          counts={{ all: counts.all, active: counts.active, inactive: counts.inactive }}
+          counts={{
+            all: counts.all,
+            active: counts.active,
+            inactive: counts.inactive,
+          }}
         />
       )}
 
       <p className="sr-only" aria-live="polite">
-        {!loading && `${visible.length} of ${departments.length} departments shown`}
+        {!loading &&
+          `${visible.length} of ${departments.length} departments shown`}
       </p>
 
       {loading ? (
@@ -292,7 +297,7 @@ export default function DepartmentOwnerPage() {
       <DepartmentFormDialog
         open={dialogOpen}
         mode={dialogMode}
-        initialName={selected?.name ?? ''}
+        initialName={selected?.name ?? ""}
         existingNames={existingNames}
         submitting={submitting}
         serverError={dialogError}

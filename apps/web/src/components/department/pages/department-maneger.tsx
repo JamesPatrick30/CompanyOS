@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
-import {} from 'lucide-react'
+import {} from "lucide-react";
 export default function DepartmentManagerPage() {
-    return (
-        <div>
-            <h1>Department Manager</h1>
-        </div>
-    )
+  return (
+    <div>
+      <h1>Department Manager</h1>
+    </div>
+  );
 }

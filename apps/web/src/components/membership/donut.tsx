@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
-import { useEntered } from '@/hooks/use-entered';
-import { percentage } from '@/lib/format';
+import { useEntered } from "@/hooks/use-entered";
+import { percentage } from "@/lib/format";
 
 export function Donut({ value, total }: { value: number; total: number }) {
   const entered = useEntered();

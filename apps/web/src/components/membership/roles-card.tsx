@@ -1,9 +1,9 @@
-import { EmptyState } from '@/components/shared/empty-state';
-import { SectionCard } from '@/components/shared/section-card';
-import { Skeleton } from '@/components/shared/skeleton';
+import { EmptyState } from "@/components/shared/empty-state";
+import { SectionCard } from "@/components/shared/section-card";
+import { Skeleton } from "@/components/shared/skeleton";
 
-import { BarRow } from './bar-row';
-import type { MembershipRoles } from './types';
+import { BarRow } from "./bar-row";
+import type { MembershipRoles } from "./types";
 
 export function RolesCard({
   roles,

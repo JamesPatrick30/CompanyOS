@@ -5,12 +5,12 @@
  */
 
 // Fixed widths (no Math.random) so server and client render identical HTML.
-const MEMBER_NAME = ['w-32', 'w-40', 'w-28', 'w-36', 'w-32'];
-const MEMBER_EMAIL = ['w-44', 'w-36', 'w-48', 'w-40', 'w-32'];
-const ROLE = ['w-20', 'w-16', 'w-24', 'w-20', 'w-16'];
-const ACTIVITY = ['w-56', 'w-44', 'w-64', 'w-48', 'w-52'];
-const WORKLOAD = ['w-24', 'w-32', 'w-28'];
-const WORKLOAD_FILL = ['w-3/4', 'w-1/2', 'w-2/3'];
+const MEMBER_NAME = ["w-32", "w-40", "w-28", "w-36", "w-32"];
+const MEMBER_EMAIL = ["w-44", "w-36", "w-48", "w-40", "w-32"];
+const ROLE = ["w-20", "w-16", "w-24", "w-20", "w-16"];
+const ACTIVITY = ["w-56", "w-44", "w-64", "w-48", "w-52"];
+const WORKLOAD = ["w-24", "w-32", "w-28"];
+const WORKLOAD_FILL = ["w-3/4", "w-1/2", "w-2/3"];
 
 // One soft light sweep, staggered top to bottom. Static under reduced motion.
 const CSS = `
@@ -29,7 +29,7 @@ const CSS = `
 `;
 
 function Bone({
-  className = '',
+  className = "",
   delay = 0,
 }: {
   className?: string;
@@ -38,14 +38,14 @@ function Bone({
   return (
     <div
       aria-hidden="true"
-      style={{ '--ds-delay': `${delay}s` } as React.CSSProperties}
+      style={{ "--ds-delay": `${delay}s` } as React.CSSProperties}
       className={`ds-bone relative overflow-hidden rounded-lg bg-[var(--muted)] after:absolute after:inset-0 after:bg-gradient-to-r after:from-transparent after:via-[color-mix(in_oklab,var(--card)_65%,transparent)] after:to-transparent ${className}`}
     />
   );
 }
 
 const CARD =
-  'rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-12px_rgba(0,0,0,0.08)]';
+  "rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-[0_1px_2px_rgba(0,0,0,0.03),0_8px_24px_-12px_rgba(0,0,0,0.08)]";
 
 export default function DepartmentSkeleton() {
   return (
@@ -93,7 +93,7 @@ export default function DepartmentSkeleton() {
                   key={i}
                   delay={0.25 + i * 0.04}
                   className={`size-10 rounded-full border-2 border-[var(--card)] ${
-                    i > 0 ? '-ml-3' : ''
+                    i > 0 ? "-ml-3" : ""
                   }`}
                 />
               ))}
@@ -136,9 +136,9 @@ export default function DepartmentSkeleton() {
             className="divide-y divide-[var(--border)] border-t border-[var(--border)]"
             style={{
               WebkitMaskImage:
-                'linear-gradient(to bottom, #000 65%, transparent 100%)',
+                "linear-gradient(to bottom, #000 65%, transparent 100%)",
               maskImage:
-                'linear-gradient(to bottom, #000 65%, transparent 100%)',
+                "linear-gradient(to bottom, #000 65%, transparent 100%)",
             }}
           >
             {MEMBER_NAME.map((_, i) => {
@@ -163,7 +163,10 @@ export default function DepartmentSkeleton() {
                     className={`hidden h-6 rounded-md sm:block ${ROLE[i]}`}
                     delay={d + 0.07}
                   />
-                  <Bone className="size-9 shrink-0 rounded-lg" delay={d + 0.1} />
+                  <Bone
+                    className="size-9 shrink-0 rounded-lg"
+                    delay={d + 0.1}
+                  />
                 </div>
               );
             })}

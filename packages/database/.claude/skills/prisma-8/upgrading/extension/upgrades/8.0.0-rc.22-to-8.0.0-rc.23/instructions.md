@@ -145,7 +145,6 @@ No change in this guide comes with a script. Make the changes below in any order
 1. A pack that declares a Postgres extension declares it in the unbound namespace first, then re-emits its contract, then plans its two new migrations (`pack-declares-extension-unbound`).
 2. Code that builds a MongoDB contract from a definition names its indexes, then merges them, then builds (`mongo-build-refusal-index-name-duplicate`, `mongo-build-refusal-index-duplicate-restored`).
 
-
 ## MySQL: `temporal-polyfill` is a peer dependency, and `mysqlCreateNamespace` moved
 
 ### `temporal-polyfill-is-a-peer-dependency-of-mysql`
@@ -156,13 +155,12 @@ For each Yarn project that `detection` matches, add `"temporal-polyfill": "^1.0.
 
 In each file that `detection` matches, change the module of an import of `mysqlCreateNamespace` or `MysqlDatabase` from the target's control entry to its types entry, keeping the rest of the import:
 
-| Before | After |
-| --- | --- |
+| Before                                    | After                                   |
+| ----------------------------------------- | --------------------------------------- |
 | `@prisma/orm-target-mysql/target/control` | `@prisma/orm-target-mysql/target/types` |
-| `@prisma/orm-mysql/target/control` | `@prisma/orm-mysql/target/types` |
+| `@prisma/orm-mysql/target/control`        | `@prisma/orm-mysql/target/types`        |
 
 If the import also names other symbols from the control entry, split it into two imports. Nothing else changes: the function and the class are the same.
-
 
 ## SQLite: `temporal-polyfill` is a peer dependency, and `sqliteCreateNamespace` moved
 
@@ -174,13 +172,12 @@ For each Yarn project that `detection` matches, add `"temporal-polyfill": "^1.0.
 
 In each file that `detection` matches, change the module of an import of `sqliteCreateNamespace` or `SqliteUnboundDatabase` from the target's control entry to its types entry, keeping the rest of the import:
 
-| Before | After |
-| --- | --- |
+| Before                                     | After                                    |
+| ------------------------------------------ | ---------------------------------------- |
 | `@prisma/orm-target-sqlite/target/control` | `@prisma/orm-target-sqlite/target/types` |
-| `@prisma/orm-sqlite/target/control` | `@prisma/orm-sqlite/target/types` |
+| `@prisma/orm-sqlite/target/control`        | `@prisma/orm-sqlite/target/types`        |
 
 If the import also names other symbols from the control entry, split it into two imports. Nothing else changes: the function and the type are the same.
-
 
 ## PostgreSQL's integer, decimal, float and text types are convenience types
 
@@ -192,19 +189,19 @@ The explicit types took the database's names. Seven old names stay for one relea
 
 Rewrite each field or `types {}` alias written with an old name, keeping its other arguments and attributes:
 
-| Before | After | Explicit type it gives |
-| --- | --- | --- |
-| `SmallInt` | `Int(storage: int2)` | `Int2` |
-| `BigIntNumber` | `BigInt(as: number)` | `Int8Number` |
-| `Numeric` | `Decimal` | `NumericString` |
-| `Numeric(p)` | `Decimal(precision: p)` | `NumericString(p)` |
-| `Numeric(p, s)` | `Decimal(precision: p, scale: s)` | `NumericString(p, s)` |
-| `UnboundedInt` | `BigInt(storage: numeric)` | `NumericBigInt` |
-| `Real` | `Float(storage: float4)` | `Float4` |
-| `VarChar` | `String(storage: varchar)` | `Varchar` |
-| `VarChar(n)` | `String(storage: varchar, length: n)` | `Varchar(n)` |
-| `VarBit` | `Varbit` | `Varbit` |
-| `VarBit(n)` | `Varbit(n)` | `Varbit(n)` |
+| Before          | After                                 | Explicit type it gives |
+| --------------- | ------------------------------------- | ---------------------- |
+| `SmallInt`      | `Int(storage: int2)`                  | `Int2`                 |
+| `BigIntNumber`  | `BigInt(as: number)`                  | `Int8Number`           |
+| `Numeric`       | `Decimal`                             | `NumericString`        |
+| `Numeric(p)`    | `Decimal(precision: p)`               | `NumericString(p)`     |
+| `Numeric(p, s)` | `Decimal(precision: p, scale: s)`     | `NumericString(p, s)`  |
+| `UnboundedInt`  | `BigInt(storage: numeric)`            | `NumericBigInt`        |
+| `Real`          | `Float(storage: float4)`              | `Float4`               |
+| `VarChar`       | `String(storage: varchar)`            | `Varchar`              |
+| `VarChar(n)`    | `String(storage: varchar, length: n)` | `Varchar(n)`           |
+| `VarBit`        | `Varbit`                              | `Varbit`               |
+| `VarBit(n)`     | `Varbit(n)`                           | `Varbit(n)`            |
 
 `VarBit` has no convenience type, so its replacement is the explicit type. For the others, writing the explicit type in the last column instead is equally correct; it is the same type, and both emit the same contract. The warning names the explicit type because it is the exact replacement for the old name.
 
@@ -225,12 +222,12 @@ Rewrite only Prisma 8 schemas whose config uses the PostgreSQL target, including
 Rewrite only in contracts on PostgreSQL:
 
 ```ts
-field.column(type.Int({ storage: 'int2' })); // was type.SmallInt()
-field.column(type.BigInt({ as: 'number' })); // was type.BigIntNumber()
+field.column(type.Int({ storage: "int2" })); // was type.SmallInt()
+field.column(type.BigInt({ as: "number" })); // was type.BigIntNumber()
 field.column(type.Decimal({ precision: 10, scale: 2 })); // was type.Numeric(10, 2)
-field.column(type.BigInt({ storage: 'numeric' })); // was type.UnboundedInt()
-field.column(type.Float({ storage: 'float4' })); // was type.Real()
-field.column(type.String({ storage: 'varchar', length: 64 })); // was type.VarChar(64)
+field.column(type.BigInt({ storage: "numeric" })); // was type.UnboundedInt()
+field.column(type.Float({ storage: "float4" })); // was type.Real()
+field.column(type.String({ storage: "varchar", length: 64 })); // was type.VarChar(64)
 field.column(type.Varbit(16)); // was type.VarBit(16)
 ```
 
@@ -243,7 +240,10 @@ The old helpers still compile, and nothing warns where they are called. They are
 The detection matches a file that imports `int8Column` or `numericColumn` from `@prisma/orm-postgres/adapter/column-types` or `@internal/adapter-postgres/column-types`. In that file, rename the import and every use of the imported name. Each column helper is named after the explicit type it gives:
 
 ```ts
-import { int8BigIntColumn, numericStringColumn } from '@prisma/orm-postgres/adapter/column-types';
+import {
+  int8BigIntColumn,
+  numericStringColumn,
+} from "@prisma/orm-postgres/adapter/column-types";
 
 field.column(int8BigIntColumn); // was int8Column
 field.column(numericStringColumn(10, 2)); // was numericColumn(10, 2)
@@ -253,11 +253,11 @@ field.column(numericStringColumn(10, 2)); // was numericColumn(10, 2)
 
 Replace the removed exports of `@internal/target-postgres/control`:
 
-| Before | After |
-| --- | --- |
-| `postgresScalarAndNativeTypeConstructors` | `postgresScalarTypes` |
-| `postgresScalarAuthoringTypes` | `postgresScalarTypes` |
-| `postgresNativeAuthoringTypes` | `postgresExplicitTypes` |
+| Before                                    | After                   |
+| ----------------------------------------- | ----------------------- |
+| `postgresScalarAndNativeTypeConstructors` | `postgresScalarTypes`   |
+| `postgresScalarAuthoringTypes`            | `postgresScalarTypes`   |
+| `postgresNativeAuthoringTypes`            | `postgresExplicitTypes` |
 
 `postgresScalarTypes` holds every name `postgresScalarAuthoringTypes` held, including `Int`, `String`, `Decimal` and the other convenience types. It is not the target's whole `type` namespace: the namespaced `sql.*`, `temporal.*` and `pg.enum`, and the generated-ID aliases such as `UuidString`, are not in it. A test that needs them uses `assembleAuthoringContributions([...]).type`, which already holds every PostgreSQL type; a test that spread a removed export under that namespace can drop the spread.
 
@@ -265,14 +265,17 @@ Replace the removed exports of `@internal/target-postgres/control`:
 
 After the rewrite, check that a schema that uses `Int` and `String` still reads with the namespace the code builds.
 
-
 ## A pack declares its extension in the unbound namespace
 
 ```typescript
-import { defineContract, extension, unbound } from '@prisma/orm-postgres/contract-builder';
+import {
+  defineContract,
+  extension,
+  unbound,
+} from "@prisma/orm-postgres/contract-builder";
 
 export const contract = defineContract({
-  entities: [extension('vector', { namespace: unbound })],
+  entities: [extension("vector", { namespace: unbound })],
 });
 ```
 
@@ -289,7 +292,6 @@ export const contract = defineContract({
    6. Set `hash` in `migrations/refs/head.json` to the new contract hash, the `to` of the new migrations' `migration.json`, and keep its `invariants`.
 4. Add both new migrations' `migration.json` and `ops.json` to the migrations the pack's control descriptor lists.
 
-
 ## MongoDB indexes carry their names
 
 Every MongoDB index has a required name, migrations create and drop each index by that name, and the contract builder no longer merges indexes on its own.
@@ -300,20 +302,31 @@ Give every index you construct a name:
 
 ```ts
 // before
-new MongoIndex({ keys: [{ field: 'email', direction: 1 }], unique: true });
-new MongoSchemaIndex({ keys: [{ field: 'email', direction: 1 }], unique: true });
+new MongoIndex({ keys: [{ field: "email", direction: 1 }], unique: true });
+new MongoSchemaIndex({
+  keys: [{ field: "email", direction: 1 }],
+  unique: true,
+});
 // after
-new MongoIndex({ name: 'email_1', keys: [{ field: 'email', direction: 1 }], unique: true });
-new MongoSchemaIndex({ name: 'email_1', keys: [{ field: 'email', direction: 1 }], unique: true });
+new MongoIndex({
+  name: "email_1",
+  keys: [{ field: "email", direction: 1 }],
+  unique: true,
+});
+new MongoSchemaIndex({
+  name: "email_1",
+  keys: [{ field: "email", direction: 1 }],
+  unique: true,
+});
 ```
 
 `defaultMongoIndexName(keys)` gives the name MongoDB gives an index created without one. Import it from `@prisma/orm-family-mongo/contract`:
 
 ```ts
 // before
-import { defaultMongoIndexName } from '@prisma/orm-family-mongo/query-ast/control';
+import { defaultMongoIndexName } from "@prisma/orm-family-mongo/query-ast/control";
 // after
-import { defaultMongoIndexName } from '@prisma/orm-family-mongo/contract';
+import { defaultMongoIndexName } from "@prisma/orm-family-mongo/contract";
 ```
 
 Code that looked up an index of the schema IR by `id` with its keys, such as `'email:1'`, looks it up by name. Code that builds an operation id calls `buildIndexOpId('create', 'users', 'email_1')`.
@@ -322,11 +335,11 @@ Code that looked up an index of the schema IR by `id` with its keys, such as `'e
 
 ```ts
 // before
-new CreateIndexCall('users', keys, { unique: true });
-new DropIndexCall('users', keys);
+new CreateIndexCall("users", keys, { unique: true });
+new DropIndexCall("users", keys);
 // after
-new CreateIndexCall('users', keys, { name: 'email_1', unique: true });
-new DropIndexCall('users', keys, { name: 'email_1', unique: true });
+new CreateIndexCall("users", keys, { name: "email_1", unique: true });
+new DropIndexCall("users", keys, { name: "email_1", unique: true });
 ```
 
 Give `DropIndexCall` every option the index has, not only its name: its precheck requires an index with that name, those keys and exactly those options. Code that matches an operation's checks by position reads `createIndex`'s content check at `precheck[1]`; `precheck[0]` checks the name.
@@ -337,7 +350,7 @@ Code that switches over every `refusal.kind` handles `indexNameDuplicate`:
 
 ```typescript
 switch (refusal.kind) {
-  case 'indexNameDuplicate':
+  case "indexNameDuplicate":
     return `${refusal.key.model}: another index of collection ${refusal.collection} is named ${refusal.name}`;
   // ...
 }
@@ -347,7 +360,11 @@ Code that calls `buildMongoContractFromDefinition` names its indexes first:
 
 ```ts
 const named = nameIndexes(definition);
-const { definition: merged } = mergeRedundantIndexes(named, codecLookup, dataTypes);
+const { definition: merged } = mergeRedundantIndexes(
+  named,
+  codecLookup,
+  dataTypes,
+);
 const built = buildMongoContractFromDefinition(merged, codecLookup, dataTypes);
 ```
 
@@ -359,14 +376,13 @@ Code that switches over every `refusal.kind` must handle `indexDuplicate`:
 
 ```typescript
 switch (refusal.kind) {
-  case 'indexDuplicate':
+  case "indexDuplicate":
     return `${refusal.key.model}: an identical index already exists`;
   // ...
 }
 ```
 
 Code that builds a definition with `buildMongoContractFromDefinition` and relied on the builder merging indexes calls `mergeRedundantIndexes(definition, codecLookup, dataTypes)` first and builds its `definition`. Call `nameIndexes` before `mergeRedundantIndexes`, as the example under `mongo-build-refusal-index-name-duplicate` shows.
-
 
 ## MongoDB execution contexts check the contract against the stack
 
@@ -380,23 +396,38 @@ Code that builds a definition with `buildMongoContractFromDefinition` and relied
 Replace the `codecs()` slot of a MongoDB descriptor with one codec descriptor per codec, shared by the pack and the runtime descriptor:
 
 ```typescript
-import { mongoCodec, mongoCodecDescriptor } from '@prisma/orm-family-mongo/codec';
+import {
+  mongoCodec,
+  mongoCodecDescriptor,
+} from "@prisma/orm-family-mongo/codec";
 
-const shoutCodec = mongoCodec({ typeId: 'shout/text@1', dataType: shoutText, toWire, fromWire, fromDataTypeValue });
+const shoutCodec = mongoCodec({
+  typeId: "shout/text@1",
+  dataType: shoutText,
+  toWire,
+  fromWire,
+  fromDataTypeValue,
+});
 
 const shoutMeta = {
-  kind: 'extension',
-  id: 'shout',
-  familyId: 'mongo',
-  targetId: 'mongo',
-  version: '0.0.1',
+  kind: "extension",
+  id: "shout",
+  familyId: "mongo",
+  targetId: "mongo",
+  version: "0.0.1",
   dataTypes: [shoutText],
-  types: { codecTypes: { codecDescriptors: [mongoCodecDescriptor(shoutCodec, { traits: ['equality'] })] } },
+  types: {
+    codecTypes: {
+      codecDescriptors: [
+        mongoCodecDescriptor(shoutCodec, { traits: ["equality"] }),
+      ],
+    },
+  },
 } as const;
 
-export const shoutRuntime: MongoRuntimeExtensionDescriptor<'mongo'> = {
+export const shoutRuntime: MongoRuntimeExtensionDescriptor<"mongo"> = {
   ...shoutMeta,
-  create: () => ({ familyId: 'mongo', targetId: 'mongo' }),
+  create: () => ({ familyId: "mongo", targetId: "mongo" }),
 };
 ```
 

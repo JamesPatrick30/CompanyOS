@@ -1,6 +1,6 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { Redis } from "ioredis";
-import { REDIS_CLIENT } from "@repo/redis";
+import { Inject, Injectable } from '@nestjs/common';
+import { Redis } from 'ioredis';
+import { REDIS_CLIENT } from '@repo/redis';
 
 @Injectable()
 export class RedisService {
@@ -9,11 +9,10 @@ export class RedisService {
     private readonly redis: Redis,
   ) {}
 
-//   default ttl is 10 minutes
+  //   default ttl is 10 minutes
   async set(key: string, value: string, ttl = 600) {
     if (ttl) {
-        
-      return this.redis.set(key, value, "EX", ttl);
+      return this.redis.set(key, value, 'EX', ttl);
     }
 
     return this.redis.set(key, value);
@@ -32,11 +31,7 @@ export class RedisService {
   }
 
   // add a value to a list
-  async lpush(
-    key: string,
-    value: string,
-    ttl?: number,
-  ): Promise<number> {
+  async lpush(key: string, value: string, ttl?: number): Promise<number> {
     const pipeline = this.redis.pipeline();
 
     pipeline.lpush(key, value);

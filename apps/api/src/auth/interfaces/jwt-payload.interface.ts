@@ -19,7 +19,7 @@ export interface OnboardingTokenPayload {
   sessionId: string;
 
   // Either creating a new organization or Choosing membership
-  purpose: 'ONBOARDING'| 'CHOOSING_MEMBERSHIP';
+  purpose: 'ONBOARDING' | 'CHOOSING_MEMBERSHIP';
 }
 
 export const TOKEN_NAMES = {

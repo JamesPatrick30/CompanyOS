@@ -1,17 +1,17 @@
 import { InvitationStatus, MembershipRole } from "@repo/database";
 
 export interface CreateInvitationDto {
-    nameOfInvitedUser: string;
-    email: string;
-    role: MembershipRole;
-    departmentId: string;
+  nameOfInvitedUser: string;
+  email: string;
+  role: MembershipRole;
+  departmentId: string;
 }
 export interface CreateInvitationServiceDto {
-    email: string;
-    invitedByUserId: string;
-    organizationId: string;
-    role: string;
-    departmentId?: string;
+  email: string;
+  invitedByUserId: string;
+  organizationId: string;
+  role: string;
+  departmentId?: string;
 }
 
 export interface Invitation {
@@ -39,7 +39,6 @@ interface EmailData {
   subject: string;
 }
 
-
 export interface VerificationEmailData {
   name: string;
   verificationUrl: string;
@@ -48,12 +47,12 @@ export interface VerificationEmailData {
 }
 
 export interface InvitationResponse {
-    organization:{
-        name: string;
-    },
-    expiresAt: Date;
-    email: string;
-    role: MembershipRole;
-    invitedByUserId: string;
-    status: InvitationStatus;
+  organization: {
+    name: string;
+  };
+  expiresAt: Date;
+  email: string;
+  role: MembershipRole;
+  invitedByUserId: string;
+  status: InvitationStatus;
 }

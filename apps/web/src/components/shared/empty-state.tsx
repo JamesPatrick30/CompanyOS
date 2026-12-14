@@ -1,4 +1,4 @@
-import { Inbox } from 'lucide-react';
+import { Inbox } from "lucide-react";
 
 export function EmptyState({ title, hint }: { title: string; hint: string }) {
   return (
@@ -8,7 +8,9 @@ export function EmptyState({ title, hint }: { title: string; hint: string }) {
       </div>
       <div>
         <p className="text-sm font-medium text-[var(--foreground)]">{title}</p>
-        <p className="mt-1 text-[13px] text-[var(--muted-foreground)]">{hint}</p>
+        <p className="mt-1 text-[13px] text-[var(--muted-foreground)]">
+          {hint}
+        </p>
       </div>
     </div>
   );

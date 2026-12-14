@@ -102,20 +102,20 @@ CompanyOS follows a modular monorepo architecture designed to separate applicati
 
 ### Architecture Decisions
 
-| Area | Decision |
-|---|---|
-| Architecture | Modular monolith |
-| Repository | Turborepo monorepo |
-| Multi-tenancy | Shared database and schema |
-| Access Control | Custom RBAC |
-| Ticket System | Unified ticket architecture |
-| Registration | Self-registration |
-| Frontend | Next.js |
-| Backend | NestJS |
-| Database | PostgreSQL |
-| ORM | Prisma |
-| Language | TypeScript |
-| Package Manager | pnpm |
+| Area            | Decision                    |
+| --------------- | --------------------------- |
+| Architecture    | Modular monolith            |
+| Repository      | Turborepo monorepo          |
+| Multi-tenancy   | Shared database and schema  |
+| Access Control  | Custom RBAC                 |
+| Ticket System   | Unified ticket architecture |
+| Registration    | Self-registration           |
+| Frontend        | Next.js                     |
+| Backend         | NestJS                      |
+| Database        | PostgreSQL                  |
+| ORM             | Prisma                      |
+| Language        | TypeScript                  |
+| Package Manager | pnpm                        |
 
 ### High-Level Architecture
 
@@ -175,22 +175,26 @@ Rather than relying exclusively on predefined system roles, organizations can de
 ## Technology Stack
 
 ### Frontend
+
 - Next.js
 - React
 - TypeScript
 - Tailwind CSS
 
 ### Backend
+
 - Node.js
 - NestJS
 - TypeScript
 - REST API
 
 ### Database
+
 - PostgreSQL
 - Prisma ORM
 
 ### Development Tools
+
 - Turborepo
 - pnpm
 - Git
@@ -286,12 +290,14 @@ This starts the development applications configured in Turborepo.
 CompanyOS aims to follow production-oriented software engineering practices.
 
 ### Code Organization
+
 - Follow modular architecture.
 - Keep business logic separate from controllers.
 - Use reusable components and shared packages where appropriate.
 - Avoid unnecessary dependencies between modules.
 
 ### Security
+
 - Enforce server-side authorization.
 - Validate and sanitize incoming requests.
 - Protect organization-specific data.
@@ -300,6 +306,7 @@ CompanyOS aims to follow production-oriented software engineering practices.
 - Apply appropriate rate limiting to sensitive endpoints.
 
 ### Database
+
 - Use Prisma migrations for schema changes.
 - Define appropriate indexes and constraints.
 - Use transactions for operations requiring atomicity.
@@ -307,6 +314,7 @@ CompanyOS aims to follow production-oriented software engineering practices.
 - Avoid unnecessary database queries.
 
 ### Maintainability
+
 - Use TypeScript consistently.
 - Follow SOLID and DRY principles.
 - Write meaningful tests.

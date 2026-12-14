@@ -1,11 +1,11 @@
-import type { Invitation } from '@repo/types';
+import type { Invitation } from "@repo/types";
 
-import { EmptyState } from '@/components/shared/empty-state';
-import { ErrorState } from '@/components/shared/error-state';
-import { SectionCard } from '@/components/shared/section-card';
-import { Skeleton } from '@/components/shared/skeleton';
-import { StatusPill } from '@/components/shared/status-pill';
-import { formatDate, toLabel } from '@/lib/format';
+import { EmptyState } from "@/components/shared/empty-state";
+import { ErrorState } from "@/components/shared/error-state";
+import { SectionCard } from "@/components/shared/section-card";
+import { Skeleton } from "@/components/shared/skeleton";
+import { StatusPill } from "@/components/shared/status-pill";
+import { formatDate, toLabel } from "@/lib/format";
 
 export function RecentInvitationsCard({
   invitations,
@@ -26,7 +26,10 @@ export function RecentInvitationsCard({
       {loading ? (
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, index) => (
-            <div key={index} className="flex items-center justify-between gap-4">
+            <div
+              key={index}
+              className="flex items-center justify-between gap-4"
+            >
               <div className="w-full space-y-2">
                 <Skeleton className="h-4 w-48" />
                 <Skeleton className="h-3 w-20" />
@@ -54,10 +57,10 @@ export function RecentInvitationsCard({
               </div>
 
               <div className="flex items-center gap-4">
-                {(invitation.status === 'PENDING' ||
-                  invitation.status === 'EXPIRED') && (
+                {(invitation.status === "PENDING" ||
+                  invitation.status === "EXPIRED") && (
                   <span className="text-[13px] tabular-nums text-[var(--muted-foreground)]">
-                    {invitation.status === 'PENDING' ? 'Expires' : 'Expired'}{' '}
+                    {invitation.status === "PENDING" ? "Expires" : "Expired"}{" "}
                     {formatDate(invitation.expiresAt)}
                   </span>
                 )}

@@ -8,16 +8,23 @@
 // name earlier releases gave it in the database, its keys and directions such as `email_1`, and the script says so.
 // Usage: node mongo-index-names.ts [<root>]
 
-import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve, sep } from 'node:path';
+import {
+  existsSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
-const SKIPPED_DIRECTORIES = new Set(['node_modules', '.git', 'dist', 'build']);
-const TEMPORARY_SUFFIX = '.mongo-index-names-tmp';
+const SKIPPED_DIRECTORIES = new Set(["node_modules", ".git", "dist", "build"]);
+const TEMPORARY_SUFFIX = ".mongo-index-names-tmp";
 
 type JsonObject = { [key: string]: unknown };
 
 function isObject(value: unknown): value is JsonObject {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function walk(dir: string, found: string[], links: string[]): void {
@@ -36,29 +43,35 @@ function walk(dir: string, found: string[], links: string[]): void {
       rmSync(path);
       continue;
     }
-    if (entry.name.endsWith('.json')) found.push(path);
+    if (entry.name.endsWith(".json")) found.push(path);
   }
 }
 
 function isUnnamedIndex(value: unknown): value is JsonObject {
   return (
     isObject(value) &&
-    value['kind'] === 'mongo-index' &&
-    Array.isArray(value['keys']) &&
-    !('name' in value)
+    value["kind"] === "mongo-index" &&
+    Array.isArray(value["keys"]) &&
+    !("name" in value)
   );
 }
 
 function defaultName(keys: unknown): string {
   return (Array.isArray(keys) ? keys : [])
-    .map((key) => (isObject(key) ? `${String(key['field'])}_${String(key['direction'])}` : ''))
-    .join('_');
+    .map((key) =>
+      isObject(key)
+        ? `${String(key["field"])}_${String(key["direction"])}`
+        : "",
+    )
+    .join("_");
 }
 
 /** The index with its name, its keys in sorted order as `contract emit` writes them. */
 function named(index: JsonObject, name: string): JsonObject {
-  const entries = [...Object.entries(index), ['name', name] as const];
-  return Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  const entries = [...Object.entries(index), ["name", name] as const];
+  return Object.fromEntries(
+    entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)),
+  );
 }
 
 /** An index's collection, keys and options, as a string: what the database tells two indexes apart by. */
@@ -68,32 +81,33 @@ function contentKey(collection: string, index: JsonObject): string {
 }
 
 function canonicalJson(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
   if (!isObject(value)) return JSON.stringify(value);
   const entries = Object.keys(value)
     .sort()
     .map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`);
-  return `{${entries.join(',')}}`;
+  return `{${entries.join(",")}}`;
 }
 
 /** Each index of a contract, with the collection it belongs to. */
 function indexesOf(
   value: unknown,
   found: { readonly collection: string; readonly index: JsonObject }[],
-  collection = '',
+  collection = "",
 ): void {
   if (Array.isArray(value)) {
     for (const item of value) indexesOf(item, found, collection);
     return;
   }
   if (!isObject(value)) return;
-  if (value['kind'] === 'mongo-index') {
+  if (value["kind"] === "mongo-index") {
     found.push({ collection, index: value });
     return;
   }
   for (const [key, item] of Object.entries(value)) {
-    if (key === 'collection' && isObject(item)) {
-      for (const [name, entry] of Object.entries(item)) indexesOf(entry, found, name);
+    if (key === "collection" && isObject(item)) {
+      for (const [name, entry] of Object.entries(item))
+        indexesOf(entry, found, name);
     } else {
       indexesOf(item, found, collection);
     }
@@ -104,11 +118,12 @@ function indexesOf(
 type EmittedNames = Map<string, readonly string[]>;
 
 function recordEmittedNames(contract: JsonObject, emitted: EmittedNames): void {
-  const found: { readonly collection: string; readonly index: JsonObject }[] = [];
+  const found: { readonly collection: string; readonly index: JsonObject }[] =
+    [];
   indexesOf(contract, found);
   for (const { collection, index } of found) {
-    const name = index['name'];
-    if (typeof name !== 'string') continue;
+    const name = index["name"];
+    if (typeof name !== "string") continue;
     const key = contentKey(collection, index);
     const names = emitted.get(key) ?? [];
     if (!names.includes(name)) emitted.set(key, [...names, name]);
@@ -118,7 +133,12 @@ function recordEmittedNames(contract: JsonObject, emitted: EmittedNames): void {
 type NameFor = (collection: string, index: JsonObject) => string;
 
 /** The value with each unnamed index named, and the names given, in the order the JSON lists the indexes. */
-function nameIndexes(value: unknown, names: string[], nameFor: NameFor, collection = ''): unknown {
+function nameIndexes(
+  value: unknown,
+  names: string[],
+  nameFor: NameFor,
+  collection = "",
+): unknown {
   if (Array.isArray(value))
     return value.map((item) => nameIndexes(item, names, nameFor, collection));
   if (!isObject(value)) return value;
@@ -130,7 +150,7 @@ function nameIndexes(value: unknown, names: string[], nameFor: NameFor, collecti
   return Object.fromEntries(
     Object.entries(value).map(([key, item]) => [
       key,
-      key === 'collection' && isObject(item)
+      key === "collection" && isObject(item)
         ? Object.fromEntries(
             Object.entries(item).map(([name, entry]) => [
               name,
@@ -143,9 +163,10 @@ function nameIndexes(value: unknown, names: string[], nameFor: NameFor, collecti
 }
 
 function hasUnnamedIndex(contract: JsonObject): boolean {
-  const found: { readonly collection: string; readonly index: JsonObject }[] = [];
+  const found: { readonly collection: string; readonly index: JsonObject }[] =
+    [];
   indexesOf(contract, found);
-  return found.some(({ index }) => !('name' in index));
+  return found.some(({ index }) => !("name" in index));
 }
 
 function sortKeys(value: unknown): unknown {
@@ -160,18 +181,21 @@ function sortKeys(value: unknown): unknown {
 
 /** The contract in the layout it had: one line with sorted keys, as snapshots are written, or indented by two. */
 function serializeLike(original: string, value: unknown): string {
-  const trailingNewline = original.endsWith('\n') ? '\n' : '';
-  const singleLine = !original.trimEnd().includes('\n');
+  const trailingNewline = original.endsWith("\n") ? "\n" : "";
+  const singleLine = !original.trimEnd().includes("\n");
   return `${singleLine ? JSON.stringify(sortKeys(value)) : JSON.stringify(value, null, 2)}${trailingNewline}`;
 }
 
 const INDEX_KIND = /readonly kind: (['"])mongo-index\1;?(\n[ \t]*)?/g;
 
 /** The declarations with `readonly name` added after each index's `readonly kind`, or undefined when their indexes are not the JSON's. */
-function nameIndexTypes(declarations: string, names: readonly string[]): string | undefined {
+function nameIndexTypes(
+  declarations: string,
+  names: readonly string[],
+): string | undefined {
   const matches = [...declarations.matchAll(INDEX_KIND)];
   if (matches.length !== names.length) return undefined;
-  let rewritten = '';
+  let rewritten = "";
   let from = 0;
   matches.forEach((match, position) => {
     const quote = match[1];
@@ -179,11 +203,11 @@ function nameIndexTypes(declarations: string, names: readonly string[]): string 
     const lineBreak = match[2];
     const kindEnd = match.index + match[0].length - (lineBreak?.length ?? 0);
     if (lineBreak === undefined) {
-      const kind = declarations.slice(match.index, kindEnd).replace(/;$/, '');
-      rewritten += `${declarations.slice(from, match.index)}${kind}; ${name}${match[0].endsWith(';') ? ';' : ''}`;
+      const kind = declarations.slice(match.index, kindEnd).replace(/;$/, "");
+      rewritten += `${declarations.slice(from, match.index)}${kind}; ${name}${match[0].endsWith(";") ? ";" : ""}`;
     } else {
       const indent = declarations.slice(
-        declarations.lastIndexOf('\n', match.index) + 1,
+        declarations.lastIndexOf("\n", match.index) + 1,
         match.index,
       );
       rewritten += `${declarations.slice(from, kindEnd)}\n${indent}${name};`;
@@ -200,25 +224,29 @@ function writeFile(path: string, content: string): void {
 }
 
 function isSnapshot(path: string): boolean {
-  return path.split(sep).includes('snapshots');
+  return path.split(sep).includes("snapshots");
 }
 
 /** The folder a snapshot's project is in: the one that holds the `migrations` folder its `snapshots` folder is in. */
 function migrationsParentOf(snapshotPath: string): string {
   const parts = snapshotPath.split(sep);
-  const snapshots = parts.lastIndexOf('snapshots');
+  const snapshots = parts.lastIndexOf("snapshots");
   return parts.slice(0, Math.max(snapshots - 1, 1)).join(sep) || sep;
 }
 
 function keysText(index: JsonObject): string {
-  const keys = Array.isArray(index['keys']) ? index['keys'] : [];
+  const keys = Array.isArray(index["keys"]) ? index["keys"] : [];
   return keys
-    .map((key) => (isObject(key) ? `${String(key['field'])}: ${String(key['direction'])}` : ''))
-    .join(', ');
+    .map((key) =>
+      isObject(key)
+        ? `${String(key["field"])}: ${String(key["direction"])}`
+        : "",
+    )
+    .join(", ");
 }
 
 function main(): number {
-  const root = resolve(process.argv[2] ?? '.');
+  const root = resolve(process.argv[2] ?? ".");
   const files: string[] = [];
   const links: string[] = [];
   walk(root, files, links);
@@ -228,14 +256,14 @@ function main(): number {
     readonly contract: JsonObject;
   }[] = [];
   for (const path of files.sort()) {
-    const original = readFileSync(path, 'utf8');
+    const original = readFileSync(path, "utf8");
     let contract: unknown;
     try {
       contract = JSON.parse(original);
     } catch {
       continue;
     }
-    if (isObject(contract) && contract['targetFamily'] === 'mongo') {
+    if (isObject(contract) && contract["targetFamily"] === "mongo") {
       contracts.push({ path, original, contract });
     }
   }
@@ -248,11 +276,19 @@ function main(): number {
     start: string,
   ): { readonly folder: string; readonly names: EmittedNames } => {
     for (let folder = start; ; folder = dirname(folder)) {
-      const inFolder = emittedContracts.filter(({ path }) => path.startsWith(`${folder}${sep}`));
-      const projectRoot = existsSync(join(folder, 'package.json'));
-      if (inFolder.length > 0 || projectRoot || folder === root || folder === dirname(folder)) {
+      const inFolder = emittedContracts.filter(({ path }) =>
+        path.startsWith(`${folder}${sep}`),
+      );
+      const projectRoot = existsSync(join(folder, "package.json"));
+      if (
+        inFolder.length > 0 ||
+        projectRoot ||
+        folder === root ||
+        folder === dirname(folder)
+      ) {
         const names: EmittedNames = new Map();
-        for (const { contract } of inFolder) recordEmittedNames(contract, names);
+        for (const { contract } of inFolder)
+          recordEmittedNames(contract, names);
         return { folder, names };
       }
     }
@@ -265,17 +301,19 @@ function main(): number {
       `${relative(root, link)}: is a symbolic link, so the script did not read it; if it holds migration snapshots, run the script on the folder it points to.`,
   );
   for (const { path, original, contract } of contracts) {
-    const project = projectNames(isSnapshot(path) ? migrationsParentOf(path) : dirname(path));
+    const project = projectNames(
+      isSnapshot(path) ? migrationsParentOf(path) : dirname(path),
+    );
     const nameFor: NameFor = (collection, index) => {
-      const fallback = defaultName(index['keys']);
+      const fallback = defaultName(index["keys"]);
       const emitted = project.names.get(contentKey(collection, index)) ?? [];
       const [only] = emitted;
       if (emitted.length === 1 && only !== undefined) return only;
       const where = `${relative(root, path)}: the index on { ${keysText(index)} } in collection "${collection}"`;
       notes.push(
         emitted.length === 0
-          ? `${where} is in no emitted contract under ${relative(root, project.folder) || '.'}; named ${fallback} after its keys.`
-          : `${where} is named ${emitted.join(' and ')} by the emitted contracts under ${relative(root, project.folder) || '.'}; named ${fallback} after its keys.`,
+          ? `${where} is in no emitted contract under ${relative(root, project.folder) || "."}; named ${fallback} after its keys.`
+          : `${where} is named ${emitted.join(" and ")} by the emitted contracts under ${relative(root, project.folder) || "."}; named ${fallback} after its keys.`,
       );
       return fallback;
     };
@@ -285,10 +323,10 @@ function main(): number {
     writeFile(path, serializeLike(original, rewritten));
     changed.push(path);
 
-    const declarationsPath = path.replace(/\.json$/, '.d.ts');
+    const declarationsPath = path.replace(/\.json$/, ".d.ts");
     let declarations: string;
     try {
-      declarations = readFileSync(declarationsPath, 'utf8');
+      declarations = readFileSync(declarationsPath, "utf8");
     } catch {
       continue;
     }
@@ -308,8 +346,8 @@ function main(): number {
   for (const warning of warnings) console.error(warning);
   console.log(
     changed.length === 0
-      ? 'Nothing to change.'
-      : `Rewrote ${changed.length} file${changed.length === 1 ? '' : 's'}.`,
+      ? "Nothing to change."
+      : `Rewrote ${changed.length} file${changed.length === 1 ? "" : "s"}.`,
   );
   return warnings.length === 0 ? 0 : 1;
 }

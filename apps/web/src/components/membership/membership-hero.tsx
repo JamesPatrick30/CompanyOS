@@ -1,12 +1,12 @@
-'use client';
+"use client";
 
-import { EmptyState } from '@/components/shared/empty-state';
-import { CARD_CLASS } from '@/components/shared/section-card';
-import { Skeleton } from '@/components/shared/skeleton';
-import { useEntered } from '@/hooks/use-entered';
-import { formatNumber, percentage } from '@/lib/format';
+import { EmptyState } from "@/components/shared/empty-state";
+import { CARD_CLASS } from "@/components/shared/section-card";
+import { Skeleton } from "@/components/shared/skeleton";
+import { useEntered } from "@/hooks/use-entered";
+import { formatNumber, percentage } from "@/lib/format";
 
-import type { MembershipSummary } from './types';
+import type { MembershipSummary } from "./types";
 
 export function MembershipHero({
   summary,
@@ -35,16 +35,36 @@ function HeroContent({ summary }: { summary: MembershipSummary }) {
   const entered = useEntered();
 
   const segments = [
-    { key: 'active', label: 'Active', value: summary.active, color: 'var(--success)' },
-    { key: 'pending', label: 'Pending', value: summary.pending, color: 'var(--warning)' },
-    { key: 'suspended', label: 'Suspended', value: summary.suspended, color: 'var(--info)' },
     {
-      key: 'inactive',
-      label: 'Inactive',
-      value: summary.inactive,
-      color: 'color-mix(in srgb, var(--muted-foreground) 55%, transparent)',
+      key: "active",
+      label: "Active",
+      value: summary.active,
+      color: "var(--success)",
     },
-    { key: 'terminated', label: 'Terminated', value: summary.terminated, color: 'var(--destructive)' },
+    {
+      key: "pending",
+      label: "Pending",
+      value: summary.pending,
+      color: "var(--warning)",
+    },
+    {
+      key: "suspended",
+      label: "Suspended",
+      value: summary.suspended,
+      color: "var(--info)",
+    },
+    {
+      key: "inactive",
+      label: "Inactive",
+      value: summary.inactive,
+      color: "color-mix(in srgb, var(--muted-foreground) 55%, transparent)",
+    },
+    {
+      key: "terminated",
+      label: "Terminated",
+      value: summary.terminated,
+      color: "var(--destructive)",
+    },
   ];
 
   const activeRate = percentage(summary.active, summary.total);
@@ -70,7 +90,7 @@ function HeroContent({ summary }: { summary: MembershipSummary }) {
         role="img"
         aria-label={`Membership status: ${segments
           .map((s) => `${s.label} ${s.value}`)
-          .join(', ')}`}
+          .join(", ")}`}
         className="mt-8 flex h-3 w-full gap-0.5 overflow-hidden rounded-full bg-[var(--muted)]"
       >
         {segments
@@ -83,7 +103,7 @@ function HeroContent({ summary }: { summary: MembershipSummary }) {
                 backgroundColor: segment.color,
                 width: entered
                   ? `${(segment.value / summary.total) * 100}%`
-                  : '0%',
+                  : "0%",
               }}
             />
           ))}

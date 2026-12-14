@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from "react";
 import {
   AlertCircle,
   Building2,
@@ -12,9 +12,9 @@ import {
   User,
   UserPlus,
   X,
-} from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import type { CreateInvitationDto } from '@repo/types';
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import type { CreateInvitationDto } from "@repo/types";
 
 interface Department {
   id: string;
@@ -28,7 +28,7 @@ interface SendInvitationModalProps {
   onSubmit: (data: CreateInvitationDto) => Promise<void>;
 }
 
-type Role = CreateInvitationDto['role'];
+type Role = CreateInvitationDto["role"];
 
 interface FieldErrors {
   name?: string;
@@ -36,10 +36,10 @@ interface FieldErrors {
 }
 
 const INITIAL_FORM: CreateInvitationDto = {
-  nameOfInvitedUser: '',
-  email: '',
-  role: 'MEMBER',
-  departmentId: '',
+  nameOfInvitedUser: "",
+  email: "",
+  role: "MEMBER",
+  departmentId: "",
 };
 
 // Adjust these descriptions to match what each role can actually do in your app.
@@ -50,15 +50,15 @@ const ROLES: {
   icon: LucideIcon;
 }[] = [
   {
-    value: 'MEMBER',
-    label: 'Member',
-    description: 'Standard access to the organization.',
+    value: "MEMBER",
+    label: "Member",
+    description: "Standard access to the organization.",
     icon: User,
   },
   {
-    value: 'ADMIN',
-    label: 'Admin',
-    description: 'Can manage members and organization settings.',
+    value: "ADMIN",
+    label: "Admin",
+    description: "Can manage members and organization settings.",
     icon: Shield,
   },
 ];
@@ -71,15 +71,16 @@ const FOCUSABLE =
 // Shared field styles, built only from your CompanyOS tokens so light/dark
 // ([data-theme="dark"]) switch automatically.
 const field =
-  'h-11 w-full rounded-[var(--radius)] border bg-[var(--background)] text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted-foreground)] focus:ring-[3px] read-only:opacity-70';
+  "h-11 w-full rounded-[var(--radius)] border bg-[var(--background)] text-sm text-[var(--foreground)] outline-none transition placeholder:text-[var(--muted-foreground)] focus:ring-[3px] read-only:opacity-70";
 const fieldOk =
-  'border-[var(--input)] hover:border-[var(--muted-foreground)]/60 focus:border-[var(--primary)] focus:ring-[var(--ring)]/20';
+  "border-[var(--input)] hover:border-[var(--muted-foreground)]/60 focus:border-[var(--primary)] focus:ring-[var(--ring)]/20";
 const fieldBad =
-  'border-[var(--destructive)] focus:border-[var(--destructive)] focus:ring-[var(--destructive)]/20';
+  "border-[var(--destructive)] focus:border-[var(--destructive)] focus:ring-[var(--destructive)]/20";
 
-const labelClass = 'mb-1.5 block text-sm font-medium text-[var(--foreground)]';
-const hintClass = 'mt-1.5 text-xs text-[var(--muted-foreground)]';
-const errorClass = 'mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--destructive)]';
+const labelClass = "mb-1.5 block text-sm font-medium text-[var(--foreground)]";
+const hintClass = "mt-1.5 text-xs text-[var(--muted-foreground)]";
+const errorClass =
+  "mt-1.5 flex items-center gap-1.5 text-xs font-medium text-[var(--destructive)]";
 
 export function SendInvitationModal({
   open,
@@ -97,7 +98,7 @@ export function SendInvitationModal({
 
   const [form, setForm] = useState<CreateInvitationDto>(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [visible, setVisible] = useState(false);
 
@@ -110,11 +111,11 @@ export function SendInvitationModal({
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
 
     setForm(INITIAL_FORM);
     setFieldErrors({});
-    setError('');
+    setError("");
 
     const raf = requestAnimationFrame(() => {
       setVisible(true);
@@ -133,9 +134,9 @@ export function SendInvitationModal({
   // Once the user has typed something, a stray click on the backdrop must not
   // throw it away. Escape and Cancel still close it.
   const isDirty =
-    form.nameOfInvitedUser !== '' ||
-    form.email !== '' ||
-    form.departmentId !== '' ||
+    form.nameOfInvitedUser !== "" ||
+    form.email !== "" ||
+    form.departmentId !== "" ||
     form.role !== INITIAL_FORM.role;
 
   const handleClose = () => {
@@ -143,13 +144,13 @@ export function SendInvitationModal({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape') {
+    if (e.key === "Escape") {
       e.stopPropagation();
       handleClose();
       return;
     }
 
-    if (e.key !== 'Tab') return;
+    if (e.key !== "Tab") return;
 
     const nodes = dialogRef.current?.querySelectorAll<HTMLElement>(FOCUSABLE);
     if (!nodes || nodes.length === 0) return;
@@ -167,19 +168,22 @@ export function SendInvitationModal({
   };
 
   const validateName = (value: string) =>
-    value.trim() ? undefined : 'Enter the full name of the person you are inviting.';
+    value.trim()
+      ? undefined
+      : "Enter the full name of the person you are inviting.";
 
   const validateEmail = (value: string) => {
     const email = value.trim();
-    if (!email) return 'Enter an email address.';
-    if (!EMAIL_RE.test(email)) return 'Enter a valid email, like name@company.com.';
+    if (!email) return "Enter an email address.";
+    if (!EMAIL_RE.test(email))
+      return "Enter a valid email, like name@company.com.";
     return undefined;
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (loading) return;
-    setError('');
+    setError("");
 
     const errors: FieldErrors = {
       name: validateName(form.nameOfInvitedUser),
@@ -214,7 +218,7 @@ export function SendInvitationModal({
       setError(
         err instanceof Error
           ? err.message
-          : 'Failed to send invitation. Please try again.',
+          : "Failed to send invitation. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -224,7 +228,7 @@ export function SendInvitationModal({
   return (
     <div
       className={`fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-sm transition-opacity duration-200 sm:items-center sm:p-4 ${
-        visible ? 'opacity-100' : 'opacity-0'
+        visible ? "opacity-100" : "opacity-0"
       }`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isDirty) handleClose();
@@ -239,12 +243,15 @@ export function SendInvitationModal({
         onKeyDown={handleKeyDown}
         className={`flex max-h-[calc(100dvh-0.5rem)] w-full flex-col overflow-hidden rounded-t-[calc(var(--radius)*2.4)] border border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-lg)] transition duration-200 ease-out sm:max-h-[calc(100dvh-2rem)] sm:max-w-[30rem] sm:rounded-[calc(var(--radius)*2)] ${
           visible
-            ? 'translate-y-0 opacity-100 sm:scale-100'
-            : 'translate-y-6 opacity-0 sm:translate-y-0 sm:scale-95'
+            ? "translate-y-0 opacity-100 sm:scale-100"
+            : "translate-y-6 opacity-0 sm:translate-y-0 sm:scale-95"
         }`}
       >
         {/* Bottom-sheet grabber (mobile only, decorative) */}
-        <div className="flex justify-center pt-2.5 sm:hidden" aria-hidden="true">
+        <div
+          className="flex justify-center pt-2.5 sm:hidden"
+          aria-hidden="true"
+        >
           <span className="h-1 w-10 rounded-full bg-[var(--border)]" />
         </div>
 
@@ -261,7 +268,10 @@ export function SendInvitationModal({
             >
               Invite a member
             </h2>
-            <p id={descId} className="mt-1 text-sm text-[var(--muted-foreground)]">
+            <p
+              id={descId}
+              className="mt-1 text-sm text-[var(--muted-foreground)]"
+            >
               They will receive an email with a link to join your organization.
             </p>
           </div>
@@ -310,12 +320,17 @@ export function SendInvitationModal({
                   readOnly={loading}
                   value={form.nameOfInvitedUser}
                   aria-invalid={!!fieldErrors.name}
-                  aria-describedby={fieldErrors.name ? `${uid}-name-error` : undefined}
+                  aria-describedby={
+                    fieldErrors.name ? `${uid}-name-error` : undefined
+                  }
                   onChange={(e) => {
                     const value = e.target.value;
                     setForm((prev) => ({ ...prev, nameOfInvitedUser: value }));
                     if (fieldErrors.name) {
-                      setFieldErrors((prev) => ({ ...prev, name: validateName(value) }));
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        name: validateName(value),
+                      }));
                     }
                   }}
                   className={`${field} pl-10 pr-3 ${fieldErrors.name ? fieldBad : fieldOk}`}
@@ -324,7 +339,10 @@ export function SendInvitationModal({
 
               {fieldErrors.name && (
                 <p id={`${uid}-name-error`} className={errorClass}>
-                  <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                  <AlertCircle
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                   {fieldErrors.name}
                 </p>
               )}
@@ -356,18 +374,26 @@ export function SendInvitationModal({
                   value={form.email}
                   aria-invalid={!!fieldErrors.email}
                   aria-describedby={
-                    fieldErrors.email ? `${uid}-email-error` : `${uid}-email-hint`
+                    fieldErrors.email
+                      ? `${uid}-email-error`
+                      : `${uid}-email-hint`
                   }
                   onChange={(e) => {
                     const value = e.target.value;
                     setForm((prev) => ({ ...prev, email: value }));
                     if (fieldErrors.email) {
-                      setFieldErrors((prev) => ({ ...prev, email: validateEmail(value) }));
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        email: validateEmail(value),
+                      }));
                     }
                   }}
                   onBlur={() => {
                     if (form.email.trim()) {
-                      setFieldErrors((prev) => ({ ...prev, email: validateEmail(form.email) }));
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        email: validateEmail(form.email),
+                      }));
                     }
                   }}
                   className={`${field} pl-10 pr-3 ${fieldErrors.email ? fieldBad : fieldOk}`}
@@ -376,7 +402,10 @@ export function SendInvitationModal({
 
               {fieldErrors.email ? (
                 <p id={`${uid}-email-error`} className={errorClass}>
-                  <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                  <AlertCircle
+                    className="size-3.5 shrink-0"
+                    aria-hidden="true"
+                  />
                   {fieldErrors.email}
                 </p>
               ) : (
@@ -392,19 +421,27 @@ export function SendInvitationModal({
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {ROLES.map(({ value, label, description, icon: Icon }) => (
-                  <label key={value} className="relative block cursor-pointer has-[:disabled]:cursor-not-allowed">
+                  <label
+                    key={value}
+                    className="relative block cursor-pointer has-[:disabled]:cursor-not-allowed"
+                  >
                     <input
                       type="radio"
                       name={`${uid}-role`}
                       value={value}
                       checked={form.role === value}
-                      onChange={() => setForm((prev) => ({ ...prev, role: value }))}
+                      onChange={() =>
+                        setForm((prev) => ({ ...prev, role: value }))
+                      }
                       className="peer sr-only"
                     />
 
                     <div className="flex h-full flex-col gap-1.5 rounded-[var(--radius)] border border-[var(--input)] bg-[var(--background)] p-3.5 pr-10 transition hover:border-[var(--muted-foreground)]/60 peer-checked:border-[var(--primary)] peer-checked:bg-[var(--accent)] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--ring)] peer-disabled:opacity-60">
                       <div className="flex items-center gap-2 text-sm font-medium text-[var(--foreground)]">
-                        <Icon className="size-4 text-[var(--muted-foreground)]" aria-hidden="true" />
+                        <Icon
+                          className="size-4 text-[var(--muted-foreground)]"
+                          aria-hidden="true"
+                        />
                         {label}
                       </div>
                       <p className="text-xs leading-relaxed text-[var(--muted-foreground)]">
@@ -429,9 +466,14 @@ export function SendInvitationModal({
                   htmlFor={`${uid}-department`}
                   className={`${labelClass} flex items-center gap-2`}
                 >
-                  <Building2 className="size-4 text-[var(--muted-foreground)]" aria-hidden="true" />
+                  <Building2
+                    className="size-4 text-[var(--muted-foreground)]"
+                    aria-hidden="true"
+                  />
                   Department
-                  <span className="font-normal text-[var(--muted-foreground)]">(optional)</span>
+                  <span className="font-normal text-[var(--muted-foreground)]">
+                    (optional)
+                  </span>
                 </label>
 
                 <div className="relative">
@@ -441,7 +483,10 @@ export function SendInvitationModal({
                     value={form.departmentId}
                     aria-describedby={`${uid}-department-hint`}
                     onChange={(e) =>
-                      setForm((prev) => ({ ...prev, departmentId: e.target.value }))
+                      setForm((prev) => ({
+                        ...prev,
+                        departmentId: e.target.value,
+                      }))
                     }
                     className={`${field} ${fieldOk} appearance-none pl-3 pr-10`}
                   >
@@ -470,7 +515,10 @@ export function SendInvitationModal({
                 role="alert"
                 className="flex items-start gap-2.5 rounded-[var(--radius)] border border-[var(--destructive)]/30 bg-[var(--destructive-background)] px-4 py-3 text-sm text-[var(--destructive)]"
               >
-                <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                <AlertCircle
+                  className="mt-0.5 size-4 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{error}</span>
               </div>
             )}

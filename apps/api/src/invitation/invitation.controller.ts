@@ -11,7 +11,9 @@ export class InvitationController {
   @Get()
   @UseGuards(JwtAuthGuard)
   async getInvitations(@CurrentUser() user: AccessTokenPayload) {
-    return this.invitationService.getInvitationsByOrganizationId(user.organizationId);
+    return this.invitationService.getInvitationsByOrganizationId(
+      user.organizationId,
+    );
   }
 
   @Get(':token')
@@ -21,14 +23,17 @@ export class InvitationController {
 
   @Post('send')
   @UseGuards(JwtAuthGuard)
-  async createInvitation(@Body() sendInvitationDto: SendInvitationDto, @CurrentUser() user: AccessTokenPayload) {
+  async createInvitation(
+    @Body() sendInvitationDto: SendInvitationDto,
+    @CurrentUser() user: AccessTokenPayload,
+  ) {
     return this.invitationService.createInvitation(
       sendInvitationDto.email,
       user.organizationId,
       user.sub,
       sendInvitationDto.role,
       sendInvitationDto.departmentId,
-      sendInvitationDto.nameOfInvitedUser
+      sendInvitationDto.nameOfInvitedUser,
     );
   }
 }

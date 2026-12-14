@@ -1,4 +1,4 @@
-import type { DashboardNavGroup } from './navigation.types';
+import type { DashboardNavGroup } from "./navigation.types";
 
 export function getDashboardNavigation(
   organizationId: string,
@@ -9,50 +9,50 @@ export function getDashboardNavigation(
     {
       items: [
         {
-          label: 'Overview',
+          label: "Overview",
           href: `${base}/dashboard`,
-          icon: 'layout-dashboard',
+          icon: "layout-dashboard",
           exact: true,
         },
       ],
     },
     {
-      label: 'Workspace',
+      label: "Workspace",
       items: [
         {
-          label: 'Departments',
+          label: "Departments",
           href: `${base}/departments`,
-          icon: 'building-2',
+          icon: "building-2",
         },
         {
-          label: 'Memberships',
+          label: "Memberships",
           href: `${base}/memberships`,
-          icon: 'users',
+          icon: "users",
         },
         {
-          label: 'Projects',
+          label: "Projects",
           href: `${base}/projects`,
-          icon: 'briefcase-business',
+          icon: "briefcase-business",
         },
         {
-          label: 'Tasks',
+          label: "Tasks",
           href: `${base}/tasks`,
-          icon: 'clipboard-list',
+          icon: "clipboard-list",
         },
         {
-          label: 'Calendar',
+          label: "Calendar",
           href: `${base}/calendar`,
-          icon: 'calendar-days',
+          icon: "calendar-days",
         },
       ],
     },
     {
-      label: 'Administration',
+      label: "Administration",
       items: [
         {
-          label: 'Settings',
+          label: "Settings",
           href: `${base}/settings`,
-          icon: 'settings',
+          icon: "settings",
         },
       ],
     },

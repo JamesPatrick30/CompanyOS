@@ -1,12 +1,12 @@
-import type { GetDepartmentResponse } from '@repo/types';
-import { Loader2, Pencil } from 'lucide-react';
+import type { GetDepartmentResponse } from "@repo/types";
+import { Loader2, Pencil } from "lucide-react";
 
 type Department = GetDepartmentResponse;
 
 type Props = {
   departments: Department[];
   query: string;
-  pendingIds: ReadonlySet<Department['id']>;
+  pendingIds: ReadonlySet<Department["id"]>;
   onRename: (department: Department) => void;
   onToggleStatus: (department: Department) => void;
 };
@@ -17,18 +17,18 @@ function initials(name: string) {
     .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase())
-    .join('');
+    .join("");
 }
 
 function escapeRegExp(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 function Highlight({ text, term }: { text: string; term: string }) {
   const needle = term.trim();
   if (!needle) return <>{text}</>;
 
-  const parts = text.split(new RegExp(`(${escapeRegExp(needle)})`, 'gi'));
+  const parts = text.split(new RegExp(`(${escapeRegExp(needle)})`, "gi"));
 
   return (
     <>
@@ -71,12 +71,12 @@ function StatusSwitch({
     >
       <span
         className={`relative h-6 w-10 rounded-full transition-colors motion-reduce:transition-none ${
-          active ? 'bg-[var(--success)]' : 'bg-[var(--muted-foreground)]/40'
-        } ${pending ? 'opacity-60' : ''}`}
+          active ? "bg-[var(--success)]" : "bg-[var(--muted-foreground)]/40"
+        } ${pending ? "opacity-60" : ""}`}
       >
         <span
           className={`absolute left-0.5 top-0.5 grid size-5 place-items-center rounded-full bg-white shadow-[var(--shadow-sm)] transition-transform duration-200 motion-reduce:transition-none ${
-            active ? 'translate-x-4' : 'translate-x-0'
+            active ? "translate-x-4" : "translate-x-0"
           }`}
         >
           {pending && (
@@ -105,8 +105,8 @@ export function DepartmentGrid({
             key={department.id}
             className={`flex flex-col gap-6 rounded-2xl border p-5 transition-colors motion-reduce:transition-none ${
               active
-                ? 'border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-sm)] hover:border-[color-mix(in_srgb,var(--primary)_40%,var(--border))]'
-                : 'border-dashed border-[var(--border)] bg-transparent'
+                ? "border-[var(--border)] bg-[var(--card)] shadow-[var(--shadow-sm)] hover:border-[color-mix(in_srgb,var(--primary)_40%,var(--border))]"
+                : "border-dashed border-[var(--border)] bg-transparent"
             }`}
           >
             <div className="flex items-start justify-between">
@@ -114,8 +114,8 @@ export function DepartmentGrid({
                 aria-hidden
                 className={`grid size-12 place-items-center rounded-xl text-base font-semibold transition-colors motion-reduce:transition-none ${
                   active
-                    ? 'bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]'
-                    : 'bg-[var(--muted)] text-[var(--muted-foreground)]'
+                    ? "bg-[color-mix(in_srgb,var(--primary)_12%,transparent)] text-[var(--primary)]"
+                    : "bg-[var(--muted)] text-[var(--muted-foreground)]"
                 }`}
               >
                 {initials(department.name)}
@@ -134,14 +134,14 @@ export function DepartmentGrid({
                 title={department.name}
                 className={`truncate text-lg font-semibold tracking-tight ${
                   active
-                    ? 'text-[var(--foreground)]'
-                    : 'text-[var(--muted-foreground)]'
+                    ? "text-[var(--foreground)]"
+                    : "text-[var(--muted-foreground)]"
                 }`}
               >
                 <Highlight text={department.name} term={query} />
               </h2>
               <p className="text-sm text-[var(--muted-foreground)]">
-                {active ? 'Active' : 'Inactive · hidden from new assignments'}
+                {active ? "Active" : "Inactive · hidden from new assignments"}
               </p>
             </div>
 

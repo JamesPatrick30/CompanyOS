@@ -8,26 +8,26 @@
  */
 
 export const COLORS = {
-  background: "#F8FAFD",
-  surface: "#FFFFFF",
-  primary: "#0B57D0",
-  secondary: "#D3E3FD",
-  textPrimary: "#202124",
-  textSecondary: "#5F6368",
-  border: "#E1E5EA",
+  background: '#F8FAFD',
+  surface: '#FFFFFF',
+  primary: '#0B57D0',
+  secondary: '#D3E3FD',
+  textPrimary: '#202124',
+  textSecondary: '#5F6368',
+  border: '#E1E5EA',
   // Status tones (Material 3 containers) used only by alerts
-  successBg: "#C4EED0",
-  successText: "#146C2E",
-  warningBg: "#FEEFC3",
-  warningText: "#5F4200",
-  criticalBg: "#F9DEDC",
-  criticalText: "#B3261C",
+  successBg: '#C4EED0',
+  successText: '#146C2E',
+  warningBg: '#FEEFC3',
+  warningText: '#5F4200',
+  criticalBg: '#F9DEDC',
+  criticalText: '#B3261C',
 } as const;
 
-export const FONT = "Roboto, Arial, Helvetica, sans-serif";
-export const BRAND_NAME = "CompanyOS";
+export const FONT = 'Roboto, Arial, Helvetica, sans-serif';
+export const BRAND_NAME = 'CompanyOS';
 
-export type EmailTone = "info" | "success" | "warning" | "critical";
+export type EmailTone = 'info' | 'success' | 'warning' | 'critical';
 
 export interface EmailUrlContext {
   /** Value of CLIENT_URL */
@@ -42,11 +42,11 @@ export interface EmailUrlContext {
 
 export function escapeHtml(value: string): string {
   const entities: Record<string, string> = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;",
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
   };
   return String(value).replace(/[&<>"']/g, (char) => entities[char]);
 }
@@ -61,8 +61,8 @@ export function assertTrustedUrl(rawUrl: string, ctx: EmailUrlContext): string {
   const allowedOrigin = new URL(ctx.clientUrl).origin; // normalizes trailing slash
 
   const protocolOk = ctx.isProd
-    ? url.protocol === "https:"
-    : url.protocol === "https:" || url.protocol === "http:";
+    ? url.protocol === 'https:'
+    : url.protocol === 'https:' || url.protocol === 'http:';
 
   if (!protocolOk || url.origin !== allowedOrigin) {
     throw new Error(
@@ -78,11 +78,11 @@ export function assertTrustedUrl(rawUrl: string, ctx: EmailUrlContext): string {
 
 function toneColors(tone: EmailTone): { bg: string; fg: string } {
   switch (tone) {
-    case "success":
+    case 'success':
       return { bg: COLORS.successBg, fg: COLORS.successText };
-    case "warning":
+    case 'warning':
       return { bg: COLORS.warningBg, fg: COLORS.warningText };
-    case "critical":
+    case 'critical':
       return { bg: COLORS.criticalBg, fg: COLORS.criticalText };
     default:
       return { bg: COLORS.secondary, fg: COLORS.primary };
@@ -90,7 +90,7 @@ function toneColors(tone: EmailTone): { bg: string; fg: string } {
 }
 
 /** Small pill label above the heading (Gmail-style chip). */
-export function eyebrow(text: string, tone: EmailTone = "info"): string {
+export function eyebrow(text: string, tone: EmailTone = 'info'): string {
   const { bg, fg } = toneColors(tone);
   return `
     <table role="presentation" cellpadding="0" cellspacing="0" border="0">
@@ -153,12 +153,14 @@ export function spacer(height = 24): string {
 }
 
 /** Key/value details card (organization, role, expiry, device, etc.). */
-export function infoCard(rows: Array<{ label: string; value: string }>): string {
+export function infoCard(
+  rows: Array<{ label: string; value: string }>,
+): string {
   const body = rows
     .map(
       (row, i) => `
         <tr>
-          <td style="padding:${i === 0 ? "0" : "16px"} 0 0;font-family:${FONT};">
+          <td style="padding:${i === 0 ? '0' : '16px'} 0 0;font-family:${FONT};">
             <div style="font-size:12px;line-height:16px;letter-spacing:0.5px;text-transform:uppercase;color:${COLORS.textSecondary};">
               ${escapeHtml(row.label)}
             </div>
@@ -168,7 +170,7 @@ export function infoCard(rows: Array<{ label: string; value: string }>): string 
           </td>
         </tr>`,
     )
-    .join("");
+    .join('');
 
   return `
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;">
@@ -229,7 +231,7 @@ export function renderEmailLayout(options: EmailLayoutOptions): string {
 
   const preheaderHtml = preheader
     ? `<div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">${escapeHtml(preheader)}</div>`
-    : "";
+    : '';
 
   return `<!DOCTYPE html>
 <html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
@@ -292,7 +294,7 @@ export function renderEmailLayout(options: EmailLayoutOptions): string {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;width:100%;">
           <tr>
             <td align="center" style="padding:24px 16px 0;font-family:${FONT};font-size:12px;line-height:18px;color:${COLORS.textSecondary};">
-              ${footerNote ? `${escapeHtml(footerNote)}<br />` : ""}
+              ${footerNote ? `${escapeHtml(footerNote)}<br />` : ''}
               &copy; ${year} ${escapeHtml(BRAND_NAME)}. All rights reserved.
             </td>
           </tr>

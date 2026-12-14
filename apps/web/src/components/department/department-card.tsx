@@ -1,16 +1,12 @@
-
-import type { GetDepartmentResponse } from '@repo/types';
-import { Building2, MoreHorizontal, Pencil } from 'lucide-react';
+import type { GetDepartmentResponse } from "@repo/types";
+import { Building2, MoreHorizontal, Pencil } from "lucide-react";
 
 interface DepartmentCardProps {
   department: GetDepartmentResponse;
   onRename: () => void;
 }
 
-export function DepartmentCard({
-  department,
-  onRename,
-}: DepartmentCardProps) {
+export function DepartmentCard({ department, onRename }: DepartmentCardProps) {
   return (
     <article className="group rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-[var(--shadow-sm)] transition-all hover:border-[var(--ring)] hover:shadow-[var(--shadow-md)]">
       <div className="flex items-start justify-between">

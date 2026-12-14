@@ -5,18 +5,18 @@
  */
 
 const TABLE_GRID =
-  'md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.25rem]';
+  "md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2.25rem]";
 
-const COLUMNS = ['Member', 'Department', 'Role', 'Status', 'Joined'];
+const COLUMNS = ["Member", "Department", "Role", "Status", "Joined"];
 const ROW_COUNT = 8;
 
 // Fixed widths (no Math.random) so server and client render identical HTML.
-const NAME = ['w-32', 'w-40', 'w-28', 'w-36', 'w-32', 'w-40', 'w-28', 'w-36'];
-const EMAIL = ['w-44', 'w-36', 'w-48', 'w-40', 'w-32', 'w-44', 'w-36', 'w-40'];
-const DEPT = ['w-24', 'w-20', 'w-28', 'w-16', 'w-24', 'w-20', 'w-28', 'w-16'];
-const ROLE = ['w-20', 'w-16', 'w-24', 'w-20', 'w-16', 'w-24', 'w-20', 'w-16'];
-const STATUS = ['w-14', 'w-16', 'w-12', 'w-14', 'w-16', 'w-12', 'w-14', 'w-16'];
-const TABS = ['w-8', 'w-12', 'w-14', 'w-12'];
+const NAME = ["w-32", "w-40", "w-28", "w-36", "w-32", "w-40", "w-28", "w-36"];
+const EMAIL = ["w-44", "w-36", "w-48", "w-40", "w-32", "w-44", "w-36", "w-40"];
+const DEPT = ["w-24", "w-20", "w-28", "w-16", "w-24", "w-20", "w-28", "w-16"];
+const ROLE = ["w-20", "w-16", "w-24", "w-20", "w-16", "w-24", "w-20", "w-16"];
+const STATUS = ["w-14", "w-16", "w-12", "w-14", "w-16", "w-12", "w-14", "w-16"];
+const TABS = ["w-8", "w-12", "w-14", "w-12"];
 
 // One soft light sweep, staggered top to bottom. Static under reduced motion.
 const CSS = `
@@ -35,7 +35,7 @@ const CSS = `
 `;
 
 function Bone({
-  className = '',
+  className = "",
   delay = 0,
 }: {
   className?: string;
@@ -44,14 +44,14 @@ function Bone({
   return (
     <div
       aria-hidden="true"
-      style={{ '--ms-delay': `${delay}s` } as React.CSSProperties}
+      style={{ "--ms-delay": `${delay}s` } as React.CSSProperties}
       className={`ms-bone relative overflow-hidden rounded-lg bg-[var(--muted)] after:absolute after:inset-0 after:bg-gradient-to-r after:from-transparent after:via-[color-mix(in_oklab,var(--card)_65%,transparent)] after:to-transparent ${className}`}
     />
   );
 }
 
 const CARD =
-  'rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-[0_1px_2px_rgba(0,0,0,0.03)]';
+  "rounded-2xl border border-[var(--border)] bg-[var(--card)] shadow-[0_1px_2px_rgba(0,0,0,0.03)]";
 
 export default function MembershipSkeleton() {
   return (
@@ -80,7 +80,7 @@ export default function MembershipSkeleton() {
                 key={i}
                 delay={0.1 + i * 0.04}
                 className={`size-9 rounded-full border-2 border-[var(--background)] ${
-                  i > 0 ? '-ml-2.5' : ''
+                  i > 0 ? "-ml-2.5" : ""
                 }`}
               />
             ))}
@@ -104,7 +104,10 @@ export default function MembershipSkeleton() {
             </div>
 
             {/* Share-of-total bar */}
-            <Bone className="h-1.5 w-full rounded-full" delay={0.3 + i * 0.05} />
+            <Bone
+              className="h-1.5 w-full rounded-full"
+              delay={0.3 + i * 0.05}
+            />
           </div>
         ))}
       </section>
@@ -120,8 +123,8 @@ export default function MembershipSkeleton() {
                 key={i}
                 className={`flex h-9 items-center rounded-lg px-4 ${
                   i === 0
-                    ? 'border border-[var(--border)] bg-[var(--card)] shadow-sm'
-                    : ''
+                    ? "border border-[var(--border)] bg-[var(--card)] shadow-sm"
+                    : ""
                 }`}
               >
                 <Bone
@@ -154,8 +157,8 @@ export default function MembershipSkeleton() {
           className="divide-y divide-[var(--border)] border-t border-[var(--border)] md:border-t-0"
           style={{
             WebkitMaskImage:
-              'linear-gradient(to bottom, #000 60%, transparent 100%)',
-            maskImage: 'linear-gradient(to bottom, #000 60%, transparent 100%)',
+              "linear-gradient(to bottom, #000 60%, transparent 100%)",
+            maskImage: "linear-gradient(to bottom, #000 60%, transparent 100%)",
           }}
         >
           {Array.from({ length: ROW_COUNT }).map((_, i) => {

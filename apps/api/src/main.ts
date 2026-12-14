@@ -24,7 +24,7 @@ async function bootstrap() {
 
   // Enable shutdown hooks for graceful shutdown
   app.enableShutdownHooks();
-  
+
   await app.listen(process.env.PORT ?? 3000);
 }
 

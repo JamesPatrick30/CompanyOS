@@ -15,10 +15,9 @@ import {
   smallNote,
   strong,
   escapeHtml,
-} from "./email-layout";
+} from './email-layout';
 
-
-import type { InvitationEmailData, VerificationEmailData } from "@repo/types";
+import type { InvitationEmailData, VerificationEmailData } from '@repo/types';
 /* ------------------------------------------------------------------ */
 /* 1. Invitation                                                       */
 /* ------------------------------------------------------------------ */
@@ -33,11 +32,8 @@ import type { InvitationEmailData, VerificationEmailData } from "@repo/types";
 //   invitationUrl: string;
 // }
 
-
 export function formatDate(value: Date | string): string {
-  const date = value instanceof Date
-    ? value
-    : new Date(value);
+  const date = value instanceof Date ? value : new Date(value);
 
   if (Number.isNaN(date.getTime())) {
     throw new Error(`Invalid date value: ${value}`);
@@ -58,21 +54,23 @@ export function renderInvitationEmail(
   const url = assertTrustedUrl(data.invitationUrl, ctx);
 
   const content = [
-    eyebrow("Organization invitation"),
+    eyebrow('Organization invitation'),
     heading(`You're invited, ${data.nameOfInvitedUser}.`),
     richParagraph(
       `${strong(data.invitedBy)} has invited you to join ${strong(data.organizationName)} on ${escapeHtml(BRAND_NAME)}.`,
     ),
     infoCard([
-      { label: "Organization", value: data.organizationName },
-      { label: "Your role", value: data.role },
-      { label: "Invitation expires", value: formatDate(data.expiresAt) },
+      { label: 'Organization', value: data.organizationName },
+      { label: 'Your role', value: data.role },
+      { label: 'Invitation expires', value: formatDate(data.expiresAt) },
     ]),
-    button("Accept invitation", url),
+    button('Accept invitation', url),
     linkFallback(url),
     divider(),
-    smallNote("If you weren't expecting this invitation, you can safely ignore this email."),
-  ].join("");
+    smallNote(
+      "If you weren't expecting this invitation, you can safely ignore this email.",
+    ),
+  ].join('');
 
   return renderEmailLayout({
     title: `You're invited to ${BRAND_NAME}`,
@@ -95,13 +93,13 @@ export function renderInvitationEmail(
 function formatDuration(minutes: number): string {
   if (minutes % 1440 === 0) {
     const d = minutes / 1440;
-    return `${d} day${d === 1 ? "" : "s"}`;
+    return `${d} day${d === 1 ? '' : 's'}`;
   }
   if (minutes % 60 === 0) {
     const h = minutes / 60;
-    return `${h} hour${h === 1 ? "" : "s"}`;
+    return `${h} hour${h === 1 ? '' : 's'}`;
   }
-  return `${minutes} minute${minutes === 1 ? "" : "s"}`;
+  return `${minutes} minute${minutes === 1 ? '' : 's'}`;
 }
 
 export function renderVerificationEmail(
@@ -111,26 +109,32 @@ export function renderVerificationEmail(
   const url = assertTrustedUrl(data.verificationUrl, ctx);
 
   const parts = [
-    eyebrow("Account verification"),
-    heading("Verify your email address"),
+    eyebrow('Account verification'),
+    heading('Verify your email address'),
     paragraph(
       `Hi ${data.name}, thanks for signing up for ${BRAND_NAME}. Please confirm your email address to finish setting up your account.`,
     ),
-    button("Verify email address", url),
+    button('Verify email address', url),
   ];
   if (data.expiresInMinutes) {
-    parts.push(smallNote(`This link expires in ${formatDuration(data.expiresInMinutes)}.`));
+    parts.push(
+      smallNote(
+        `This link expires in ${formatDuration(data.expiresInMinutes)}.`,
+      ),
+    );
   }
   parts.push(
     linkFallback(url),
     divider(),
-    smallNote("If you didn't create an account, you can safely ignore this email."),
+    smallNote(
+      "If you didn't create an account, you can safely ignore this email.",
+    ),
   );
 
   return renderEmailLayout({
     title: `Verify your ${BRAND_NAME} email`,
-    preheader: "Confirm your email address to activate your account.",
-    content: parts.join(""),
+    preheader: 'Confirm your email address to activate your account.',
+    content: parts.join(''),
   });
 }
 
@@ -153,8 +157,8 @@ export function renderPasswordResetEmail(
   const url = assertTrustedUrl(data.resetUrl, ctx);
 
   const parts = [
-    eyebrow("Password reset"),
-    heading("Reset your password"),
+    eyebrow('Password reset'),
+    heading('Reset your password'),
     paragraph(
       `Hi ${data.name}, we received a request to reset the password for your ${BRAND_NAME} account. Use the button below to choose a new one.`,
     ),
@@ -162,15 +166,22 @@ export function renderPasswordResetEmail(
   if (data.requestedFrom) {
     parts.push(
       infoCard([
-        { label: "Requested from", value: data.requestedFrom },
-        { label: "Link expires in", value: formatDuration(data.expiresInMinutes) },
+        { label: 'Requested from', value: data.requestedFrom },
+        {
+          label: 'Link expires in',
+          value: formatDuration(data.expiresInMinutes),
+        },
       ]),
     );
   } else {
-    parts.push(smallNote(`This link expires in ${formatDuration(data.expiresInMinutes)}.`));
+    parts.push(
+      smallNote(
+        `This link expires in ${formatDuration(data.expiresInMinutes)}.`,
+      ),
+    );
   }
   parts.push(
-    button("Reset password", url),
+    button('Reset password', url),
     linkFallback(url),
     divider(),
     smallNote(
@@ -180,8 +191,8 @@ export function renderPasswordResetEmail(
 
   return renderEmailLayout({
     title: `Reset your ${BRAND_NAME} password`,
-    preheader: "Use this link to choose a new password.",
-    content: parts.join(""),
+    preheader: 'Use this link to choose a new password.',
+    content: parts.join(''),
   });
 }
 
@@ -207,18 +218,22 @@ export function renderWelcomeEmail(
     : `Your account is ready and you're all set to get started.`;
 
   const content = [
-    eyebrow("Welcome"),
+    eyebrow('Welcome'),
     heading(`Welcome to ${BRAND_NAME}, ${data.name}.`),
     richParagraph(intro),
-    paragraph("Sign in anytime to manage your workspace, collaborate with your team, and pick up where you left off."),
-    button("Open dashboard", url),
+    paragraph(
+      'Sign in anytime to manage your workspace, collaborate with your team, and pick up where you left off.',
+    ),
+    button('Open dashboard', url),
     divider(),
-    smallNote("Need help? Reply to this email or contact your organization administrator."),
-  ].join("");
+    smallNote(
+      'Need help? Reply to this email or contact your organization administrator.',
+    ),
+  ].join('');
 
   return renderEmailLayout({
     title: `Welcome to ${BRAND_NAME}`,
-    preheader: "Your account is ready.",
+    preheader: 'Your account is ready.',
     content,
   });
 }
@@ -244,7 +259,7 @@ export function renderNotificationEmail(
   data: NotificationEmailData,
   ctx: EmailUrlContext,
 ): string {
-  const tone = data.severity ?? "info";
+  const tone = data.severity ?? 'info';
   const actionUrl = data.action ? assertTrustedUrl(data.action.url, ctx) : null;
 
   const parts = [
@@ -260,7 +275,7 @@ export function renderNotificationEmail(
   return renderEmailLayout({
     title: data.title,
     preheader: data.message.slice(0, 120),
-    content: parts.join(""),
+    content: parts.join(''),
     footerNote: data.footerNote,
   });
 }

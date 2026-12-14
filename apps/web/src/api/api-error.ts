@@ -1,4 +1,3 @@
-
 export class ApiError extends Error {
   constructor(
     public readonly status: number,
@@ -7,7 +6,7 @@ export class ApiError extends Error {
   ) {
     super(message);
 
-    this.name = 'ApiError';
+    this.name = "ApiError";
 
     Object.setPrototypeOf(this, new.target.prototype);
   }

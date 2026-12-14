@@ -15,7 +15,6 @@ export class EmailService {
     this.ClientUrl = this.configService.getOrThrow<string>('CLIENT_URL');
   }
 
-
   async sendInvitation(job: InvitationEmailData): Promise<any> {
     const html = renderInvitationEmail(job, {
       clientUrl: this.ClientUrl,
@@ -29,7 +28,6 @@ export class EmailService {
       html,
     });
 
-
     if (error) {
       this.logger.error(`Email delivery failed: ${error.message}`);
       throw new Error(error.message);
@@ -37,5 +35,4 @@ export class EmailService {
 
     return data;
   }
-
 }

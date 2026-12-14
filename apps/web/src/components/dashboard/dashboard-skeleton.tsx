@@ -1,4 +1,4 @@
-function Skeleton({ className = '' }: { className?: string }) {
+function Skeleton({ className = "" }: { className?: string }) {
   return (
     <div
       className={`animate-pulse rounded-lg bg-[var(--muted)] ${className}`}
@@ -7,9 +7,9 @@ function Skeleton({ className = '' }: { className?: string }) {
 }
 
 const TABLE_GRID =
-  'md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem]';
+  "md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_2rem]";
 
-const COLUMNS = ['Member', 'Department', 'Role', 'Status', 'Joined'];
+const COLUMNS = ["Member", "Department", "Role", "Status", "Joined"];
 
 export default function MembershipSkeleton() {
   return (

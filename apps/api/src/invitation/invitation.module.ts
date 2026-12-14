@@ -7,16 +7,25 @@ import { EmailQueueService } from './queue/email/email-queue.service';
 import { MembershipsModule } from '../memberships/memberships.module';
 import { PrismaModule } from '../prisma/prisma.module';
 import { UsersModule } from '../users/users.module';
-import { ConfigModule} from '@nestjs/config';
+import { ConfigModule } from '@nestjs/config';
 import { OrganizationModule } from '../organization/organization.module';
 
 import { CommonModule } from '../common/common.module';
 import { ApiRedisModule } from '../redis/redis.module';
 @Module({
-  imports: [BullModule.registerQueue({
+  imports: [
+    BullModule.registerQueue({
       name: 'email',
-    }), PrismaModule, MembershipsModule, UsersModule, OrganizationModule, ConfigModule, CommonModule, ApiRedisModule],
+    }),
+    PrismaModule,
+    MembershipsModule,
+    UsersModule,
+    OrganizationModule,
+    ConfigModule,
+    CommonModule,
+    ApiRedisModule,
+  ],
   providers: [InvitationService, EmailQueueService],
-  controllers: [InvitationController]
+  controllers: [InvitationController],
 })
 export class InvitationModule {}

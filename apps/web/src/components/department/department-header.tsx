@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus } from "lucide-react";
 
 type Props = {
   counts: { all: number; active: number; inactive: number };
@@ -35,9 +35,11 @@ export function DepartmentHeader({ counts, loading, onCreate }: Props) {
         <div className="max-w-sm space-y-2">
           <div className="flex items-baseline justify-between text-sm">
             <p className="text-[var(--foreground)]">
-              <span className="font-semibold tabular-nums">{counts.active}</span>
+              <span className="font-semibold tabular-nums">
+                {counts.active}
+              </span>
               <span className="text-[var(--muted-foreground)]">
-                {' '}
+                {" "}
                 of {counts.all} active
               </span>
             </p>

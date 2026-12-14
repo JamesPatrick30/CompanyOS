@@ -28,7 +28,6 @@ export class EmailProcessor extends WorkerHost {
   }
 
   private async handleInvitation(job: Job<InvitationEmailData>): Promise<void> {
-
     await this.emailService.sendInvitation(job.data);
   }
 

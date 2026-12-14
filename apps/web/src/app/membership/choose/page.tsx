@@ -1,24 +1,22 @@
+"use client";
 
-'use client';
-
-import type { ChooseMembership } from '@repo/types';
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { getMemberships, chooseMembership } from '@/api/membership/membership';
+import type { ChooseMembership } from "@repo/types";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getMemberships, chooseMembership } from "@/api/membership/membership";
 
 const statusStyles = {
-  ACTIVE: 'bg-emerald-50 text-emerald-700',
-  INACTIVE: 'bg-gray-100 text-gray-600',
-  PENDING: 'bg-amber-50 text-amber-700',
-  SUSPENDED: 'bg-red-50 text-red-700',
-  TERMINATED: 'bg-gray-100 text-gray-500',
+  ACTIVE: "bg-emerald-50 text-emerald-700",
+  INACTIVE: "bg-gray-100 text-gray-600",
+  PENDING: "bg-amber-50 text-amber-700",
+  SUSPENDED: "bg-red-50 text-red-700",
+  TERMINATED: "bg-gray-100 text-gray-500",
 };
 
 export default function ChooseMembershipPage() {
   const router = useRouter();
 
-  const [memberships, setMemberships] =
-    useState<ChooseMembership[]>([]);
+  const [memberships, setMemberships] = useState<ChooseMembership[]>([]);
 
   const [loading, setLoading] = useState(true);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -32,7 +30,7 @@ export default function ChooseMembershipPage() {
       const result = await getMemberships();
       setMemberships(result);
     } catch {
-      setError('Unable to load your workspaces. Please try again.');
+      setError("Unable to load your workspaces. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -53,20 +51,19 @@ export default function ChooseMembershipPage() {
       }
       router.replace(response.redirectTo);
     } catch {
-      setError('Unable to switch workspace. Please try again.');
+      setError("Unable to switch workspace. Please try again.");
     } finally {
       setSelectedId(null);
     }
   };
 
   const activeMemberships = memberships.filter(
-    (membership) => membership.status === 'ACTIVE',
+    (membership) => membership.status === "ACTIVE",
   );
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-12">
       <div className="mx-auto max-w-3xl">
-
         {/* Header */}
         <header className="mb-10">
           <div className="mb-8 flex items-center gap-3">
@@ -94,9 +91,7 @@ export default function ChooseMembershipPage() {
         {/* Membership list */}
         <section>
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="font-semibold text-slate-900">
-              Your workspaces
-            </h2>
+            <h2 className="font-semibold text-slate-900">Your workspaces</h2>
 
             <span className="text-sm text-slate-400">
               {activeMemberships.length} available
@@ -135,7 +130,7 @@ export default function ChooseMembershipPage() {
               </p>
 
               <button
-                onClick={() => router.push('/onboard')}
+                onClick={() => router.push("/onboard")}
                 className="mt-6 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-700"
               >
                 Create workspace
@@ -144,7 +139,7 @@ export default function ChooseMembershipPage() {
           ) : (
             <div className="space-y-3">
               {memberships.map((item) => {
-                const isActive = item.status === 'ACTIVE';
+                const isActive = item.status === "ACTIVE";
                 const isSelected = selectedId === item.membershipId;
 
                 return (
@@ -175,7 +170,9 @@ export default function ChooseMembershipPage() {
                               {item.role}
                             </span>
 
-                            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[item.status]}`}>
+                            <span
+                              className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[item.status]}`}
+                            >
                               {item.status}
                             </span>
                           </div>
@@ -189,9 +186,7 @@ export default function ChooseMembershipPage() {
                         }
                         className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-40"
                       >
-                        {isSelected
-                          ? 'Switching...'
-                          : 'Continue →'}
+                        {isSelected ? "Switching..." : "Continue →"}
                       </button>
                     </div>
                   </article>

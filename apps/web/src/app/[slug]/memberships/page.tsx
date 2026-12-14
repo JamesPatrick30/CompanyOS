@@ -7,26 +7,26 @@ import { Suspense } from "react";
 
 import MembershipSkeleton from "@/components/membership/membership-skeleton";
 export default async function MembershipPage() {
-    return (
-        <Suspense fallback={<MembershipSkeleton />}>
-            <MembershipByRole />
-        </Suspense>
-    );
+  return (
+    <Suspense fallback={<MembershipSkeleton />}>
+      <MembershipByRole />
+    </Suspense>
+  );
 }
 
 async function MembershipByRole() {
   const membershipInfo = await getMyMembership();
 
-    switch (membershipInfo.role) {
-        case 'OWNER':
-            return <MembershipOwnerPage />;
-        case 'MANAGER':
-            return <MembershipManagerPage />;
-        case 'LEAD':
-            return <MembershipLeadPage />;
-        case 'MEMBER':
-            return <MembershipMemberPage />;
-        default:
-            return <div>Unknown role</div>;
-    }
+  switch (membershipInfo.role) {
+    case "OWNER":
+      return <MembershipOwnerPage />;
+    case "MANAGER":
+      return <MembershipManagerPage />;
+    case "LEAD":
+      return <MembershipLeadPage />;
+    case "MEMBER":
+      return <MembershipMemberPage />;
+    default:
+      return <div>Unknown role</div>;
+  }
 }

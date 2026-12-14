@@ -1,22 +1,21 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react';
-import { login } from '../../api/auth';
-import type { LoginRequest } from '@repo/types';
-import { useRouter } from 'next/dist/client/components/navigation';
+import { useState } from "react";
+import { Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
+import { login } from "../../api/auth";
+import type { LoginRequest } from "@repo/types";
+import { useRouter } from "next/dist/client/components/navigation";
 
 export default function LoginPage() {
-
-    const router = useRouter();
+  const router = useRouter();
   const [form, setForm] = useState<LoginRequest>({
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   });
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((prev) => ({
@@ -24,7 +23,7 @@ export default function LoginPage() {
       [e.target.name]: e.target.value,
     }));
 
-    setError('');
+    setError("");
   };
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -33,7 +32,7 @@ export default function LoginPage() {
     if (loading) return;
 
     setLoading(true);
-    setError('');
+    setError("");
 
     try {
       const response = await login(form);
@@ -43,7 +42,7 @@ export default function LoginPage() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to sign in. Please try again.'
+          : "Unable to sign in. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -52,12 +51,9 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen bg-[#F7F8FA] flex items-center justify-center p-4">
-
       <div className="w-full max-w-6xl min-h-[680px] bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden grid md:grid-cols-2">
-
         {/* Branding Section */}
         <section className="hidden md:flex flex-col justify-between bg-[#101828] p-12 text-white">
-
           <div>
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center">
@@ -77,14 +73,12 @@ export default function LoginPage() {
 
             <h1 className="text-5xl font-semibold tracking-tight leading-tight">
               Everything your team needs.
-              <span className="text-gray-400">
-                {' '}In one place.
-              </span>
+              <span className="text-gray-400"> In one place.</span>
             </h1>
 
             <p className="mt-6 text-gray-400 leading-relaxed">
-              Manage your people, departments, operations, and
-              company workflows through one connected workspace.
+              Manage your people, departments, operations, and company workflows
+              through one connected workspace.
             </p>
           </div>
 
@@ -96,9 +90,7 @@ export default function LoginPage() {
 
         {/* Login Section */}
         <section className="flex items-center justify-center p-8 sm:p-12 lg:p-16">
-
           <div className="w-full max-w-md">
-
             <div className="mb-10">
               <div className="flex md:hidden items-center gap-3 mb-10">
                 <div className="w-10 h-10 rounded-xl bg-[#101828] flex items-center justify-center">
@@ -124,7 +116,6 @@ export default function LoginPage() {
             </div>
 
             <form onSubmit={handleLogin} className="space-y-5">
-
               {/* Email */}
               <div>
                 <label
@@ -169,7 +160,7 @@ export default function LoginPage() {
                   <input
                     id="password"
                     name="password"
-                    type={showPassword ? 'text' : 'password'}
+                    type={showPassword ? "text" : "password"}
                     autoComplete="current-password"
                     required
                     placeholder="Enter your password"
@@ -182,12 +173,11 @@ export default function LoginPage() {
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showPassword
-                      ? <EyeOff size={19} />
-                      : <Eye size={19} />
+                    aria-label={
+                      showPassword ? "Hide password" : "Show password"
                     }
+                  >
+                    {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
                   </button>
                 </div>
               </div>
@@ -220,12 +210,11 @@ export default function LoginPage() {
                   </>
                 )}
               </button>
-
             </form>
 
             <div className="mt-8 text-center">
               <p className="text-sm text-gray-500">
-                Don't have an account?{' '}
+                Don't have an account?{" "}
                 <a
                   href="/register"
                   className="font-semibold text-gray-900 hover:underline"
@@ -236,10 +225,9 @@ export default function LoginPage() {
             </div>
 
             <p className="mt-12 text-center text-xs text-gray-400">
-              By continuing, you agree to CompanyOS's Terms of Service
-              and Privacy Policy.
+              By continuing, you agree to CompanyOS's Terms of Service and
+              Privacy Policy.
             </p>
-
           </div>
         </section>
       </div>

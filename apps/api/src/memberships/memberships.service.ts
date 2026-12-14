@@ -1,21 +1,38 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { MembershipStatus, type MembershipRole, type DepartmentRole } from '@repo/database';
+import {
+  MembershipStatus,
+  type MembershipRole,
+  type DepartmentRole,
+} from '@repo/database';
 import { RedisService } from '../redis/redis.service';
 import { CacheKeysService } from '../common/keys/cache-keys.service';
-import type { ChooseMembership, MembershipOverviewResponse, MembershipsResponse } from '@repo/types';
+import type {
+  ChooseMembership,
+  MembershipOverviewResponse,
+  MembershipsResponse,
+} from '@repo/types';
 import { AccessTokenPayload } from '../auth/interfaces/jwt-payload.interface';
 @Injectable()
 export class MembershipsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly redis: RedisService,
-    private readonly cacheKeys: CacheKeysService
+    private readonly cacheKeys: CacheKeysService,
   ) {}
 
   private readonly CACHE_TTL = 60 * 5;
 
-  async createMembership(userId: string, organizationId: string, role: MembershipRole) {
+  async createMembership(
+    userId: string,
+    organizationId: string,
+    role: MembershipRole,
+  ) {
     return this.prisma.membership.create({
       data: {
         userId,
@@ -26,54 +43,50 @@ export class MembershipsService {
   }
 
   async validateMembership(
-        userId: string,
-        organizationId: string,
-    ): Promise<boolean> {
-        const cacheKey = this.cacheKeys.validateMembershipKey(
-            userId,
-            organizationId,
-        );
+    userId: string,
+    organizationId: string,
+  ): Promise<boolean> {
+    const cacheKey = this.cacheKeys.validateMembershipKey(
+      userId,
+      organizationId,
+    );
 
-        const cached = await this.redis.get(cacheKey);
+    const cached = await this.redis.get(cacheKey);
 
-        if (cached !== null) {
-            return cached === 'true';
-        }
-
-        const membership = await this.prisma.membership.findUnique({
-            where: {
-                userId_organizationId: {
-                    userId,
-                    organizationId,
-                },
-            },
-            select: {
-                status: true,
-            },
-        });
-
-        const isValid = membership?.status === MembershipStatus.ACTIVE;
-
-        await this.redis.set(
-            cacheKey,
-            String(isValid),
-            this.CACHE_TTL,
-        );
-
-        return isValid;
+    if (cached !== null) {
+      return cached === 'true';
     }
 
-    async invalidateMembershipCache(
-        userId: string,
-        organizationId: string,
-    ): Promise<void> {
-        const cacheKey = this.cacheKeys.validateMembershipKey(
-            userId,
-            organizationId,
-        );
+    const membership = await this.prisma.membership.findUnique({
+      where: {
+        userId_organizationId: {
+          userId,
+          organizationId,
+        },
+      },
+      select: {
+        status: true,
+      },
+    });
 
-        await this.redis.del(cacheKey);
-    }
+    const isValid = membership?.status === MembershipStatus.ACTIVE;
+
+    await this.redis.set(cacheKey, String(isValid), this.CACHE_TTL);
+
+    return isValid;
+  }
+
+  async invalidateMembershipCache(
+    userId: string,
+    organizationId: string,
+  ): Promise<void> {
+    const cacheKey = this.cacheKeys.validateMembershipKey(
+      userId,
+      organizationId,
+    );
+
+    await this.redis.del(cacheKey);
+  }
 
   async getMembershipsByUserId(userId: string): Promise<ChooseMembership[]> {
     const cacheKey = this.cacheKeys.membershipsByUserIdKey(userId);
@@ -83,98 +96,110 @@ export class MembershipsService {
     if (cached !== null) {
       return JSON.parse(cached);
     }
-  
+
     const memberships = await this.prisma.membership.findMany({
       where: { userId },
       select: {
         id: true,
         role: true,
         status: true,
-        organization:{
+        organization: {
           select: {
             name: true,
-          }
+          },
         },
-        departmentAssignments:{
+        departmentAssignments: {
           select: {
             role: true,
             department: {
               select: {
                 name: true,
-              }
-            }
-          }
-        }
-      }
+              },
+            },
+          },
+        },
+      },
     });
 
-    const formattedMemberships: ChooseMembership[] = memberships.map(membership => ({
-      membershipId: membership.id,
-      role: this.formatRole(membership.role, membership.departmentAssignments[0]?.role),
-      status: membership.status,
-      organizationName: membership.organization.name,
-      departmentNames: membership.departmentAssignments.map(assignment => assignment.department.name),
-    }));
-    
-    await this.redis.set(cacheKey, JSON.stringify(formattedMemberships), this.CACHE_TTL);
+    const formattedMemberships: ChooseMembership[] = memberships.map(
+      (membership) => ({
+        membershipId: membership.id,
+        role: this.formatRole(
+          membership.role,
+          membership.departmentAssignments[0]?.role,
+        ),
+        status: membership.status,
+        organizationName: membership.organization.name,
+        departmentNames: membership.departmentAssignments.map(
+          (assignment) => assignment.department.name,
+        ),
+      }),
+    );
+
+    await this.redis.set(
+      cacheKey,
+      JSON.stringify(formattedMemberships),
+      this.CACHE_TTL,
+    );
     return formattedMemberships;
   }
 
-  formatRole (role:'OWNER' | 'ADMIN' | 'MEMBER', departmentRole: 'MANAGER' | 'LEAD' | 'MEMBER'): 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD'{
-    if(role === 'OWNER'){
+  formatRole(
+    role: 'OWNER' | 'ADMIN' | 'MEMBER',
+    departmentRole: 'MANAGER' | 'LEAD' | 'MEMBER',
+  ): 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD' {
+    if (role === 'OWNER') {
       return 'OWNER';
     }
 
     return departmentRole || 'MEMBER';
-
   }
-  async getMembershipByMembershipId(membershipId: string, userId: string): Promise<MembershipsResponse| null> {
-    const membership = await this.prisma.membership.findUnique(
-      {
-        where:
-          {
-            id: membershipId,
-            userId: userId
-          },
-        select:
-          {
-            id: true,
-            departmentAssignments: {
-              select: {
-                role: true
-              }
-            },
+  async getMembershipByMembershipId(
+    membershipId: string,
+    userId: string,
+  ): Promise<MembershipsResponse | null> {
+    const membership = await this.prisma.membership.findUnique({
+      where: {
+        id: membershipId,
+        userId: userId,
+      },
+      select: {
+        id: true,
+        departmentAssignments: {
+          select: {
             role: true,
-            status: true,
-            organizationId: true,
-            organization: {
-              select:{
-                slug: true
-              }
-            }
-          }
-      }
-    )
+          },
+        },
+        role: true,
+        status: true,
+        organizationId: true,
+        organization: {
+          select: {
+            slug: true,
+          },
+        },
+      },
+    });
 
     if (!membership) {
       return null;
     }
 
-    const role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD' = membership.role === 'OWNER' ? 'OWNER' : membership.departmentAssignments[0]?.role || 'MEMBER';
+    const role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD' =
+      membership.role === 'OWNER'
+        ? 'OWNER'
+        : membership.departmentAssignments[0]?.role || 'MEMBER';
     const formattedMembership = {
       membershipId: membership.id,
       role: role, // Default to MEMBER if no department assignments
       status: membership.status,
       organizationId: membership.organizationId,
-      slug: membership.organization.slug
+      slug: membership.organization.slug,
     };
     return formattedMembership;
   }
 
- calculatePercentage(
-    value: number,
-    total: number,
-  ): number {
+  calculatePercentage(value: number, total: number): number {
     if (total <= 0) return 0;
 
     return Number(((value / total) * 100).toFixed(2));
@@ -299,79 +324,70 @@ export class MembershipsService {
 
     // Convert grouped results into lookup maps.
     const statuses = Object.fromEntries(
-      statusCounts.map(({ status, _count }) => [
-        status,
-        _count._all,
-      ]),
+      statusCounts.map(({ status, _count }) => [status, _count._all]),
     );
 
     const roles = Object.fromEntries(
-      roleCounts.map(({ role, _count }) => [
-        role,
-        _count._all,
-      ]),
+      roleCounts.map(({ role, _count }) => [role, _count._all]),
     );
 
     const invitations = Object.fromEntries(
-      invitationCounts.map(({ status, _count }) => [
-        status,
-        _count._all,
-      ]),
+      invitationCounts.map(({ status, _count }) => [status, _count._all]),
     );
 
     const activeMembers = statuses.ACTIVE ?? 0;
 
     const assignedMembersCount = assignedMembers.length;
 
-    const unassignedMembers = Math.max(
-      0,
-      activeMembers - assignedMembersCount,
+    const unassignedMembers = Math.max(0, activeMembers - assignedMembersCount);
+
+    await this.redis.set(
+      cacheKey,
+      JSON.stringify({
+        summary: {
+          total,
+          active: statuses.ACTIVE ?? 0,
+          inactive: statuses.INACTIVE ?? 0,
+          pending: statuses.PENDING ?? 0,
+          suspended: statuses.SUSPENDED ?? 0,
+          terminated: statuses.TERMINATED ?? 0,
+        },
+
+        roles: {
+          owner: roles.OWNER ?? 0,
+          admin: roles.ADMIN ?? 0,
+          member: roles.MEMBER ?? 0,
+        },
+
+        invitations: {
+          total: Object.values(invitations).reduce(
+            (sum, count) => sum + count,
+            0,
+          ),
+          pending: pendingInvitations,
+          accepted: invitations.ACCEPTED ?? 0,
+          revoked: invitations.REVOKED ?? 0,
+          expired: expiredInvitations,
+        },
+
+        departments: {
+          total: departmentCount,
+          assignedMembers: assignedMembersCount,
+          unassignedMembers,
+        },
+
+        recentMembers: recentMembers.map((membership) => ({
+          id: membership.id,
+          name: membership.user.name,
+          email: membership.user.email,
+          role: membership.role,
+          status: membership.status,
+          joinedAt: membership.createdAt,
+        })),
+
+        generatedAt: now,
+      }),
     );
-
-    await this.redis.set(cacheKey, JSON.stringify({
-      summary: {
-        total,
-        active: statuses.ACTIVE ?? 0,
-        inactive: statuses.INACTIVE ?? 0,
-        pending: statuses.PENDING ?? 0,
-        suspended: statuses.SUSPENDED ?? 0,
-        terminated: statuses.TERMINATED ?? 0,
-      },
-
-      roles: {
-        owner: roles.OWNER ?? 0,
-        admin: roles.ADMIN ?? 0,
-        member: roles.MEMBER ?? 0,
-      },
-
-      invitations: {
-        total: Object.values(invitations).reduce(
-          (sum, count) => sum + count,
-          0,
-        ),
-        pending: pendingInvitations,
-        accepted: invitations.ACCEPTED ?? 0,
-        revoked: invitations.REVOKED ?? 0,
-        expired: expiredInvitations,
-      },
-
-      departments: {
-        total: departmentCount,
-        assignedMembers: assignedMembersCount,
-        unassignedMembers,
-      },
-
-      recentMembers: recentMembers.map((membership) => ({
-        id: membership.id,
-        name: membership.user.name,
-        email: membership.user.email,
-        role: membership.role,
-        status: membership.status,
-        joinedAt: membership.createdAt,
-      })),
-
-      generatedAt: now,
-    }));
 
     return {
       summary: {
@@ -419,12 +435,20 @@ export class MembershipsService {
     };
   }
 
-  async updateMembershipStatus(user: AccessTokenPayload, membershipId: string, status: MembershipStatus): Promise<{ mesage: string }> {
-
-    const isValidMembership = await this.getMembershipByMembershipId(user.membershipId, user.sub);
+  async updateMembershipStatus(
+    user: AccessTokenPayload,
+    membershipId: string,
+    status: MembershipStatus,
+  ): Promise<{ mesage: string }> {
+    const isValidMembership = await this.getMembershipByMembershipId(
+      user.membershipId,
+      user.sub,
+    );
 
     if (!isValidMembership) {
-      throw new ForbiddenException('Membership not found or does not belong to the user');
+      throw new ForbiddenException(
+        'Membership not found or does not belong to the user',
+      );
     }
 
     const membership = await this.prisma.membership.findUnique({
@@ -437,7 +461,9 @@ export class MembershipsService {
     }
 
     if (membership.status === status) {
-      throw new BadRequestException('Membership status is already set to the requested value');
+      throw new BadRequestException(
+        'Membership status is already set to the requested value',
+      );
     }
 
     // Update the membership status
@@ -446,22 +472,29 @@ export class MembershipsService {
       data: { status: status },
     });
 
-
     // Invalidate the cache for memberships by user ID
     const cacheKey = this.cacheKeys.membershipsByUserIdKey(user.sub);
     await this.redis.del(cacheKey);
 
-    return {mesage: 'Membership status updated successfully'};
+    return { mesage: 'Membership status updated successfully' };
   }
 
-  async updateMembershipRole(user: AccessTokenPayload, membershipId: string, role: MembershipRole): Promise<{ mesage: string }> {
-    const isValidMembership = await this.getMembershipByMembershipId(user.membershipId, user.sub);
+  async updateMembershipRole(
+    user: AccessTokenPayload,
+    membershipId: string,
+    role: MembershipRole,
+  ): Promise<{ mesage: string }> {
+    const isValidMembership = await this.getMembershipByMembershipId(
+      user.membershipId,
+      user.sub,
+    );
 
     if (!isValidMembership) {
-      throw new ForbiddenException('Membership not found or does not belong to the user');
+      throw new ForbiddenException(
+        'Membership not found or does not belong to the user',
+      );
     }
 
-    
     // Update the membership role
     await this.prisma.membership.update({
       where: { id: membershipId },
@@ -472,6 +505,6 @@ export class MembershipsService {
     const cacheKey = this.cacheKeys.membershipsByUserIdKey(membershipId);
     await this.redis.del(cacheKey);
 
-    return {mesage: 'Membership role updated successfully'};
+    return { mesage: 'Membership role updated successfully' };
   }
 }

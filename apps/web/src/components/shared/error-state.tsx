@@ -1,6 +1,6 @@
-'use client';
+"use client";
 
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle } from "lucide-react";
 
 export function ErrorState({
   message,
@@ -15,14 +15,16 @@ export function ErrorState({
     <div
       role="alert"
       className={`flex flex-col items-center gap-3 text-center ${
-        compact ? 'py-8' : 'py-16'
+        compact ? "py-8" : "py-16"
       }`}
     >
       <div className="flex size-11 items-center justify-center rounded-full bg-[var(--destructive-background)] text-[var(--destructive)]">
         <AlertCircle className="size-5" aria-hidden />
       </div>
       <div>
-        <p className="text-sm font-medium text-[var(--foreground)]">{message}</p>
+        <p className="text-sm font-medium text-[var(--foreground)]">
+          {message}
+        </p>
         <p className="mt-1 text-[13px] text-[var(--muted-foreground)]">
           Check your connection and try again.
         </p>

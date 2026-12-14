@@ -108,7 +108,6 @@ Do the steps in this order, and skip a step that does not apply to the project:
 5. Change the remaining code: MySQL callback transactions that relied on READ COMMITTED (`mysql-explicit-isolation-default`), code that walks the `parts` of a raw SQL node (`raw-parts-hold-statement-asts`), and scripts that read the CLI's `--json` planner warnings or check for `CLI.COMMAND_MOVED` (`planner-warnings-json-field`, `prisma-7-commands-answer-v7-command`).
 6. On MongoDB, the next `migration plan` or `db update` checks documents against a changed validator, asks about field type changes that can lose values, and fills new required fields with a temporary value. Read those three entries before planning the next schema change (`mongo-validator-change-checks-documents`, `mongo-type-change-is-asked`, `mongo-new-required-field-gets-temporary-value`).
 
-
 ## The CLI moves to `@prisma/cli-engine` 0.10.0 and answers Prisma 7 commands with `CLI.V7_COMMAND`
 
 ### `engine-pin-moves-to-0-10-0`
@@ -119,13 +118,11 @@ For every file matched by `detection`, change the `@prisma/cli-engine` version (
 
 `prisma generate`, `validate`, `format`, `studio`, `db pull`, `db push`, `db seed`, `db execute` and the six `prisma migrate` commands fail with `CLI.V7_COMMAND`. The error names the Prisma 8 commands to run instead and their `--help`, or links the CLI docs when Prisma 8 has no equivalent. A script that checks for `CLI.COMMAND_MOVED` after running one of these commands checks for `CLI.V7_COMMAND` instead.
 
-
 ## The CLI's `--json` output lists planner warnings under `plannerWarnings`
 
 ### `planner-warnings-json-field`
 
 A script that reads the planner's warnings from the `--json` result of `db update` or `db init` reads `plannerWarnings` instead of `warnings`. Each entry is unchanged: `kind`, `summary` and `why`. `migration plan --json` lists them under `plannerWarnings` too, and its `warnings` keeps its own messages, such as a default origin that forks the migration graph.
-
 
 ## MongoDB fields take a type from `type`
 
@@ -133,11 +130,11 @@ A script that reads the planner's warnings from the `--json` result of `db updat
 // Before
 export const contract = defineContract({}, ({ field, model }) => ({
   models: {
-    Doc: model('Doc', {
+    Doc: model("Doc", {
       fields: {
         _id: field.objectId(),
         embedding: field.vector({ typeParams: { length: 3 } }),
-        raw: field.scalar('mongo/bson@1'),
+        raw: field.scalar("mongo/bson@1"),
       },
     }),
   },
@@ -146,7 +143,7 @@ export const contract = defineContract({}, ({ field, model }) => ({
 // After
 export const contract = defineContract({}, ({ field, model, type }) => ({
   models: {
-    Doc: model('Doc', {
+    Doc: model("Doc", {
       fields: {
         _id: field.scalar(type.ObjectId()),
         embedding: field.scalar(type.Vector(3)),
@@ -170,7 +167,6 @@ Pass files or directories to limit it. The script prints a line for each call it
 A field written with an extension's codec id, such as `field.scalar('shout/text@1')`, is one the script reports: write the type constructor the extension contributes, such as `field.scalar(type.shout.Text())`.
 
 MongoDB PSL gains `Vector` and `Vector(length)` for `mongo/vector@1`, which had no PSL name before. It now reads the arguments of a type call, so `Vector(3)` keeps its length. A type that takes no arguments, written with one, such as `String(5)`, used to have the argument ignored and is now refused with a message naming the argument; remove the argument.
-
 
 ## MongoDB: `Date` is a calendar date, and `temporal-polyfill` is a peer dependency
 
@@ -208,7 +204,6 @@ For each Yarn project that `detection` matches, add `"temporal-polyfill": "^1.0.
 
 Skip this if the project installs with Yarn (see `temporal-polyfill-is-a-peer-dependency-of-mongo`), pnpm or bun. For a project that installs with npm, run `npm config get legacy-peer-deps` in the folder of each `package.json` that `detection` matches. It reports the setting npm uses there, from any `.npmrc`, the user's npm config or the `npm_config_legacy_peer_deps` environment variable. Where it prints `true`, or the project's install command passes `--legacy-peer-deps`, add `"temporal-polyfill": "^1.0.4"` to that `package.json`'s `dependencies`, then reinstall.
 
-
 ## MongoDB plans rewrite the documents a schema change touches
 
 ### `mongo-validator-change-checks-documents`
@@ -229,7 +224,6 @@ Where a plan now asks about a field, answer with `--delete Model.field`, which c
 ### `mongo-new-required-field-gets-temporary-value`
 
 To write your own value instead of the temporary one, plan the change with `migration plan --backfill Model.field` and write the update in the `placeholder('Model.field:update')` slot of the data transform it writes. A new required field under a unique index gets no temporary value, since every document would get the same one: on a collection with documents, the unique index build stops the apply first, because the documents that lack the field all hold `null`, and its error names `--backfill`. Plan it with `--backfill`.
-
 
 ## `createExtension` and `dataTransform` are no longer free functions
 
@@ -261,7 +255,6 @@ Without `schema`, the method creates the extension where the old function did: i
 
 `@prisma/orm-postgres/migration` no longer exports the free function `dataTransform`. It took an internal fourth argument that only the migration class can supply, so a `migration.ts` could not call it correctly. Remove `dataTransform` from the import and call `this.dataTransform(endContract, name, { check, run })`, as the planner writes it. The types `DataTransformClosure` and `DataTransformOptions` are still exported.
 
-
 ## Raw parts can hold a statement AST
 
 ### `raw-parts-hold-statement-asts`
@@ -272,34 +265,35 @@ In every file the detection matches, find each walk over `parts` that sends a no
 
 ```ts
 // Before
-parts.map((part) => (typeof part === 'string' ? part : renderExpr(part, ctx))).join('');
+parts
+  .map((part) => (typeof part === "string" ? part : renderExpr(part, ctx)))
+  .join("");
 
 // After
 parts
   .map((part) => {
-    if (typeof part === 'string') {
+    if (typeof part === "string") {
       return part;
     }
     switch (part.kind) {
-      case 'select':
+      case "select":
         return renderSelect(part, ctx);
-      case 'insert':
+      case "insert":
         return renderInsert(part, ctx);
-      case 'update':
+      case "update":
         return renderUpdate(part, ctx);
-      case 'delete':
+      case "delete":
         return renderDelete(part, ctx);
       default:
         return renderExpr(part, ctx);
     }
   })
-  .join('');
+  .join("");
 ```
 
 A walker that only needs parameters can call `part.collectParamRefs()` on every non-string part, since the statement ASTs have it too. `RawQueryAst.collectParamRefs()` and `rewrite()` already reach into statement parts.
 
 `ExpressionFolder` has a new optional `mutation` arm, called for an INSERT, UPDATE or DELETE part of a `RawExpr`, beside the `select` arm called for a SELECT part. A folder that leaves it out gets `empty` for a mutation part, so existing folders compile unchanged; add the arm where a mutation's contents matter.
-
 
 ## Preserve an intentional MySQL callback isolation choice
 
@@ -312,7 +306,6 @@ You can also import `{ IsolationLevel }` from `@prisma/orm-mysql/runtime` and us
 A defined per-call level overrides the factory level. An omitted or undefined level inherits it; null does not reset defaults and is rejected. ORM-owned implicit transactions continue to use ReadCommitted, independently of callback options. Manual lower-level transactions do not inherit factory defaults.
 
 Verify behavior against the deployment's configured database default and concurrent transactions. Do not assume the server default is RepeatableRead. This change does not introduce batch transactions, timeout/maxWait options, P2028 handling or retry behavior.
-
 
 ## `contract-artifacts-restamp`
 

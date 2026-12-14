@@ -101,13 +101,11 @@ Make the changes below in any order, with three exceptions:
 2. In MongoDB contract sources, run the field-types script before the date-types script (`mongo-fields-take-a-type`, then `mongo-date-is-a-calendar-date`). The first writes `field.date()` as `field.scalar(type.DateTime())`.
 3. In SQL transaction wrappers, forward the isolation options first, then change the runtime wrappers to `RuntimeTransactionOptions` and the transaction `signal` (`forward-sql-transaction-options`, then `runtime-transaction-signal`).
 
-
 ## The toolchain moves to `@prisma/cli-engine` 0.10.0
 
 ### `engine-pin-moves-to-0-10-0`
 
 For every file matched by `detection`, change the `@prisma/cli-engine` version (`0.9.0`, `^0.9.0` or any other 0.x below 0.10) to `0.10.0` and reinstall. In engine 0.10.0 a normalized redirect's `replacement` is a list of steps rather than one string, so code that reads `CommandRedirect.replacement` from a command family reads an array.
-
 
 ## MongoDB fields take a type from `type`
 
@@ -115,11 +113,11 @@ For every file matched by `detection`, change the `@prisma/cli-engine` version (
 // Before
 export const contract = defineContract({}, ({ field, model }) => ({
   models: {
-    Doc: model('Doc', {
+    Doc: model("Doc", {
       fields: {
         _id: field.objectId(),
         embedding: field.vector({ typeParams: { length: 3 } }),
-        raw: field.scalar('mongo/bson@1'),
+        raw: field.scalar("mongo/bson@1"),
       },
     }),
   },
@@ -128,7 +126,7 @@ export const contract = defineContract({}, ({ field, model }) => ({
 // After
 export const contract = defineContract({}, ({ field, model, type }) => ({
   models: {
-    Doc: model('Doc', {
+    Doc: model("Doc", {
       fields: {
         _id: field.scalar(type.ObjectId()),
         embedding: field.scalar(type.Vector(3)),
@@ -161,7 +159,6 @@ authoring: {
 
 The script reports such a call and leaves it, because it cannot know the constructor's name.
 
-
 ## MongoDB: `Date` is a calendar date, and `temporal-polyfill` is a peer dependency
 
 ### `mongo-date-is-a-calendar-date`
@@ -182,7 +179,6 @@ For each Yarn project that `detection` matches, add `"temporal-polyfill": "^1.0.
 
 Skip this if the package installs with Yarn (see `temporal-polyfill-is-a-peer-dependency-of-mongo`), pnpm or bun. For a package that installs with npm, run `npm config get legacy-peer-deps` in the folder of each `package.json` that `detection` matches. It reports the setting npm uses there, from any `.npmrc`, the user's npm config or the `npm_config_legacy_peer_deps` environment variable. Where it prints `true`, or the install command passes `--legacy-peer-deps`, add `"temporal-polyfill": "^1.0.4"` to that `package.json`'s `devDependencies`, then reinstall.
 
-
 ## MongoDB prepared statements
 
 ### `mongo-runtime-has-prepare`
@@ -194,7 +190,7 @@ const runtime: MongoRuntime = {
   query,
   execute,
   close: async () => {},
-  prepare: () => Promise.reject(new Error('not used in this test')),
+  prepare: () => Promise.reject(new Error("not used in this test")),
 };
 ```
 
@@ -203,11 +199,10 @@ const runtime: MongoRuntime = {
 Where you read a `$limit` or `$skip` count from a stage, check for a placeholder before using it as a number:
 
 ```ts
-const count = typeof stage.limit === 'number' ? stage.limit : undefined;
+const count = typeof stage.limit === "number" ? stage.limit : undefined;
 ```
 
 A placeholder's value is known only when a prepared statement runs.
-
 
 ## SQL transactions take isolation options and timeouts
 
@@ -232,7 +227,6 @@ Validate resolved-options forwarding, absent/default ORM policy, factory-to-acti
 - Change runtime connection/activity wrapper parameters from driver `SqlTransactionOptions` to `RuntimeTransactionOptions`, imported from your SQL runtime entry (`@prisma/orm-family-sql/runtime` for published extensions). Forward the complete options to the underlying runtime transaction or `beginTransactionOn`, and preserve the returned transaction's `signal` when wrapping it. Drivers still receive isolation-only `SqlTransactionOptions`.
 - Every handwritten `RuntimeTransaction` implementation or test double must expose a stable readonly `signal: AbortSignal`, even when untimed: `withTransaction` reads it unconditionally. For an untimed double, allocate one `AbortController` per transaction and expose its signal (for an object literal, `signal: new AbortController().signal` allocates it once).
 - Never replace a real timed transaction's signal with an inert signal: doing so prevents callback timeout observation. Delegate the original signal; if implementing timed runtime transactions yourself, own the deadline and invalidation, abort with the structured timeout reason after invalidating access, and stop the timer at commit admission or rollback. There is no separate lifetime argument or `started(control)` callback.
-
 
 ## `createExtension` and `dataTransform` are no longer free functions
 
@@ -264,7 +258,6 @@ Without `schema`, the method creates the extension where the old function did: i
 
 `@internal/target-postgres/migration` and its public entrypoint `@prisma/orm-postgres/migration` no longer export the free function `dataTransform`. It took an internal fourth argument that only the migration class can supply, so a `migration.ts` could not call it correctly. Remove `dataTransform` from the import and call `this.dataTransform(endContract, name, { check, run })`, as the planner writes it. The types `DataTransformClosure` and `DataTransformOptions` are still exported.
 
-
 ## Raw parts can hold a statement AST
 
 ### `raw-parts-hold-statement-asts`
@@ -275,28 +268,30 @@ In every file the detection matches, find each walk over `parts` that sends a no
 
 ```ts
 // Before
-parts.map((part) => (typeof part === 'string' ? part : renderExpr(part, ctx))).join('');
+parts
+  .map((part) => (typeof part === "string" ? part : renderExpr(part, ctx)))
+  .join("");
 
 // After
 parts
   .map((part) => {
-    if (typeof part === 'string') {
+    if (typeof part === "string") {
       return part;
     }
     switch (part.kind) {
-      case 'select':
+      case "select":
         return renderSelect(part, ctx);
-      case 'insert':
+      case "insert":
         return renderInsert(part, ctx);
-      case 'update':
+      case "update":
         return renderUpdate(part, ctx);
-      case 'delete':
+      case "delete":
         return renderDelete(part, ctx);
       default:
         return renderExpr(part, ctx);
     }
   })
-  .join('');
+  .join("");
 ```
 
 A walker that only needs parameters can call `part.collectParamRefs()` on every non-string part, since the statement ASTs have it too. `RawQueryAst.collectParamRefs()` and `rewrite()` already reach into statement parts.
