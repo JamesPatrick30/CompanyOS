@@ -15,11 +15,6 @@ export interface TOKEN_NAMES {
   REFRESH_TOKEN: "refreshToken";
 }
 
-export interface JwtPayload {
-  sub: string;
-  role: "OWNER" | "MANAGER" | "MEMBER" | "LEAD";
-}
-
 export interface LoginResponse {
   success: boolean;
   redirectTo: "/onboard" | "/dashboard";

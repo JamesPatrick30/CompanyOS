@@ -12,8 +12,8 @@ datasource db {
 // ==========================================
 
 model User {
-  id           String   @id @default(uuid())
-  email        String   @unique
+  id           String @id @default(uuid())
+  email        String @unique
   name         String
   passwordHash String
 
@@ -43,7 +43,7 @@ model Organization {
 
   createdByUserId String
 
-  isActive Boolean @default(true)
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -78,9 +78,9 @@ model Membership {
   role   MembershipRole
   status MembershipStatus @default(ACTIVE)
 
-  user User @relation(fields: [userId],references: [id],onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  organization Organization @relation(fields: [organizationId],references: [organizationId],onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
 
   departmentAssignments DepartmentMembership[]
 
@@ -98,7 +98,7 @@ model Membership {
   projectComments ProjectComment[]
   taskComments    TaskComment[]
 
-@@unique([id, organizationId])
+  @@unique([id, organizationId])
   @@unique([userId, organizationId])
   @@index([organizationId, status])
   @@index([userId])
@@ -127,14 +127,14 @@ model Department {
   name           String
   organizationId String
 
-  organization Organization @relation(fields: [organizationId],references: [organizationId],onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
 
   assignments DepartmentMembership[]
 
   isActive Boolean @default(true)
 
   invitations Invitation[]
-  
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -163,17 +163,17 @@ model Invitation {
   acceptedAt DateTime?
   revokedAt  DateTime?
 
-  role MembershipRole
-  membershipId String? @unique
+  role         MembershipRole
+  membershipId String?        @unique
 
   departmentId String
-  organization Organization @relation(fields: [organizationId],references: [organizationId],onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
 
-  invitedBy User @relation("InvitationInviter",fields: [invitedByUserId],references: [id],onDelete: Restrict)
+  invitedBy User @relation("InvitationInviter", fields: [invitedByUserId], references: [id], onDelete: Restrict)
 
-  membership Membership? @relation("InvitationMembership",fields: [membershipId],references: [id],onDelete: SetNull)
+  membership Membership? @relation("InvitationMembership", fields: [membershipId], references: [id], onDelete: SetNull)
 
-  department Department @relation(fields: [departmentId],references: [id],onDelete: Cascade)
+  department Department @relation(fields: [departmentId, organizationId], references: [id, organizationId], onDelete: Cascade)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -187,16 +187,18 @@ model DepartmentMembership {
   membershipId String
   departmentId String
 
+  organizationId String
+
   role DepartmentRole @default(MEMBER)
 
-  membership Membership @relation(fields: [membershipId],references: [id],onDelete: Cascade)
+  membership Membership @relation(fields: [membershipId, organizationId], references: [id, organizationId], onDelete: Cascade)
 
-  department Department @relation(fields: [departmentId],references: [id],onDelete: Cascade)
+  department Department @relation(fields: [departmentId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   createdAt DateTime @default(now())
 
   @@unique([membershipId, departmentId])
-  @@index([departmentId])
+  @@index([departmentId, organizationId])
 }
 
 enum DepartmentRole {
@@ -204,6 +206,7 @@ enum DepartmentRole {
   LEAD
   MEMBER
 }
+
 // ==========================================
 // ENUMS
 // ==========================================
@@ -213,7 +216,7 @@ enum InvitationStatus {
   ACCEPTED
   DECLINED
   REVOKED
-} 
+}
 
 enum CompanySize {
   SIZE_1_10
@@ -233,7 +236,7 @@ model Project {
   status     ProjectStatus     @default(PLANNING)
   visibility ProjectVisibility @default(PRIVATE)
 
-  managerMembershipId String
+  managerMembershipId   String
   createdByMembershipId String
 
   startDate DateTime?
@@ -242,31 +245,13 @@ model Project {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  organization Organization @relation(
-    fields: [organizationId],
-    references: [organizationId],
-    onDelete: Cascade
-  )
+  organization Organization @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
 
-  department Department @relation(
-    fields: [departmentId, organizationId],
-    references: [id, organizationId],
-    onDelete: Restrict
-  )
+  department Department @relation(fields: [departmentId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
-  manager Membership @relation(
-    "ProjectManager",
-    fields: [managerMembershipId, organizationId],
-    references: [id, organizationId],
-    onDelete: Restrict
-  )
+  manager Membership @relation("ProjectManager", fields: [managerMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
-  createdBy Membership @relation(
-    "ProjectCreator",
-    fields: [createdByMembershipId, organizationId],
-    references: [id, organizationId],
-    onDelete: Restrict
-  )
+  createdBy Membership @relation("ProjectCreator", fields: [createdByMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   tasks    Task[]
   comments ProjectComment[]
@@ -293,37 +278,19 @@ model Task {
   createdByMembershipId String
   assigneeMembershipId  String?
 
-  dueDate      DateTime?
-  completedAt  DateTime?
+  dueDate     DateTime?
+  completedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  organization Organization @relation(
-    fields: [organizationId],
-    references: [organizationId],
-    onDelete: Cascade
-  )
+  organization Organization @relation(fields: [organizationId], references: [organizationId], onDelete: Cascade)
 
-  project Project? @relation(
-    fields: [projectId, organizationId],
-    references: [id, organizationId],
-    onDelete: Restrict
-  )
+  project Project? @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
-  createdBy Membership @relation(
-    "TaskCreator",
-    fields: [createdByMembershipId, organizationId],
-    references: [id, organizationId],
-    onDelete: Restrict
-  )
+  createdBy Membership @relation("TaskCreator", fields: [createdByMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
-  assignee Membership? @relation(
-    "TaskAssignee",
-    fields: [assigneeMembershipId, organizationId],
-    references: [id, organizationId],
-    onDelete: Restrict
-  )
+  assignee Membership? @relation("TaskAssignee", fields: [assigneeMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   comments TaskComment[]
 
@@ -348,17 +315,9 @@ model ProjectComment {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  project Project @relation(
-    fields: [projectId, organizationId],
-    references: [id, organizationId],
-    onDelete: Cascade
-  )
+  project Project @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Cascade)
 
-  author Membership @relation(
-    fields: [authorMembershipId, organizationId],
-    references: [id, organizationId],
-    onDelete: Restrict
-  )
+  author Membership @relation(fields: [authorMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([projectId, createdAt])
   @@index([authorMembershipId])
@@ -376,17 +335,9 @@ model TaskComment {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  task Task @relation(
-    fields: [taskId, organizationId],
-    references: [id, organizationId],
-    onDelete: Cascade
-  )
+  task Task @relation(fields: [taskId, organizationId], references: [id, organizationId], onDelete: Cascade)
 
-  author Membership @relation(
-    fields: [authorMembershipId, organizationId],
-    references: [id, organizationId],
-    onDelete: Restrict
-  )
+  author Membership @relation(fields: [authorMembershipId, organizationId], references: [id, organizationId], onDelete: Restrict)
 
   @@index([taskId, createdAt])
   @@index([authorMembershipId])

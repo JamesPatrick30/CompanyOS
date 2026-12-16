@@ -26,7 +26,7 @@ export interface UpdateMembershipRole {
 
 export interface MembershipsResponse {
   membershipId: string;
-  role: "OWNER" | "MANAGER" | "MEMBER" | "LEAD";
+  role: "OWNER" | "ADMIN" | "MEMBER";
   status: MembershipStatus;
   organizationId: string;
   slug: string;
