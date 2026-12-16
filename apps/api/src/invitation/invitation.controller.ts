@@ -5,19 +5,24 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/user';
 import type {
   AccessTokenPayload,
+  AuthSessionPayload,
   OnboardingTokenPayload,
 } from '../auth/interfaces/jwt-payload.interface';
 import { OnboardGuard } from '../auth/guards/onboard.guard';
 import { OnboardingUser } from '../common/decorators/onboarding';
+import { PermissionsGuard } from '../auth/guards/permission.guard';
+import { RequirePermissions } from '../common/decorators/permissions';
+import { Permission } from '../auth/interfaces/permission.enum';
 @Controller('invitation')
 export class InvitationController {
   constructor(private readonly invitationService: InvitationService) {}
 
   @Get()
-  @UseGuards(JwtAuthGuard)
-  async getInvitations(@CurrentUser() user: AccessTokenPayload) {
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions(Permission.INVITATION_READ)
+  async getInvitations(@CurrentUser() user: AuthSessionPayload) {
     return this.invitationService.getInvitationsByOrganizationId(
-      user.organizationId,
+      user.membership.organizationId,
     );
   }
 
@@ -36,15 +41,16 @@ export class InvitationController {
   }
 
   @Post('send')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions(Permission.INVITATION_CREATE)
   async createInvitation(
     @Body() sendInvitationDto: SendInvitationDto,
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthSessionPayload,
   ) {
     return this.invitationService.createInvitation(
       sendInvitationDto.email,
-      user.organizationId,
-      user.sub,
+      user.membership.organizationId,
+      user.userId,
       sendInvitationDto.role,
       sendInvitationDto.departmentId,
       sendInvitationDto.nameOfInvitedUser,

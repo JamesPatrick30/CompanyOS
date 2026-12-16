@@ -2,13 +2,17 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  NotFoundException
 } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
-import {
+import type{
   OnboardingTokenPayload,
   AccessTokenPayload,
   RefreshTokenPayload,
+  AuthSessionPayload
 } from './interfaces/jwt-payload.interface';
+
+import { DepartmentService } from '../department/department.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as argon2 from 'argon2';
@@ -36,6 +40,7 @@ export class AuthService {
     private redisService: RedisService,
     private cacheKeys: CacheKeysService,
     private membershipService: MembershipsService,
+    private departmentService: DepartmentService,
   ) {}
 
   async hashPassword(password: string): Promise<string> {
@@ -84,22 +89,15 @@ export class AuthService {
   }
 
   async generateTokens(payload: {
-    id: string;
-    role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
-    organizationId: string;
-    membershipId: string;
     sid: string;
+    sub: string;
   }): Promise<{ accessToken: string; refreshToken: string }> {
     const accessToken = await this.generateAccessToken({
-      sub: payload.id,
-      role: payload.role,
-      organizationId: payload.organizationId, // You might want to fetch the user's organizationId from the database
-      membershipId: payload.membershipId,
+      sub: payload.sub,
       sid: payload.sid,
     });
     const refreshToken = await this.generateRefreshToken({
-      sub: payload.id,
-      role: payload.role,
+      sub: payload.sub,
       sid: payload.sid,
     });
     return { accessToken, refreshToken };
@@ -174,53 +172,108 @@ export class AuthService {
     return { onboardingToken, isChoosingMembership: true };
   }
 
+  
   async chooseMembership(
     userId: string,
     membershipId: string,
     cacheTTL: number,
-  ): Promise<{ accessToken: string; refreshToken: string; slug: string }> {
-    // Implement the logic for choosing a membership
-
-    const membership = await this.membershipService.getMembershipByMembershipId(
-      membershipId,
-      userId,
-    );
+  ): Promise<{
+    accessToken: string;
+    refreshToken: string;
+    slug: string;
+  }> {
+    // 1. Validate membership ownership and existence.
+    const membership =
+      await this.membershipService.getMembershipByMembershipId(
+        {membership: {id: membershipId}, userId,}
+      );
 
     if (!membership) {
-      throw new ConflictException(
-        'Membership not found or does not belong to the user',
+      throw new NotFoundException(
+        'Membership not found.',
       );
     }
 
-    if (!membership || membership.status !== 'ACTIVE') {
-      throw new ForbiddenException('Membership is unavailable');
+    // 2. Validate membership status.
+    if (membership.status !== 'ACTIVE') {
+      throw new ForbiddenException(
+        'Membership is inactive.',
+      );
     }
 
-    // If the membership is found, proceed with generating tokens
-    const sid = randomUUID(); // Generate a unique session ID for this membership selection
+    // 3. Retrieve department membership.
+    const departmentMembership =
+      await this.departmentService.getDepartmentByMembershipId(
+        membershipId,
+      );
 
-    // Store the session ID in Redis with the specified TTL
-    const tokensPayload: TokensPayload = {
-      id: userId,
-      role: membership.role, // You might want to fetch the user's role from the database
-      organizationId: membership.organizationId, // You might want to fetch the user's organizationId from the database
-      membershipId: membershipId,
-      sid: sid,
+    // 4. Validate department requirements.
+    if (!departmentMembership && membership.role !== 'OWNER') {
+      throw new ForbiddenException(
+        'You must belong to an active department.',
+      );
+    }
+
+    if (
+      departmentMembership &&
+      !departmentMembership.isActive &&
+      membership.role !== 'OWNER'
+    ) {
+      throw new ForbiddenException(
+        'Your department is inactive.',
+      );
+    }
+
+    // 5. Generate a unique session ID.
+    const sid = randomUUID();
+
+    // 6. Build access token payload.
+    const tokenPayload: AccessTokenPayload = {
+      sub: membershipId,
+      sid,
     };
 
+    // 7. Build department session payload.
+    const departmentPayload:
+      AuthSessionPayload['department'] =
+        departmentMembership
+          ? {
+              id: departmentMembership.id,
+              role: departmentMembership.role,
+            }
+          : null;
+
+    // 8. Build session payload.
+    const sessionPayload: AuthSessionPayload = {
+      userId: userId,
+      department: departmentPayload,
+      membership: {
+        id: membership.membershipId,
+        organizationId: membership.organizationId,
+        role: membership.role,
+      },
+    };
+
+    // 9. Generate tokens.
+    const { accessToken, refreshToken } =
+      await this.generateTokens(tokenPayload);
+
+    // 10. Persist session in Redis.
     await this.redisService.set(
       this.cacheKeys.sessionKey(sid),
-      JSON.stringify(tokensPayload),
+      JSON.stringify(sessionPayload),
       cacheTTL,
     );
 
-    // Generate access and refresh tokens with the session ID
-    const { accessToken, refreshToken } =
-      await this.generateTokens(tokensPayload);
-    return { accessToken, refreshToken, slug: membership.slug };
+    return {
+      accessToken,
+      refreshToken,
+      slug: membership.slug,
+    };
   }
 
-  async getSessionPayload(sid: string): Promise<TokensPayload> {
+
+  async getSessionPayload(sid: string): Promise<AuthSessionPayload> {
     const sessionData = await this.redisService.get(
       this.cacheKeys.sessionKey(sid),
     );

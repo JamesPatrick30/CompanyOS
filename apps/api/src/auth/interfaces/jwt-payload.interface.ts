@@ -1,17 +1,27 @@
-import type { JwtPayload } from '@repo/types';
-
+import type { DepartmentRole, MembershipRole } from '@repo/database';
 // Normal authentication
-export interface AccessTokenPayload extends JwtPayload {
+export interface AccessTokenPayload {
   sub: string;
-  organizationId: string;
-  membershipId: string;
   sid: string;
 }
 
-export interface RefreshTokenPayload extends JwtPayload {
+export interface RefreshTokenPayload {
   sub: string;
   sid: string;
-  role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
+}
+
+export interface AuthSessionPayload  {
+  userId: string;
+  department:{
+    id: string;
+    role:DepartmentRole;
+  } | null;
+
+  membership: {
+    id: string;
+    organizationId: string;
+    role:MembershipRole;
+  }
 }
 // Onboarding-only authentication
 export interface OnboardingTokenPayload {

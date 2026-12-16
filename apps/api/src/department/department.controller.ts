@@ -10,68 +10,85 @@ import {
 import { DepartmentService } from './department.service';
 import { CreateDepartmentDto } from './dto/createdepartment.dto';
 import { CurrentUser } from '../common/decorators/user';
-import type { AccessTokenPayload } from '../auth/interfaces/jwt-payload.interface';
+import type { AuthSessionPayload } from '../auth/interfaces/jwt-payload.interface';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RenameDepartmentDto } from './dto/renamedepartment.dto';
 import { DeactivateDepartmentDtoClass } from './dto/deactivateDepartment.dto';
+import {PermissionsGuard} from "../auth/guards/permission.guard";
+import { Permission } from '../auth/interfaces/permission.enum';
+import { RequirePermissions } from '../common/decorators/permissions';
 @Controller('department')
-@UseGuards(JwtAuthGuard)
+@UseGuards(JwtAuthGuard, PermissionsGuard)
 export class DepartmentController {
   constructor(private readonly departmentService: DepartmentService) {}
 
   @Post('create')
+  @RequirePermissions(Permission.DEPARTMENT_CREATE)
   createDepartment(
     @Body() createDepartmentDto: CreateDepartmentDto,
-    @CurrentUser() owner: AccessTokenPayload,
+    @CurrentUser() user: AuthSessionPayload,
   ) {
-    if (owner.role !== 'OWNER') {
-      throw new ConflictException('Only owners can create departments');
-    }
     return this.departmentService.createDepartment(
       createDepartmentDto.name,
-      owner.organizationId,
-      owner.sub,
+      user.membership.organizationId,
+      user.membership.id,
     );
   }
 
   @Get('owner')
-  getDepartment(@CurrentUser() owner: AccessTokenPayload) {
+  getDepartment(@CurrentUser() user: AuthSessionPayload) {
     return this.departmentService.getDepartmentByOwner(
-      owner.sub,
-      owner.organizationId,
+      user.membership.id,
+      user.membership.organizationId,
     );
   }
   // Change Name of Department
   @Patch('change-name')
+  @RequirePermissions(Permission.DEPARTMENT_UPDATE)
   async changeDepartmentName(
     @Body() body: RenameDepartmentDto,
-    @CurrentUser() owner: AccessTokenPayload,
+    @CurrentUser() user: AuthSessionPayload,
   ) {
     const { departmentId, newName } = body;
     console.log('Received request to change department name:', {
       departmentId,
       newName,
-      ownerId: owner.sub,
-      organizationId: owner.organizationId,
+      ownerId: user.membership.id,
+      organizationId: user.membership.organizationId,
     });
     return this.departmentService.changeDepartmentName(
       departmentId,
       newName,
-      owner.sub,
-      owner.organizationId,
+      user.membership.id,
+      user.membership.organizationId,
+    );
+  }
+
+  @Patch('activate')
+  @RequirePermissions(Permission.DEPARTMENT_UPDATE)
+  async activateDepartment(
+    @Body() body: DeactivateDepartmentDtoClass,
+    @CurrentUser() user: AuthSessionPayload,
+  ) {
+    const { organizationId, departmentId } = body;
+    return this.departmentService.activateDepartment(
+      organizationId,
+      departmentId,
+      user.membership.id,
     );
   }
 
   @Patch('deactivate')
+  @RequirePermissions(Permission.DEPARTMENT_UPDATE)
   async deactivateDepartment(
     @Body() body: DeactivateDepartmentDtoClass,
-    @CurrentUser() owner: AccessTokenPayload,
+    @CurrentUser() user: AuthSessionPayload,
   ) {
     const { organizationId, departmentId } = body;
     return this.departmentService.deactivateDepartment(
       organizationId,
       departmentId,
-      owner.sub,
+      user.membership.id,
     );
   }
 }

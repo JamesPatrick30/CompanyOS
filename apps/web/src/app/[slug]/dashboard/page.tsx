@@ -26,10 +26,10 @@ export async function DashboardByRole() {
   switch (membershipInfo.role) {
     case "OWNER":
       return <DashboardOwnerPage />;
-    case "MANAGER":
-      return <DashboardManagerPage />;
-    case "LEAD":
-      return <DashboardLeadPage />;
+    // case "MANAGER":
+    //   return <DashboardManagerPage />;
+    // case "LEAD":
+    //   return <DashboardLeadPage />;
     case "MEMBER":
       return <DashboardMemberPage />;
     default:

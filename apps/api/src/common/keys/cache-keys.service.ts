@@ -31,4 +31,8 @@ export class CacheKeysService {
   invitationByTokenKey(token: string): string {
     return `invitation:${token}`;
   }
+
+  deparmentStatusKey( departmentId: string): string {
+    return `department-status:${departmentId}`;
+  }
 }

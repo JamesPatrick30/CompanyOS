@@ -8,12 +8,17 @@ import { PrismaService } from '../prisma/prisma.service';
 import { MembershipsService } from '../memberships/memberships.service';
 import type { GetDepartmentResponse } from '@repo/types';
 
-import { Prisma } from '@repo/database';
+import { RedisService } from '../redis/redis.service';
+import { DepartmentRole, Prisma } from '@repo/database';
+import { AuthSessionPayload } from '../auth/interfaces/jwt-payload.interface';
+import { CacheKeysService } from '../common/keys/cache-keys.service';
 @Injectable()
 export class DepartmentService {
   constructor(
     private readonly prismaService: PrismaService,
     private readonly membershipService: MembershipsService,
+    private readonly redisService: RedisService,
+    private readonly cacheKeys: CacheKeysService,
   ) {}
 
   private isUniqueConstraintError(error: unknown): boolean {
@@ -174,6 +179,42 @@ export class DepartmentService {
     });
   }
 
+  async saveDepartmentStatus(departmentId: string, isActive: boolean) {
+    return await this.redisService.set(this.cacheKeys.deparmentStatusKey(departmentId), isActive.toString());
+  }
+
+  async activateDepartment(
+    organizationId: string,
+    departmentId: string,
+    ownerId: string,
+  ) {
+    const isAuthorized = await this.prismaService.organization.findFirst({
+      where: {
+        organizationId: organizationId,
+        isActive: true,
+      },
+      select: {
+        createdByUserId: true,
+      },
+    });
+
+    if (!isAuthorized) {
+      throw new NotFoundException('Organization not found or not active');
+    }
+
+    if (isAuthorized.createdByUserId !== ownerId) {
+      throw new ConflictException('You are not the owner of this organization');
+    }
+
+    await this.saveDepartmentStatus(departmentId, true);
+
+    return this.prismaService.department.update({
+      where: { id: departmentId },
+      data: { isActive: true },
+    });
+  }
+
+
   async deactivateDepartment(
     organizationId: string,
     departmentId: string,
@@ -222,6 +263,7 @@ export class DepartmentService {
         },
       });
 
+      await this.saveDepartmentStatus(departmentId, false);
       return tx.department.update({
         where: { id: departmentId },
         data: { isActive: false },
@@ -278,5 +320,61 @@ export class DepartmentService {
       }),
     );
     return formattedDepartments;
+  }
+
+  async getDepartmentByMembershipId(membershipId: string): Promise<{ id: string; role: DepartmentRole; isActive: boolean } | null> {
+    const department = await this.prismaService.departmentMembership.findFirst({
+      where: {
+        membershipId: membershipId,
+      },
+      select: {
+        role: true,
+        department: {
+          select: {
+            id: true,
+          isActive: true,
+
+          }
+        },
+      }
+    });
+
+    if (!department) {
+      return null;
+    }
+
+    return {
+      id: department.department.id,
+      role: department.role,
+      isActive: department.department.isActive,
+    };
+  }
+
+  async isDepartmentActive(departmentId?: string): Promise<boolean> {
+
+    if (!departmentId) {
+      return true; // If no departmentId is provided, consider it active
+    }
+
+    const cachedStatus = await this.redisService.get(this.cacheKeys.deparmentStatusKey(departmentId));
+    if (cachedStatus !== null) {
+      return cachedStatus === 'true';
+    }
+    const department = await this.prismaService.department.findUnique({
+      where: {
+        id: departmentId,
+      },
+      select: {
+        isActive: true,
+      },
+    });
+
+    if (!department) {
+      throw new NotFoundException('Department not found');
+    }
+
+    await this.saveDepartmentStatus(departmentId, department.isActive);
+
+    return department.isActive;
   }
 }

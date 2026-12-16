@@ -12,6 +12,7 @@ import { OnboardStrategy } from './strategies/onboard.strategy';
 import { CommonModule } from '../common/common.module';
 import { ApiRedisModule } from '../redis/redis.module';
 import { ConfigModule } from '@nestjs/config';
+import { DepartmentModule } from '../department/department.module';
 import { MembershipsModule } from '../memberships/memberships.module';
 @Module({
   providers: [AuthService, JwtStrategy, RefreshTokenStrategy, OnboardStrategy],
@@ -25,6 +26,7 @@ import { MembershipsModule } from '../memberships/memberships.module';
     PrismaModule,
     ApiRedisModule,
     ConfigModule,
+    DepartmentModule,
   ],
   exports: [AuthService],
 })

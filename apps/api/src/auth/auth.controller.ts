@@ -110,10 +110,7 @@ export class AuthController {
   ) {
     const payload = await this.authService.getSessionPayload(user.sid);
     const tokens = await this.authService.generateTokens({
-      id: payload.id,
-      role: payload.role,
-      organizationId: payload.organizationId,
-      membershipId: payload.membershipId,
+      sub: payload.membership.id,
       sid: user.sid,
     });
 

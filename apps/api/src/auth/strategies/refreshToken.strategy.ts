@@ -38,7 +38,6 @@ export class RefreshTokenStrategy extends PassportStrategy(
     return {
       sub: payload.sub,
       sid: payload.sid,
-      role: payload.role,
     };
   }
 }

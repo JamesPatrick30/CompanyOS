@@ -3,9 +3,12 @@ import { DepartmentService } from './department.service';
 import { DepartmentController } from './department.controller';
 import { PrismaModule } from '../prisma/prisma.module';
 import { MembershipsModule } from '../memberships/memberships.module';
+import { ApiRedisModule } from '../redis/redis.module';
+import { CommonModule } from '../common/common.module';
 @Module({
   providers: [DepartmentService],
   controllers: [DepartmentController],
-  imports: [PrismaModule, MembershipsModule],
+  imports: [PrismaModule, MembershipsModule, ApiRedisModule, CommonModule],
+  exports: [DepartmentService],
 })
 export class DepartmentModule {}

@@ -3,13 +3,16 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { MembershipsService } from './memberships.service';
 import { OnboardingUser } from '../common/decorators/onboarding';
 import type {
-  AccessTokenPayload,
+  AuthSessionPayload,
   OnboardingTokenPayload,
 } from '../auth/interfaces/jwt-payload.interface';
 import { OnboardGuard } from '../auth/guards/onboard.guard';
 import { CurrentUser } from '../common/decorators/user';
 import { UpdateMembershipStatusDto } from './dto/updateMembershipStatus.dto';
 import { UpdateMembershipRoleDto } from './dto/updateMembershipRole.dto';
+import { PermissionsGuard } from '../auth/guards/permission.guard';
+import { RequirePermissions } from '../common/decorators/permissions';
+import { Permission } from '../auth/interfaces/permission.enum';
 @Controller('memberships')
 export class MembershipsController {
   constructor(private readonly membershipsService: MembershipsService) {}
@@ -20,40 +23,42 @@ export class MembershipsController {
     return this.membershipsService.getMembershipsByUserId(user.sub);
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Get('me')
-  async validateMembership(@CurrentUser() user: AccessTokenPayload) {
+  @RequirePermissions(Permission.MEMBER_READ_OWN)
+  async validateMembership(@CurrentUser() user: AuthSessionPayload) {
     return await this.membershipsService.getMembershipByMembershipId(
-      user.membershipId,
-      user.sub,
+      user,
     );
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Get('overview')
-  async getMembershipOverview(@CurrentUser() user: AccessTokenPayload) {
+  @RequirePermissions(Permission.MEMBER_READ)
+  async getMembershipOverview(@CurrentUser() user: AuthSessionPayload) {
     return await this.membershipsService.getMembershipOverview(
-      user.membershipId,
+      user.membership.id,
     );
   }
 
   @Get(':id')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  @RequirePermissions(Permission.MEMBER_READ)
   async getMembershipById(
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthSessionPayload,
     @Param('id') id: string,
   ) {
     return await this.membershipsService.getMembershipByMembershipId(
-      id,
-      user.sub,
-    );
+      user,
+        );
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Patch(':id/status')
+  @RequirePermissions(Permission.MEMBER_UPDATE)
   async updateMembershipStatus(
     @Body() body: UpdateMembershipStatusDto,
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthSessionPayload,
     @Param('id') id: string,
   ) {
     return await this.membershipsService.updateMembershipStatus(
@@ -63,11 +68,12 @@ export class MembershipsController {
     );
   }
 
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Patch(':id/role')
+  @RequirePermissions(Permission.MEMBER_UPDATE)
   async updateMembershipRole(
     @Body() body: UpdateMembershipRoleDto,
-    @CurrentUser() user: AccessTokenPayload,
+    @CurrentUser() user: AuthSessionPayload,
     @Param('id') id: string,
   ) {
     return await this.membershipsService.updateMembershipRole(

@@ -3,16 +3,18 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
-import { AccessTokenPayload } from '../interfaces/jwt-payload.interface';
+import type { AccessTokenPayload, AuthSessionPayload} from '../interfaces/jwt-payload.interface';
 import { TOKEN_NAMES } from '../interfaces/jwt-payload.interface';
 import { RedisService } from '../../redis/redis.service';
 import { CacheKeysService } from '../../common/keys/cache-keys.service';
+import { DepartmentService } from '../../department/department.service';
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(
     configService: ConfigService,
     private readonly redisService: RedisService,
     private readonly cacheKeys: CacheKeysService,
+    private readonly departmentService: DepartmentService,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromExtractors([
@@ -25,24 +27,32 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: AccessTokenPayload): Promise<AccessTokenPayload> {
+  async validate(payload: AccessTokenPayload): Promise<AuthSessionPayload> {
     const sid = payload.sid;
 
     // Check if the sid exists in Redis
-    const isSessionValid = await this.redisService.get(
+    const SessionData = await this.redisService.get(
       this.cacheKeys.sessionKey(sid),
     );
 
-    if (!isSessionValid) {
+    if (!SessionData) {
       throw new UnauthorizedException('Invalid or expired session');
     }
 
+    const sessionData: AuthSessionPayload = await JSON.parse(SessionData);
+
+    if(sessionData.membership.role === 'OWNER' && sessionData.department === null) {
+      return {
+        ...sessionData,
+      };
+    }
+    const departmentActive = await this.departmentService.isDepartmentActive(sessionData.department?.id);
+    
+    if (!departmentActive) {
+      throw new UnauthorizedException('Department is inactive');
+    }
     return {
-      sub: payload.sub,
-      sid: payload.sid,
-      role: payload.role,
-      organizationId: payload.organizationId,
-      membershipId: payload.membershipId,
+      ...sessionData,
     };
   }
 }

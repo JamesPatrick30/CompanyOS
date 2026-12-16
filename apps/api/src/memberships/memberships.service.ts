@@ -18,7 +18,7 @@ import type {
   MembershipOverviewResponse,
   MembershipsResponse,
 } from '@repo/types';
-import { AccessTokenPayload } from '../auth/interfaces/jwt-payload.interface';
+import { AuthSessionPayload } from '../auth/interfaces/jwt-payload.interface';
 @Injectable()
 export class MembershipsService {
   constructor(
@@ -65,6 +65,7 @@ export class MembershipsService {
 
       await tx.departmentMembership.create({
         data: {
+          organizationId: organizationId,
           membershipId: membership.id,
           departmentId,
           role: departmentRole,
@@ -188,13 +189,13 @@ export class MembershipsService {
     return departmentRole || 'MEMBER';
   }
   async getMembershipByMembershipId(
-    membershipId: string,
-    userId: string,
+    user: AuthSessionPayload | { membership: { id: string }; userId: string },
   ): Promise<MembershipsResponse | null> {
+
     const membership = await this.prisma.membership.findUnique({
       where: {
-        id: membershipId,
-        userId: userId,
+        id: user.membership.id,
+        userId: user.userId,
       },
       select: {
         id: true,
@@ -218,18 +219,13 @@ export class MembershipsService {
       return null;
     }
 
-    const role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD' =
-      membership.role === 'OWNER'
-        ? 'OWNER'
-        : membership.departmentAssignments[0]?.role || 'MEMBER';
-    const formattedMembership = {
+    return {
       membershipId: membership.id,
-      role: role, // Default to MEMBER if no department assignments
+      role: membership.role,
       status: membership.status,
       organizationId: membership.organizationId,
       slug: membership.organization.slug,
     };
-    return formattedMembership;
   }
 
   calculatePercentage(value: number, total: number): number {
@@ -469,13 +465,12 @@ export class MembershipsService {
   }
 
   async updateMembershipStatus(
-    user: AccessTokenPayload,
+    user: AuthSessionPayload,
     membershipId: string,
     status: MembershipStatus,
   ): Promise<{ mesage: string }> {
     const isValidMembership = await this.getMembershipByMembershipId(
-      user.membershipId,
-      user.sub,
+      user
     );
 
     if (!isValidMembership) {
@@ -506,20 +501,19 @@ export class MembershipsService {
     });
 
     // Invalidate the cache for memberships by user ID
-    const cacheKey = this.cacheKeys.membershipsByUserIdKey(user.sub);
+    const cacheKey = this.cacheKeys.membershipsByUserIdKey(user.userId);
     await this.redis.del(cacheKey);
 
     return { mesage: 'Membership status updated successfully' };
   }
 
   async updateMembershipRole(
-    user: AccessTokenPayload,
+    user: AuthSessionPayload,
     membershipId: string,
     role: MembershipRole,
   ): Promise<{ mesage: string }> {
     const isValidMembership = await this.getMembershipByMembershipId(
-      user.membershipId,
-      user.sub,
+      user
     );
 
     if (!isValidMembership) {
