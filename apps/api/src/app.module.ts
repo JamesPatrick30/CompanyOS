@@ -13,6 +13,8 @@ import { InvitationModule } from './invitation/invitation.module';
 import { DepartmentModule } from './department/department.module';
 import { MembershipsModule } from './memberships/memberships.module';
 import { CommonModule } from './common/common.module';
+import { ProjectsModule } from './projects/projects.module';
+import { PermissionsModule } from './permissions/permissions.module';
 
 @Module({
   imports: [
@@ -39,6 +41,8 @@ import { CommonModule } from './common/common.module';
     DepartmentModule,
     MembershipsModule,
     CommonModule,
+    ProjectsModule,
+    PermissionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
