@@ -1,4 +1,3 @@
-
 import { Injectable } from '@nestjs/common';
 
 import {
@@ -41,24 +40,17 @@ export class PermissionResolverService {
     const { scope, permissions } = metadata;
 
     // Always validate the current organization membership.
-    const membership =
-      await this.getMembershipByMembershipId(
-        user,
-      );
+    const membership = await this.getMembershipByMembershipId(user);
 
     if (!membership) {
       return false;
     }
 
     // Organization-level authorization.
-    const organizationPermissions =
-      ORGANIZATION_PERMISSIONS[membership.role];
+    const organizationPermissions = ORGANIZATION_PERMISSIONS[membership.role];
 
     if (scope === PermissionScope.ORGANIZATION) {
-      return this.hasAllPermissions(
-        organizationPermissions,
-        permissions,
-      );
+      return this.hasAllPermissions(organizationPermissions, permissions);
     }
 
     // Department-level authorization.
@@ -74,12 +66,7 @@ export class PermissionResolverService {
     // Either organization OR department authorization.
     if (scope === PermissionScope.ORGANIZATION_OR_DEPARTMENT) {
       // OWNER/ADMIN can perform the operation organization-wide.
-      if (
-        this.hasAllPermissions(
-          organizationPermissions,
-          permissions,
-        )
-      ) {
+      if (this.hasAllPermissions(organizationPermissions, permissions)) {
         return true;
       }
 
@@ -102,31 +89,25 @@ export class PermissionResolverService {
     permissions: PermissionMetadata['permissions'],
   ): Promise<boolean> {
     const departmentId =
-      request.params?.departmentId ??
-      request.body?.departmentId;
+      request.params?.departmentId ?? request.body?.departmentId;
 
     if (typeof departmentId !== 'string' || !departmentId) {
       return false;
     }
 
-    const departmentRole =
-      await this.getDepartmentRole(
-        membershipId,
-        departmentId,
-        organizationId,
-      );
+    const departmentRole = await this.getDepartmentRole(
+      membershipId,
+      departmentId,
+      organizationId,
+    );
 
     if (!departmentRole) {
       return false;
     }
 
-    const departmentPermissions =
-      DEPARTMENT_PERMISSIONS[departmentRole];
+    const departmentPermissions = DEPARTMENT_PERMISSIONS[departmentRole];
 
-    return this.hasAllPermissions(
-      departmentPermissions,
-      permissions,
-    );
+    return this.hasAllPermissions(departmentPermissions, permissions);
   }
 
   private hasAllPermissions(
@@ -145,7 +126,6 @@ export class PermissionResolverService {
   async getMembershipByMembershipId(
     user: AuthSessionPayload | { membership: { id: string }; userId: string },
   ): Promise<MembershipsResponse | null> {
-
     const cacheKey = this.cacheKeys.membershipByMembershipIdKey(
       user.membership.id,
     );
@@ -208,44 +188,44 @@ export class PermissionResolverService {
     departmentId: string,
     organizationId: string,
   ): Promise<DepartmentRole | null> {
-
-    const CacheData = await this.redis.get(this.cacheKeys.departmentRoleKey(membershipId, departmentId));
+    const CacheData = await this.redis.get(
+      this.cacheKeys.departmentRoleKey(membershipId, departmentId),
+    );
     if (CacheData) {
-      return await JSON.parse(CacheData) as DepartmentRole;
+      return (await JSON.parse(CacheData)) as DepartmentRole;
     }
-    const assignment =
-      await this.prisma.departmentMembership.findFirst({
-        where: {
-          membershipId,
-          departmentId,
-          organizationId,
+    const assignment = await this.prisma.departmentMembership.findFirst({
+      where: {
+        membershipId,
+        departmentId,
+        organizationId,
 
-          // The organization membership must be active.
-          membership: {
-            status: MembershipStatus.ACTIVE,
-          },
-
-          // The department must be active.
-          department: {
-            isActive: true,
-          },
+        // The organization membership must be active.
+        membership: {
+          status: MembershipStatus.ACTIVE,
         },
-        select: {
-          role: true,
-        },
-      });
 
-      if (assignment) {
-        await this.redis.set(
-          this.cacheKeys.departmentRoleKey(membershipId, departmentId),
-          JSON.stringify(assignment.role),
-        );
-      }else{
-        await this.redis.set(
-          this.cacheKeys.departmentRoleKey(membershipId, departmentId),
-          JSON.stringify(null),
-        );
-      }
+        // The department must be active.
+        department: {
+          isActive: true,
+        },
+      },
+      select: {
+        role: true,
+      },
+    });
+
+    if (assignment) {
+      await this.redis.set(
+        this.cacheKeys.departmentRoleKey(membershipId, departmentId),
+        JSON.stringify(assignment.role),
+      );
+    } else {
+      await this.redis.set(
+        this.cacheKeys.departmentRoleKey(membershipId, departmentId),
+        JSON.stringify(null),
+      );
+    }
     return assignment?.role ?? null;
   }
 }

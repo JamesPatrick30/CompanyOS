@@ -7,6 +7,6 @@ import { PrismaModule } from '../prisma/prisma.module';
 @Module({
   providers: [PermissionResolverService, PermissionsGuard],
   exports: [PermissionResolverService, PermissionsGuard],
-imports: [ApiRedisModule, CommonModule, PrismaModule],
+  imports: [ApiRedisModule, CommonModule, PrismaModule],
 })
 export class PermissionsModule {}
