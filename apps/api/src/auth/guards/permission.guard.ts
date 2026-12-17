@@ -1,51 +1,55 @@
 import {
   CanActivate,
   ExecutionContext,
+  ForbiddenException,
   Injectable,
 } from '@nestjs/common';
-
 import { Reflector } from '@nestjs/core';
 
-import { PERMISSIONS_KEY } from '../../common/decorators/permissions';
-import { Permission } from '../interfaces/permission.enum';
-import { AuthSessionPayload } from '../interfaces/jwt-payload.interface';
+import {
+  PERMISSIONS_KEY,
+  PermissionMetadata,
+  PermissionScope,
+} from '../../common/decorators/permissions';
 
-import { ORGANIZATION_PERMISSIONS } from '../map/role-permission';
+import { AuthSessionPayload } from '../interfaces/jwt-payload.interface';
+import { PermissionResolverService } from '../../permissions/permission-resolver.service';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
+    private readonly permissionResolver: PermissionResolverService,
   ) {}
 
-  canActivate(context: ExecutionContext): boolean {
-    const requiredPermissions =
-      this.reflector.getAllAndOverride<Permission[]>(
-        PERMISSIONS_KEY,
-        [
-          context.getHandler(),
-          context.getClass(),
-        ],
-      );
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const metadata = this.reflector.getAllAndOverride<PermissionMetadata>(
+      PERMISSIONS_KEY,
+      [context.getHandler(), context.getClass()],
+    );
 
-    // No permission requirements.
-    if (!requiredPermissions?.length) {
+    if (!metadata?.permissions.length) {
       return true;
     }
 
     const request = context.switchToHttp().getRequest();
 
-    const user = request.user as AuthSessionPayload;
+    const user = request.user as AuthSessionPayload | undefined;
 
     if (!user) {
-      return false;
+      throw new ForbiddenException('Authentication required.');
     }
 
-    const rolePermissions: readonly Permission[] =
-      ORGANIZATION_PERMISSIONS[user.membership.role];
-
-    return requiredPermissions.every((permission) =>
-      rolePermissions.includes(permission),
+    const hasPermission = await this.permissionResolver.hasPermissions(
+      user,
+      metadata,
+      request,
     );
+
+    if (!hasPermission) {
+      throw new ForbiddenException('Insufficient permissions.');
+    }
+
+    return true;
   }
 }

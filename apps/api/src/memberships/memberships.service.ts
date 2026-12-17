@@ -100,6 +100,7 @@ export class MembershipsService {
       },
       select: {
         status: true,
+        id: true,
       },
     });
 
@@ -191,7 +192,15 @@ export class MembershipsService {
   async getMembershipByMembershipId(
     user: AuthSessionPayload | { membership: { id: string }; userId: string },
   ): Promise<MembershipsResponse | null> {
+    const cacheKey = this.cacheKeys.membershipByMembershipIdKey(
+      user.membership.id,
+    );
 
+    const cached = await this.redis.get(cacheKey);
+
+    if (cached !== null) {
+      return await JSON.parse(cached);
+    }
     const membership = await this.prisma.membership.findUnique({
       where: {
         id: user.membership.id,
@@ -218,6 +227,18 @@ export class MembershipsService {
     if (!membership) {
       return null;
     }
+
+    await this.redis.set(
+      cacheKey,
+      JSON.stringify({
+        membershipId: membership.id,
+        role: membership.role,
+        status: membership.status,
+        organizationId: membership.organizationId,
+        slug: membership.organization.slug,
+      }),
+      this.CACHE_TTL,
+    );
 
     return {
       membershipId: membership.id,
@@ -469,9 +490,7 @@ export class MembershipsService {
     membershipId: string,
     status: MembershipStatus,
   ): Promise<{ mesage: string }> {
-    const isValidMembership = await this.getMembershipByMembershipId(
-      user
-    );
+    const isValidMembership = await this.getMembershipByMembershipId(user);
 
     if (!isValidMembership) {
       throw new ForbiddenException(
@@ -512,9 +531,7 @@ export class MembershipsService {
     membershipId: string,
     role: MembershipRole,
   ): Promise<{ mesage: string }> {
-    const isValidMembership = await this.getMembershipByMembershipId(
-      user
-    );
+    const isValidMembership = await this.getMembershipByMembershipId(user);
 
     if (!isValidMembership) {
       throw new ForbiddenException(

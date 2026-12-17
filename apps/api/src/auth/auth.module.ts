@@ -14,6 +14,7 @@ import { ApiRedisModule } from '../redis/redis.module';
 import { ConfigModule } from '@nestjs/config';
 import { DepartmentModule } from '../department/department.module';
 import { MembershipsModule } from '../memberships/memberships.module';
+
 @Module({
   providers: [AuthService, JwtStrategy, RefreshTokenStrategy, OnboardStrategy],
   controllers: [AuthController],

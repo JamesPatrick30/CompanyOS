@@ -32,7 +32,15 @@ export class CacheKeysService {
     return `invitation:${token}`;
   }
 
-  deparmentStatusKey( departmentId: string): string {
+  deparmentStatusKey(departmentId: string): string {
     return `department-status:${departmentId}`;
+  }
+
+  departmentRoleKey(membershipId: string, departmentId: string): string {
+    return `department-role:${membershipId}:${departmentId}`;
+  }
+
+  membershipByMembershipIdKey(membershipId: string): string {
+    return `membership:${membershipId}`;
   }
 }

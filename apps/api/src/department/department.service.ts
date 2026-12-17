@@ -9,7 +9,7 @@ import { MembershipsService } from '../memberships/memberships.service';
 import type { GetDepartmentResponse } from '@repo/types';
 
 import { RedisService } from '../redis/redis.service';
-import { DepartmentRole, Prisma } from '@repo/database';
+import { DepartmentRole, MembershipStatus, Prisma } from '@repo/database';
 import { AuthSessionPayload } from '../auth/interfaces/jwt-payload.interface';
 import { CacheKeysService } from '../common/keys/cache-keys.service';
 @Injectable()
@@ -180,7 +180,10 @@ export class DepartmentService {
   }
 
   async saveDepartmentStatus(departmentId: string, isActive: boolean) {
-    return await this.redisService.set(this.cacheKeys.deparmentStatusKey(departmentId), isActive.toString());
+    return await this.redisService.set(
+      this.cacheKeys.deparmentStatusKey(departmentId),
+      isActive.toString(),
+    );
   }
 
   async activateDepartment(
@@ -213,7 +216,6 @@ export class DepartmentService {
       data: { isActive: true },
     });
   }
-
 
   async deactivateDepartment(
     organizationId: string,
@@ -322,7 +324,9 @@ export class DepartmentService {
     return formattedDepartments;
   }
 
-  async getDepartmentByMembershipId(membershipId: string): Promise<{ id: string; role: DepartmentRole; isActive: boolean } | null> {
+  async getDepartmentByMembershipId(
+    membershipId: string,
+  ): Promise<{ id: string; role: DepartmentRole; isActive: boolean } | null> {
     const department = await this.prismaService.departmentMembership.findFirst({
       where: {
         membershipId: membershipId,
@@ -332,11 +336,10 @@ export class DepartmentService {
         department: {
           select: {
             id: true,
-          isActive: true,
-
-          }
+            isActive: true,
+          },
         },
-      }
+      },
     });
 
     if (!department) {
@@ -351,12 +354,13 @@ export class DepartmentService {
   }
 
   async isDepartmentActive(departmentId?: string): Promise<boolean> {
-
     if (!departmentId) {
       return true; // If no departmentId is provided, consider it active
     }
 
-    const cachedStatus = await this.redisService.get(this.cacheKeys.deparmentStatusKey(departmentId));
+    const cachedStatus = await this.redisService.get(
+      this.cacheKeys.deparmentStatusKey(departmentId),
+    );
     if (cachedStatus !== null) {
       return cachedStatus === 'true';
     }

@@ -13,6 +13,7 @@ import { OrganizationModule } from '../organization/organization.module';
 import { CommonModule } from '../common/common.module';
 import { ApiRedisModule } from '../redis/redis.module';
 import { AuthModule } from '../auth/auth.module';
+import { PermissionsModule } from '../permissions/permissions.module';
 @Module({
   imports: [
     BullModule.registerQueue({
@@ -26,6 +27,7 @@ import { AuthModule } from '../auth/auth.module';
     CommonModule,
     ApiRedisModule,
     AuthModule,
+    PermissionsModule,
   ],
   providers: [InvitationService, EmailQueueService],
   controllers: [InvitationController],

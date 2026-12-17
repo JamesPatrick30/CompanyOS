@@ -7,6 +7,7 @@ import {
   Get,
   ConflictException,
 } from '@nestjs/common';
+import { PermissionScope } from '../common/decorators/permissions';
 import { DepartmentService } from './department.service';
 import { CreateDepartmentDto } from './dto/createdepartment.dto';
 import { CurrentUser } from '../common/decorators/user';
@@ -14,8 +15,8 @@ import type { AuthSessionPayload } from '../auth/interfaces/jwt-payload.interfac
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RenameDepartmentDto } from './dto/renamedepartment.dto';
 import { DeactivateDepartmentDtoClass } from './dto/deactivateDepartment.dto';
-import {PermissionsGuard} from "../auth/guards/permission.guard";
-import { Permission } from '../auth/interfaces/permission.enum';
+import { PermissionsGuard } from '../auth/guards/permission.guard';
+import { Permission } from '../permissions/permission.enum';
 import { RequirePermissions } from '../common/decorators/permissions';
 @Controller('department')
 @UseGuards(JwtAuthGuard, PermissionsGuard)
@@ -23,7 +24,10 @@ export class DepartmentController {
   constructor(private readonly departmentService: DepartmentService) {}
 
   @Post('create')
-  @RequirePermissions(Permission.DEPARTMENT_CREATE)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION,
+    Permission.DEPARTMENT_CREATE,
+  )
   createDepartment(
     @Body() createDepartmentDto: CreateDepartmentDto,
     @CurrentUser() user: AuthSessionPayload,
@@ -36,6 +40,7 @@ export class DepartmentController {
   }
 
   @Get('owner')
+  @RequirePermissions(PermissionScope.ORGANIZATION, Permission.DEPARTMENT_READ)
   getDepartment(@CurrentUser() user: AuthSessionPayload) {
     return this.departmentService.getDepartmentByOwner(
       user.membership.id,
@@ -44,7 +49,10 @@ export class DepartmentController {
   }
   // Change Name of Department
   @Patch('change-name')
-  @RequirePermissions(Permission.DEPARTMENT_UPDATE)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION,
+    Permission.DEPARTMENT_UPDATE,
+  )
   async changeDepartmentName(
     @Body() body: RenameDepartmentDto,
     @CurrentUser() user: AuthSessionPayload,
@@ -65,7 +73,10 @@ export class DepartmentController {
   }
 
   @Patch('activate')
-  @RequirePermissions(Permission.DEPARTMENT_UPDATE)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION,
+    Permission.DEPARTMENT_UPDATE,
+  )
   async activateDepartment(
     @Body() body: DeactivateDepartmentDtoClass,
     @CurrentUser() user: AuthSessionPayload,
@@ -79,7 +90,11 @@ export class DepartmentController {
   }
 
   @Patch('deactivate')
-  @RequirePermissions(Permission.DEPARTMENT_UPDATE)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION,
+    Permission.DEPARTMENT_UPDATE,
+    Permission.DEPARTMENT_DELETE,
+  )
   async deactivateDepartment(
     @Body() body: DeactivateDepartmentDtoClass,
     @CurrentUser() user: AuthSessionPayload,

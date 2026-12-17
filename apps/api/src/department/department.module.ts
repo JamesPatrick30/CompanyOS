@@ -5,10 +5,18 @@ import { PrismaModule } from '../prisma/prisma.module';
 import { MembershipsModule } from '../memberships/memberships.module';
 import { ApiRedisModule } from '../redis/redis.module';
 import { CommonModule } from '../common/common.module';
+import { PermissionsModule } from '../permissions/permissions.module';
+
 @Module({
   providers: [DepartmentService],
   controllers: [DepartmentController],
-  imports: [PrismaModule, MembershipsModule, ApiRedisModule, CommonModule],
+  imports: [
+    PrismaModule,
+    PermissionsModule,
+    MembershipsModule,
+    ApiRedisModule,
+    CommonModule,
+  ],
   exports: [DepartmentService],
 })
 export class DepartmentModule {}

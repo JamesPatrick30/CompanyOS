@@ -12,14 +12,18 @@ import { OnboardGuard } from '../auth/guards/onboard.guard';
 import { OnboardingUser } from '../common/decorators/onboarding';
 import { PermissionsGuard } from '../auth/guards/permission.guard';
 import { RequirePermissions } from '../common/decorators/permissions';
-import { Permission } from '../auth/interfaces/permission.enum';
+import { PermissionScope } from '../common/decorators/permissions';
+import { Permission } from '../permissions/permission.enum';
 @Controller('invitation')
 export class InvitationController {
   constructor(private readonly invitationService: InvitationService) {}
 
   @Get()
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @RequirePermissions(Permission.INVITATION_READ)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION, 
+    Permission.INVITATION_READ
+  )
   async getInvitations(@CurrentUser() user: AuthSessionPayload) {
     return this.invitationService.getInvitationsByOrganizationId(
       user.membership.organizationId,
@@ -42,7 +46,10 @@ export class InvitationController {
 
   @Post('send')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @RequirePermissions(Permission.INVITATION_CREATE)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION,
+    Permission.INVITATION_CREATE,
+  )
   async createInvitation(
     @Body() sendInvitationDto: SendInvitationDto,
     @CurrentUser() user: AuthSessionPayload,

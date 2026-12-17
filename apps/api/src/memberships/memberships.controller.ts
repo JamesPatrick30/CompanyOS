@@ -11,8 +11,11 @@ import { CurrentUser } from '../common/decorators/user';
 import { UpdateMembershipStatusDto } from './dto/updateMembershipStatus.dto';
 import { UpdateMembershipRoleDto } from './dto/updateMembershipRole.dto';
 import { PermissionsGuard } from '../auth/guards/permission.guard';
-import { RequirePermissions } from '../common/decorators/permissions';
-import { Permission } from '../auth/interfaces/permission.enum';
+import {
+  PermissionScope,
+  RequirePermissions,
+} from '../common/decorators/permissions';
+import { Permission } from '../permissions/permission.enum';
 @Controller('memberships')
 export class MembershipsController {
   constructor(private readonly membershipsService: MembershipsService) {}
@@ -25,16 +28,14 @@ export class MembershipsController {
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Get('me')
-  @RequirePermissions(Permission.MEMBER_READ_OWN)
+  @RequirePermissions(PermissionScope.ORGANIZATION, Permission.MEMBER_READ_OWN)
   async validateMembership(@CurrentUser() user: AuthSessionPayload) {
-    return await this.membershipsService.getMembershipByMembershipId(
-      user,
-    );
+    return await this.membershipsService.getMembershipByMembershipId(user);
   }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Get('overview')
-  @RequirePermissions(Permission.MEMBER_READ)
+  @RequirePermissions(PermissionScope.ORGANIZATION, Permission.MEMBER_READ)
   async getMembershipOverview(@CurrentUser() user: AuthSessionPayload) {
     return await this.membershipsService.getMembershipOverview(
       user.membership.id,
@@ -43,19 +44,23 @@ export class MembershipsController {
 
   @Get(':id')
   @UseGuards(JwtAuthGuard, PermissionsGuard)
-  @RequirePermissions(Permission.MEMBER_READ)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION, 
+    Permission.MEMBER_READ
+  )
   async getMembershipById(
     @CurrentUser() user: AuthSessionPayload,
     @Param('id') id: string,
   ) {
-    return await this.membershipsService.getMembershipByMembershipId(
-      user,
-        );
+    return await this.membershipsService.getMembershipByMembershipId(user);
   }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Patch(':id/status')
-  @RequirePermissions(Permission.MEMBER_UPDATE)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION, 
+    Permission.MEMBER_UPDATE
+  )
   async updateMembershipStatus(
     @Body() body: UpdateMembershipStatusDto,
     @CurrentUser() user: AuthSessionPayload,
@@ -70,7 +75,10 @@ export class MembershipsController {
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
   @Patch(':id/role')
-  @RequirePermissions(Permission.MEMBER_UPDATE)
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION, 
+    Permission.MEMBER_UPDATE
+  )
   async updateMembershipRole(
     @Body() body: UpdateMembershipRoleDto,
     @CurrentUser() user: AuthSessionPayload,

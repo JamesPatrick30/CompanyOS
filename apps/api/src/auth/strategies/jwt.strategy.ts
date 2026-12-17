@@ -3,7 +3,10 @@ import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
 
-import type { AccessTokenPayload, AuthSessionPayload} from '../interfaces/jwt-payload.interface';
+import type {
+  AccessTokenPayload,
+  AuthSessionPayload,
+} from '../interfaces/jwt-payload.interface';
 import { TOKEN_NAMES } from '../interfaces/jwt-payload.interface';
 import { RedisService } from '../../redis/redis.service';
 import { CacheKeysService } from '../../common/keys/cache-keys.service';
@@ -41,13 +44,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
     const sessionData: AuthSessionPayload = await JSON.parse(SessionData);
 
-    if(sessionData.membership.role === 'OWNER' && sessionData.department === null) {
+    if (
+      sessionData.membership.role === 'OWNER' &&
+      sessionData.department === null
+    ) {
       return {
         ...sessionData,
       };
     }
-    const departmentActive = await this.departmentService.isDepartmentActive(sessionData.department?.id);
-    
+    const departmentActive = await this.departmentService.isDepartmentActive(
+      sessionData.department?.id,
+    );
+
     if (!departmentActive) {
       throw new UnauthorizedException('Department is inactive');
     }

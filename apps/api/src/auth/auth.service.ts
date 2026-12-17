@@ -2,34 +2,26 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
-  NotFoundException
+  NotFoundException,
 } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
-import type{
+import type {
   OnboardingTokenPayload,
   AccessTokenPayload,
   RefreshTokenPayload,
-  AuthSessionPayload
+  AuthSessionPayload,
 } from './interfaces/jwt-payload.interface';
 
 import { DepartmentService } from '../department/department.service';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import * as argon2 from 'argon2';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 
 import { CacheKeysService } from '../common/keys/cache-keys.service';
 import { MembershipsService } from '../memberships/memberships.service';
-
+import { CommonService } from '../common/common.service';
 import { randomUUID } from 'node:crypto';
-interface TokensPayload {
-  id: string;
-  role: 'OWNER' | 'MANAGER' | 'MEMBER' | 'LEAD';
-  organizationId: string;
-  membershipId: string;
-  sid: string;
-}
 @Injectable()
 export class AuthService {
   constructor(
@@ -41,15 +33,9 @@ export class AuthService {
     private cacheKeys: CacheKeysService,
     private membershipService: MembershipsService,
     private departmentService: DepartmentService,
+    private commonservice: CommonService,
   ) {}
 
-  async hashPassword(password: string): Promise<string> {
-    return argon2.hash(password);
-  }
-
-  async verifyPassword(hash: string, password: string): Promise<boolean> {
-    return argon2.verify(hash, password);
-  }
   async generateAccessToken(payload: AccessTokenPayload): Promise<string> {
     return this.jwtService.signAsync(payload, {
       secret: this.configService.getOrThrow<string>('JWT_ACCESS_SECRET'),
@@ -131,12 +117,10 @@ export class AuthService {
       throw new ConflictException('User with this email already exists');
     }
 
-    const hashedPassword = await this.hashPassword(data.password);
-
     const user = await this.usersService.createUser({
       name: data.name,
       email: data.email,
-      password: hashedPassword,
+      password: data.password,
     });
     return user;
   }
@@ -150,7 +134,9 @@ export class AuthService {
     if (!user) {
       throw new ConflictException('User not found');
     }
-    if (!(await this.verifyPassword(user.passwordHash, password))) {
+    if (
+      !(await this.commonservice.verifyPassword(user.passwordHash, password))
+    ) {
       throw new ConflictException('Password is incorrect');
     }
 
@@ -172,7 +158,6 @@ export class AuthService {
     return { onboardingToken, isChoosingMembership: true };
   }
 
-  
   async chooseMembership(
     userId: string,
     membershipId: string,
@@ -183,35 +168,26 @@ export class AuthService {
     slug: string;
   }> {
     // 1. Validate membership ownership and existence.
-    const membership =
-      await this.membershipService.getMembershipByMembershipId(
-        {membership: {id: membershipId}, userId,}
-      );
+    const membership = await this.membershipService.getMembershipByMembershipId(
+      { membership: { id: membershipId }, userId },
+    );
 
     if (!membership) {
-      throw new NotFoundException(
-        'Membership not found.',
-      );
+      throw new NotFoundException('Membership not found.');
     }
 
     // 2. Validate membership status.
     if (membership.status !== 'ACTIVE') {
-      throw new ForbiddenException(
-        'Membership is inactive.',
-      );
+      throw new ForbiddenException('Membership is inactive.');
     }
 
     // 3. Retrieve department membership.
     const departmentMembership =
-      await this.departmentService.getDepartmentByMembershipId(
-        membershipId,
-      );
+      await this.departmentService.getDepartmentByMembershipId(membershipId);
 
     // 4. Validate department requirements.
     if (!departmentMembership && membership.role !== 'OWNER') {
-      throw new ForbiddenException(
-        'You must belong to an active department.',
-      );
+      throw new ForbiddenException('You must belong to an active department.');
     }
 
     if (
@@ -219,9 +195,7 @@ export class AuthService {
       !departmentMembership.isActive &&
       membership.role !== 'OWNER'
     ) {
-      throw new ForbiddenException(
-        'Your department is inactive.',
-      );
+      throw new ForbiddenException('Your department is inactive.');
     }
 
     // 5. Generate a unique session ID.
@@ -234,14 +208,13 @@ export class AuthService {
     };
 
     // 7. Build department session payload.
-    const departmentPayload:
-      AuthSessionPayload['department'] =
-        departmentMembership
-          ? {
-              id: departmentMembership.id,
-              role: departmentMembership.role,
-            }
-          : null;
+    const departmentPayload: AuthSessionPayload['department'] =
+      departmentMembership
+        ? {
+            id: departmentMembership.id,
+            role: departmentMembership.role,
+          }
+        : null;
 
     // 8. Build session payload.
     const sessionPayload: AuthSessionPayload = {
@@ -271,7 +244,6 @@ export class AuthService {
       slug: membership.slug,
     };
   }
-
 
   async getSessionPayload(sid: string): Promise<AuthSessionPayload> {
     const sessionData = await this.redisService.get(

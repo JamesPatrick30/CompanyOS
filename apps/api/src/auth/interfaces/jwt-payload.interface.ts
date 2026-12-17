@@ -10,18 +10,18 @@ export interface RefreshTokenPayload {
   sid: string;
 }
 
-export interface AuthSessionPayload  {
+export interface AuthSessionPayload {
   userId: string;
-  department:{
+  department: {
     id: string;
-    role:DepartmentRole;
+    role: DepartmentRole;
   } | null;
 
   membership: {
     id: string;
     organizationId: string;
-    role:MembershipRole;
-  }
+    role: MembershipRole;
+  };
 }
 // Onboarding-only authentication
 export interface OnboardingTokenPayload {
