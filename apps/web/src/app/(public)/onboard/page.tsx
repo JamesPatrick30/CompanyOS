@@ -4,7 +4,7 @@ import type { CreateOrgDto } from "@repo/types";
 import {
   createOnboardingOrganization,
   createOrganization,
-} from "../../api/orgs";
+} from "../../../api/orgs";
 import {
   ArrowLeft,
   ArrowRight,

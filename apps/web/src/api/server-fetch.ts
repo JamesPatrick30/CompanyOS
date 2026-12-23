@@ -68,7 +68,8 @@ export async function serverFetch<T>(
     const refreshedCookies = await refreshSession(cookieHeader);
 
     if (!refreshedCookies) {
-      redirect("/login");
+      // redirect("/login");
+      return response.json() as Promise<T>;
     }
 
     // Retry using the newly issued cookies.

@@ -4,8 +4,7 @@ import { useState } from "react";
 import { Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 import { login } from "../../api/auth";
 import type { LoginRequest } from "@repo/types";
-import { useRouter } from "next/dist/client/components/navigation";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function LoginForm() {
   const searchParams = useSearchParams();
