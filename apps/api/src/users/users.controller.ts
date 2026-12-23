@@ -1,4 +1,4 @@
-import { Controller, Patch, Body, UseGuards } from '@nestjs/common';
+import { Controller, Patch, Body, UseGuards, Get } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { CurrentUser } from '../common/decorators/user';
@@ -36,5 +36,14 @@ export class UsersController {
     @Body() body: ChangeNameDto,
   ) {
     return this.usersService.updateUserName(user.userId, body.newName);
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  async getCurrentUser(
+    @CurrentUser() user: AuthSessionPayload
+  ) {
+    console.log('Current user:', user);
+    return this.usersService.getUser(user);
   }
 }
