@@ -13,7 +13,7 @@ export function createDepartment(data: CreateDepartmentDto) {
 }
 
 export function getDepartment(): Promise<GetDepartmentResponse[]> {
-  return apiFetch("/department/owner", {
+  return apiFetch("/department", {
     method: "GET",
   });
 }

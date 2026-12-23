@@ -87,6 +87,7 @@ export class MembershipsService {
 
     const cached = await this.redis.get(cacheKey);
 
+    console.log('Cached membership validation result:', cached);
     if (cached !== null) {
       return cached === 'true';
     }

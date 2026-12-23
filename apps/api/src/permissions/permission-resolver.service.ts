@@ -11,11 +11,11 @@ import {
   ORGANIZATION_PERMISSIONS,
   DEPARTMENT_PERMISSIONS,
 } from './role-permission';
-
 import type { MembershipsResponse } from '@repo/types';
 interface PermissionRequest {
   params?: Record<string, unknown>;
   body?: Record<string, unknown>;
+  user?: Record<any, any>; // Adjusted to allow any type for user property
 }
 
 import { RedisService } from '../redis/redis.service';
@@ -88,10 +88,13 @@ export class PermissionResolverService {
     request: PermissionRequest,
     permissions: PermissionMetadata['permissions'],
   ): Promise<boolean> {
-    const departmentId =
-      request.params?.departmentId ?? request.body?.departmentId;
+    // const departmentId =
+    //   request.params?.departmentId ?? request.body?.departmentId;
+
+    const departmentId = request?.user?.department.id
 
     if (typeof departmentId !== 'string' || !departmentId) {
+      console.warn('Department ID is missing or invalid in request:', request);
       return false;
     }
 
@@ -101,11 +104,14 @@ export class PermissionResolverService {
       organizationId,
     );
 
+    console.log('Checking department permissions for membershipId:', membershipId, 'departmentId:', departmentId, 'organizationId:', organizationId, 'departmentRole:', departmentRole);
     if (!departmentRole) {
+      console.warn('No department role found for membershipId:', membershipId, 'departmentId:', departmentId, 'organizationId:', organizationId);
       return false;
     }
 
     const departmentPermissions = DEPARTMENT_PERMISSIONS[departmentRole];
+      console.log('Checking department permissions for membershipId:', membershipId, 'organizationId:', organizationId, 'departmentId:', departmentId, 'required permissions:', permissions, departmentRole);
 
     return this.hasAllPermissions(departmentPermissions, permissions);
   }
@@ -115,9 +121,11 @@ export class PermissionResolverService {
     requiredPermissions: readonly string[],
   ): boolean {
     if (!rolePermissions) {
+      console.warn('Role permissions are undefined. This may indicate a misconfiguration.');
       return false;
     }
 
+    console.log('Checking permissions. Role permissions:', rolePermissions, 'Required permissions:', requiredPermissions);
     return requiredPermissions.every((permission) =>
       rolePermissions.includes(permission),
     );

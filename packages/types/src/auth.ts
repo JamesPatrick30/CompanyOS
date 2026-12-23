@@ -1,3 +1,5 @@
+import { DepartmentRole, MembershipRole } from "@repo/database";
+
 export interface LoginRequest {
   email: string;
   password: string;
@@ -19,4 +21,18 @@ export interface LoginResponse {
   success: boolean;
   redirectTo: "/onboard" | "/dashboard";
   requiresOnboarding: boolean;
+}
+
+export interface AuthSessionPayloadType{
+  userId: string;
+  department: {
+    id: string;
+    role: DepartmentRole;
+  } | null;
+
+  membership: {
+    id: string;
+    organizationId: string;
+    role: MembershipRole;
+  };
 }

@@ -39,11 +39,10 @@ export class DepartmentController {
     );
   }
 
-  @Get('owner')
+  @Get()
   @RequirePermissions(PermissionScope.ORGANIZATION, Permission.DEPARTMENT_READ)
   getDepartment(@CurrentUser() user: AuthSessionPayload) {
     return this.departmentService.getDepartmentByOwner(
-      user.membership.id,
       user.membership.organizationId,
     );
   }

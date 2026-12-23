@@ -274,17 +274,8 @@ export class DepartmentService {
   }
 
   async getDepartmentByOwner(
-    ownerId: string,
     organizationId: string,
   ): Promise<GetDepartmentResponse[] | null> {
-    const isOwner = await this.membershipService.validateMembership(
-      ownerId,
-      organizationId,
-    );
-
-    if (!isOwner) {
-      throw new ConflictException('You are not a member of this organization');
-    }
 
     const department = await this.prismaService.department.findMany({
       where: {

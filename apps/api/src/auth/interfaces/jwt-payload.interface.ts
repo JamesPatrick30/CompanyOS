@@ -1,4 +1,5 @@
 import type { DepartmentRole, MembershipRole } from '@repo/database';
+import type { AuthSessionPayloadType } from '@repo/types';
 // Normal authentication
 export interface AccessTokenPayload {
   sub: string;
@@ -10,7 +11,7 @@ export interface RefreshTokenPayload {
   sid: string;
 }
 
-export interface AuthSessionPayload {
+export interface AuthSessionPayload extends AuthSessionPayloadType {
   userId: string;
   department: {
     id: string;
