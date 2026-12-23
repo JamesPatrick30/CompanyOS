@@ -15,6 +15,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { CreateProjectDto } from './dto/create-project.dto';
 import { AuthSessionPayload } from '../auth/interfaces/jwt-payload.interface';
 
+import { GetProjectsResponse } from '@repo/types';
 @Injectable()
 export class ProjectsService {
   constructor(private readonly prisma: PrismaService) {}
@@ -91,5 +92,109 @@ export class ProjectsService {
         dueDate,
       },
     });
+  }
+
+  async getProjects(
+    session: AuthSessionPayload
+  ): Promise<GetProjectsResponse[]> {
+    const organizationId = session.membership.organizationId;
+
+    const role = session.membership.role;
+
+    const projects = await this.prisma.project.findMany({
+      where: {
+        organizationId,
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        status: true,
+        visibility: true,
+        startDate: true,
+        dueDate: true,
+        createdAt: true,
+        updatedAt: true,
+
+        department: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+
+        tasks: {
+          select: {
+            id: true,
+            title: true,
+            priority: true,
+            status: true,
+            dueDate: true,
+            createdAt: true,
+          },
+          orderBy: {
+            dueDate: 'asc',
+          },
+        },
+      },
+    });
+
+    const filteredProjects = projects.filter((project) => {
+      if (role === 'OWNER') {
+        return true;
+      }
+      if(project.visibility != 'PRIVATE') {
+        return true;
+      }
+    });
+    return filteredProjects;
+  }
+
+  async getProjectsByDepartment(
+    session: AuthSessionPayload,
+    departmentId: string,
+  ): Promise<GetProjectsResponse[]> {
+    const organizationId = session.membership.organizationId;
+
+    const projects = await this.prisma.project.findMany({
+      where: {
+        organizationId,
+        departmentId,
+      },
+      select: {
+        id: true,
+        name: true,
+        description: true,
+        status: true,
+        visibility: true,
+        startDate: true,
+        dueDate: true,
+        createdAt: true,
+        updatedAt: true,
+
+        department: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+
+        tasks: {
+          select: {
+            id: true,
+            title: true,
+            priority: true,
+            status: true,
+            dueDate: true,
+            createdAt: true,
+          },
+          orderBy: {
+            dueDate: 'asc',
+          },
+        },
+      },
+    });
+
+    return projects;
   }
 }

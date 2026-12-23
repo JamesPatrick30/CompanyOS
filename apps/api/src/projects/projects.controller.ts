@@ -1,4 +1,4 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { PermissionsGuard } from '../auth/guards/permission.guard';
 import { UseGuards } from '@nestjs/common';
@@ -26,5 +26,27 @@ export class ProjectsController {
     @CurrentUser() user: AuthSessionPayload,
   ) {
     return this.projectsService.createProject(dto, user);
+  }
+
+  @Get()
+  @RequirePermissions(
+    PermissionScope.DEPARTMENT,
+    Permission.PROJECT_READ,
+  )
+  async getProjects(@CurrentUser() user: AuthSessionPayload) {
+    console.log('Fetching projects for user:', user.userId, 'in organization:', user.membership.organizationId);
+    return this.projectsService.getProjects(user);
+  }
+
+  @Get(':departmentId')
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION_OR_DEPARTMENT,
+    Permission.PROJECT_READ,
+  )
+  async getProjectsByDepartment(
+    @CurrentUser() user: AuthSessionPayload,
+    @Param('departmentId') departmentId: string
+  ) {
+    return this.projectsService.getProjectsByDepartment(user, departmentId);
   }
 }

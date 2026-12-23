@@ -1,5 +1,6 @@
 import { ProjectVisibility } from '@repo/database';
 import {
+    IsDate,
   IsDateString,
   IsEnum,
   IsNotEmpty,
@@ -9,6 +10,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { CreateProjectRequest } from '@repo/types';
+import { Type } from 'class-transformer';
 
 export class CreateProjectDto implements CreateProjectRequest {
   @IsString()
@@ -25,13 +27,15 @@ export class CreateProjectDto implements CreateProjectRequest {
   departmentId!: string;
 
   @IsOptional()
-  @IsDateString()
-  startDate?: string;
+  @Type(() => Date)
+  @IsDate()
+  startDate?: Date;
 
   @IsOptional()
-  @IsDateString()
-  dueDate?: string;
-
+  @Type(() => Date)
+  @IsDate()
+  dueDate?: Date;
+  
   @IsEnum(ProjectVisibility)
   visibility!: ProjectVisibility;
 }
