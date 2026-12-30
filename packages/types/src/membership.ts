@@ -1,4 +1,4 @@
-import { MembershipRole, MembershipStatus } from "@repo/database";
+import { DepartmentRole, MembershipRole, MembershipStatus } from "@repo/database";
 
 export interface ChooseMembership {
   role: "OWNER" | "MANAGER" | "MEMBER" | "LEAD";
@@ -71,4 +71,19 @@ export interface MembershipOverviewResponse {
   }[];
 
   generatedAt: Date;
+}
+export interface GetMembersResponse {
+  id: string;
+  role: MembershipRole;
+  status: MembershipStatus;
+  user: [{
+    name: string;
+    email: string;
+  }]
+  departmentAssignments: {
+    role: DepartmentRole;
+    department: {
+      name: string;
+    };
+  }[];
 }

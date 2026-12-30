@@ -50,7 +50,7 @@ export interface GetProjectsResponse {
     name: string;
   };
 
-  tasks: ProjectTaskResponse[];
+  // tasks: ProjectTaskResponse[];
 }
 
 export interface ProjectTaskResponse {
