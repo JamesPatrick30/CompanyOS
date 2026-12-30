@@ -35,7 +35,6 @@ export class PermissionsGuard implements CanActivate {
 
     const user = request.user as AuthSessionPayload | undefined;
 
-    console.log('PermissionsGuard: Checking permissions for user:', user?.userId, 'with metadata:', metadata);
     if (!user) {
       throw new ForbiddenException('Authentication required.');
     }
@@ -46,7 +45,6 @@ export class PermissionsGuard implements CanActivate {
       request,
     );
 
-    console.log('PermissionsGuard: User', user.userId, 'has permission:', hasPermission);
     if (!hasPermission) {
       throw new ForbiddenException('Insufficient permissions.');
     }

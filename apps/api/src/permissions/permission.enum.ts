@@ -37,6 +37,7 @@ export enum Permission {
   TASK_UPDATE = 'task:update',
   TASK_DELETE = 'task:delete',
   TASK_ASSIGN = 'task:assign',
+  TASK_UPDATE_STATUS = 'task:update_status',
 
   // Comments
   PROJECT_COMMENT_CREATE = 'project_comment:create',

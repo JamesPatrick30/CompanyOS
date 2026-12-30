@@ -39,41 +39,48 @@ export class PermissionResolverService {
   ): Promise<boolean> {
     const { scope, permissions } = metadata;
 
-    // Always validate the current organization membership.
     const membership = await this.getMembershipByMembershipId(user);
 
-    if (!membership) {
+    console.log('Membership:', membership);
+    if (!membership || membership.status !== MembershipStatus.ACTIVE) {
       return false;
     }
 
-    // Organization-level authorization.
-    const organizationPermissions = ORGANIZATION_PERMISSIONS[membership.role];
-
-    if (scope === PermissionScope.ORGANIZATION) {
-      return this.hasAllPermissions(organizationPermissions, permissions);
+    if (membership.role === 'OWNER') {
+      console.log('User is OWNER, granting all permissions.');
+      return true;
     }
+    const organizationPermissions =
+      ORGANIZATION_PERMISSIONS[membership.role];
 
-    // Department-level authorization.
-    if (scope === PermissionScope.DEPARTMENT) {
-      return this.hasDepartmentPermissions(
-        membership.membershipId,
-        user.membership.organizationId,
-        request,
+    // Organization-level authorization.
+    if (scope === PermissionScope.ORGANIZATION) {
+      return this.hasAllPermissions(
+        organizationPermissions,
         permissions,
       );
     }
 
-    // Either organization OR department authorization.
-    if (scope === PermissionScope.ORGANIZATION_OR_DEPARTMENT) {
-      // OWNER/ADMIN can perform the operation organization-wide.
-      if (this.hasAllPermissions(organizationPermissions, permissions)) {
-        return true;
-      }
+    // OWNER and ADMIN have organization-wide access
+    // for organization-or-department operations.
+    if (
+      scope === PermissionScope.ORGANIZATION_OR_DEPARTMENT &&
+      ['OWNER', 'ADMIN'].includes(membership.role)
+    ) {
+      return this.hasAllPermissions(
+        organizationPermissions,
+        permissions,
+      );
+    }
 
-      // Otherwise, check the user's role in the target department.
+    // Department-level authorization.
+    if (
+      scope === PermissionScope.DEPARTMENT ||
+      scope === PermissionScope.ORGANIZATION_OR_DEPARTMENT
+    ) {
       return this.hasDepartmentPermissions(
         membership.membershipId,
-        user.membership.organizationId,
+        membership.organizationId,
         request,
         permissions,
       );
@@ -88,13 +95,10 @@ export class PermissionResolverService {
     request: PermissionRequest,
     permissions: PermissionMetadata['permissions'],
   ): Promise<boolean> {
-    // const departmentId =
-    //   request.params?.departmentId ?? request.body?.departmentId;
 
-    const departmentId = request?.user?.department.id
+    const departmentId = request.user?.department?.id;
 
-    if (typeof departmentId !== 'string' || !departmentId) {
-      console.warn('Department ID is missing or invalid in request:', request);
+    if (!departmentId) {
       return false;
     }
 
@@ -104,16 +108,17 @@ export class PermissionResolverService {
       organizationId,
     );
 
-    console.log('Checking department permissions for membershipId:', membershipId, 'departmentId:', departmentId, 'organizationId:', organizationId, 'departmentRole:', departmentRole);
     if (!departmentRole) {
-      console.warn('No department role found for membershipId:', membershipId, 'departmentId:', departmentId, 'organizationId:', organizationId);
       return false;
     }
 
-    const departmentPermissions = DEPARTMENT_PERMISSIONS[departmentRole];
-      console.log('Checking department permissions for membershipId:', membershipId, 'organizationId:', organizationId, 'departmentId:', departmentId, 'required permissions:', permissions, departmentRole);
+    const departmentPermissions =
+      DEPARTMENT_PERMISSIONS[departmentRole];
 
-    return this.hasAllPermissions(departmentPermissions, permissions);
+    return this.hasAllPermissions(
+      departmentPermissions,
+      permissions,
+    );
   }
 
   private hasAllPermissions(
@@ -125,7 +130,6 @@ export class PermissionResolverService {
       return false;
     }
 
-    console.log('Checking permissions. Role permissions:', rolePermissions, 'Required permissions:', requiredPermissions);
     return requiredPermissions.every((permission) =>
       rolePermissions.includes(permission),
     );

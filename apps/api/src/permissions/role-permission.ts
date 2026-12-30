@@ -25,6 +25,13 @@ export const ORGANIZATION_PERMISSIONS = {
     Permission.PROJECT_ARCHIVE,
     Permission.PROJECT_ASSIGN_MANAGER,
     Permission.PROJECT_MANAGE_MEMBERS,
+
+    Permission.TASK_CREATE,
+    Permission.TASK_READ,
+    Permission.TASK_UPDATE,
+    Permission.TASK_ASSIGN,
+    Permission.TASK_UPDATE_STATUS,
+    Permission.TASK_DELETE,
   ],
 
   [MembershipRole.ADMIN]: [
@@ -43,6 +50,12 @@ export const ORGANIZATION_PERMISSIONS = {
     Permission.PROJECT_ARCHIVE,
     Permission.PROJECT_ASSIGN_MANAGER,
     Permission.PROJECT_MANAGE_MEMBERS,
+    Permission.TASK_CREATE,
+    Permission.TASK_READ,
+    Permission.TASK_UPDATE,
+    Permission.TASK_ASSIGN,
+    Permission.TASK_UPDATE_STATUS,
+    Permission.TASK_DELETE,
   ],
 
   [MembershipRole.MEMBER]: [
@@ -68,6 +81,8 @@ export const DEPARTMENT_PERMISSIONS = {
     Permission.TASK_READ,
     Permission.TASK_UPDATE,
     Permission.TASK_ASSIGN,
+    Permission.TASK_UPDATE_STATUS,
+    Permission.TASK_DELETE,
 
     Permission.PROJECT_COMMENT_CREATE,
   ],
@@ -83,6 +98,8 @@ export const DEPARTMENT_PERMISSIONS = {
     Permission.TASK_READ,
     Permission.TASK_UPDATE,
     Permission.TASK_ASSIGN,
+    Permission.TASK_UPDATE_STATUS,
+    Permission.TASK_DELETE,
 
     Permission.PROJECT_COMMENT_CREATE,
   ],
@@ -92,7 +109,7 @@ export const DEPARTMENT_PERMISSIONS = {
 
     Permission.PROJECT_READ,
     Permission.TASK_READ,
-    Permission.TASK_UPDATE,
+    Permission.TASK_UPDATE_STATUS,
 
     Permission.PROJECT_COMMENT_CREATE,
   ],
