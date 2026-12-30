@@ -4,10 +4,11 @@ import type {
   ChooseMembershipResponse,
   MembershipsResponse,
   MembershipOverviewResponse,
+  GetMembersResponse
 } from "@repo/types";
 
 export const getMemberships = (): Promise<ChooseMembership[]> =>
-  apiFetch("/memberships");
+  apiFetch("/memberships/onboarding");
 
 export const chooseMembership = (
   membershipId: string,
@@ -20,3 +21,8 @@ export const getMyMembership = (): Promise<MembershipsResponse> =>
 
 export const getMembershipOverview = (): Promise<MembershipOverviewResponse> =>
   apiFetch("/memberships/overview");
+
+
+export const getMembers = (
+): Promise<GetMembersResponse[]> =>
+  apiFetch(`/memberships`);
