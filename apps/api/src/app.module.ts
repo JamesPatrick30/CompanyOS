@@ -15,6 +15,7 @@ import { MembershipsModule } from './memberships/memberships.module';
 import { CommonModule } from './common/common.module';
 import { ProjectsModule } from './projects/projects.module';
 import { PermissionsModule } from './permissions/permissions.module';
+import { TasksModule } from './tasks/tasks.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { PermissionsModule } from './permissions/permissions.module';
     CommonModule,
     ProjectsModule,
     PermissionsModule,
+    TasksModule,
   ],
   controllers: [AppController],
   providers: [AppService],

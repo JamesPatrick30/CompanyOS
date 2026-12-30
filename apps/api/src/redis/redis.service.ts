@@ -1,63 +1,157 @@
+
 import { Inject, Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { REDIS_CLIENT } from '@repo/redis';
 
 @Injectable()
 export class RedisService {
+  private readonly DEFAULT_TTL = 600; // 10 minutes
+
   constructor(
     @Inject(REDIS_CLIENT)
     private readonly redis: Redis,
   ) {}
 
-  //   default ttl is 10 minutes
-  async set(key: string, value: string, ttl = 600) {
-    if (ttl) {
-      return this.redis.set(key, value, 'EX', ttl);
+  /**
+   * Validate TTL values.
+   * null means no expiration.
+   */
+  private validateTTL(ttl: number | null): void {
+    if (ttl !== null && (!Number.isInteger(ttl) || ttl <= 0)) {
+      throw new Error('TTL must be a positive integer or null');
     }
-
-    return this.redis.set(key, value);
   }
 
-  async get(key: string) {
+  // =========================
+  // STRING OPERATIONS
+  // =========================
+
+  async set(
+    key: string,
+    value: string,
+    ttl: number | null = this.DEFAULT_TTL,
+  ): Promise<'OK'> {
+    this.validateTTL(ttl);
+
+    if (ttl === null) {
+      return this.redis.set(key, value);
+    }
+
+    return this.redis.set(key, value, 'EX', ttl);
+  }
+
+  async get(key: string): Promise<string | null> {
     return this.redis.get(key);
   }
 
-  async del(key: string) {
-    return this.redis.del(key);
+  async del(...keys: string[]): Promise<number> {
+    if (keys.length === 0) return 0;
+
+    return this.redis.del(...keys);
   }
 
-  async exists(key: string) {
-    return this.redis.exists(key);
+  async exists(key: string): Promise<boolean> {
+    const result = await this.redis.exists(key);
+    return result === 1;
   }
 
-  // add a value to a list
-  async lpush(key: string, value: string, ttl?: number): Promise<number> {
-    const pipeline = this.redis.pipeline();
+  // =========================
+  // JSON OPERATIONS
+  // =========================
 
-    pipeline.lpush(key, value);
+  async setJson<T>(
+    key: string,
+    value: T,
+    ttl: number | null = this.DEFAULT_TTL,
+  ): Promise<'OK'> {
+    const serialized = JSON.stringify(value);
 
-    if (ttl !== undefined && ttl > 0) {
-      pipeline.expire(key, ttl);
+    if (serialized === undefined) {
+      throw new Error('Value cannot be serialized to JSON');
     }
 
-    const results = await pipeline.exec();
+    return this.set(key, serialized, ttl);
+  }
+
+  async getJson<T>(key: string): Promise<T | null> {
+    const value = await this.get(key);
+
+    if (value === null) return null;
+
+    try {
+      return JSON.parse(value) as T;
+    } catch (error) {
+      if (error instanceof SyntaxError) {
+        // Remove corrupted cache data.
+        await this.del(key);
+      }
+
+      throw error;
+    }
+  }
+
+  // =========================
+  // LIST OPERATIONS
+  // =========================
+
+  async lpush(
+    key: string,
+    value: string,
+    ttl?: number,
+  ): Promise<number> {
+    if (ttl !== undefined) {
+      this.validateTTL(ttl);
+    }
+
+    const transaction = this.redis.multi();
+
+    transaction.lpush(key, value);
+
+    if (ttl !== undefined) {
+      transaction.expire(key, ttl);
+    }
+
+    const results = await transaction.exec();
 
     if (!results) {
-      throw new Error('Redis pipeline execution failed');
+      throw new Error('Redis transaction execution failed');
     }
 
-    const [pushResult] = results;
-
-    const [pushError, length] = pushResult;
-
-    if (pushError) {
-      throw pushError;
+    // Check every command result.
+    for (const [error] of results) {
+      if (error) throw error;
     }
 
-    return length as number;
+    const length = results[0][1];
+
+    if (typeof length !== 'number') {
+      throw new Error('Unexpected Redis LPUSH result');
+    }
+
+    return length;
   }
-  // get all items from a list
-  async lrange(key: string) {
-    return this.redis.lrange(key, 0, -1);
+
+  async lrange(
+    key: string,
+    start = 0,
+    stop = -1,
+  ): Promise<string[]> {
+    return this.redis.lrange(key, start, stop);
+  }
+
+  // =========================
+  // EXPIRATION OPERATIONS
+  // =========================
+
+  async expire(key: string, ttl: number): Promise<boolean> {
+    this.validateTTL(ttl);
+
+    const result = await this.redis.expire(key, ttl);
+
+    return result === 1;
+  }
+
+  async ttl(key: string): Promise<number> {
+    return this.redis.ttl(key);
   }
 }

@@ -17,6 +17,7 @@ import type {
   ChooseMembership,
   MembershipOverviewResponse,
   MembershipsResponse,
+  GetMembersResponse
 } from '@repo/types';
 import { AuthSessionPayload } from '../auth/interfaces/jwt-payload.interface';
 @Injectable()
@@ -486,6 +487,97 @@ export class MembershipsService {
     };
   }
 
+  async getMemberships(user: AuthSessionPayload): Promise<GetMembersResponse[]> {
+
+    const membershipRole = user.membership.role;
+    const departmentRole = user.department?.role;
+
+    if (!membershipRole) {
+      throw new ForbiddenException(
+        'Membership role not found for the user',
+      );
+    }
+
+    if (membershipRole === MembershipRole.OWNER) {
+      const memberships = await this.prisma.membership.findMany({
+        where: { organizationId: user.membership.organizationId },
+        select: {
+          id: true,
+          role: true,
+          status: true,
+          user: {
+            select: {
+              name: true,
+              email: true,
+            },
+          },
+          departmentAssignments: {
+            select: {
+              role: true,
+              department: {
+                select: {
+                  name: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      return memberships.map((membership) => ({
+        ...membership,
+        user: [membership.user] as [typeof membership.user],
+      }));
+    }
+
+    if (!user.department?.id) {
+      throw new ForbiddenException(
+        'Department ID not found for the user',
+      );
+    }
+    if (!departmentRole) {
+      throw new ForbiddenException(
+        'Department role not found for the user',
+      );
+    }
+
+    const memberships = await this.prisma.membership.findMany({
+      where: {
+        organizationId: user.membership.organizationId,
+        departmentAssignments: {
+          some: {
+            departmentId: user.department.id,
+          },
+        },
+      },
+      select: {
+        id: true,
+        role: true,
+        status: true,
+        user: {
+          select: {
+            name: true,
+            email: true,
+          },
+        },
+        departmentAssignments: {
+          select: {
+            role: true,
+            department: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    return memberships.map((membership) => ({
+      ...membership,
+      user: [membership.user] as [typeof membership.user],
+    }));
+  }
   async updateMembershipStatus(
     user: AuthSessionPayload,
     membershipId: string,

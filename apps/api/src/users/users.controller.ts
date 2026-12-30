@@ -43,7 +43,6 @@ export class UsersController {
   async getCurrentUser(
     @CurrentUser() user: AuthSessionPayload
   ) {
-    console.log('Current user:', user);
     return this.usersService.getUser(user);
   }
 }

@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Get, Param } from '@nestjs/common';
+import { Controller, Post, Body, Get, Param, Patch } from '@nestjs/common';
 import { ProjectsService } from './projects.service';
 import { PermissionsGuard } from '../auth/guards/permission.guard';
 import { UseGuards } from '@nestjs/common';
@@ -48,5 +48,18 @@ export class ProjectsController {
     @Param('departmentId') departmentId: string
   ) {
     return this.projectsService.getProjectsByDepartment(user, departmentId);
+  }
+
+  @Patch(':projectId')
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION_OR_DEPARTMENT,
+    Permission.PROJECT_UPDATE,
+  )
+  async updateProject(
+    @CurrentUser() user: AuthSessionPayload,
+    @Param('projectId') projectId: string,
+    @Body() dto: CreateProjectDto,
+  ) {
+    return this.projectsService.updateProject(user, projectId, dto);
   }
 }

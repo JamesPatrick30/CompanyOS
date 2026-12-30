@@ -20,9 +20,10 @@ import { Permission } from '../permissions/permission.enum';
 export class MembershipsController {
   constructor(private readonly membershipsService: MembershipsService) {}
   @UseGuards(OnboardGuard)
-  @Get()
+  @Get('onboarding')
   async getMemberships(@OnboardingUser() user: OnboardingTokenPayload) {
     // Implement logic to retrieve memberships
+    console.log('Onboarding User:', user);
     return this.membershipsService.getMembershipsByUserId(user.sub);
   }
 
@@ -53,6 +54,20 @@ export class MembershipsController {
     @Param('id') id: string,
   ) {
     return await this.membershipsService.getMembershipByMembershipId(user);
+  }
+
+  @Get()
+  @RequirePermissions(
+    PermissionScope.ORGANIZATION_OR_DEPARTMENT, 
+    Permission.MEMBER_READ
+  )
+  @UseGuards(JwtAuthGuard, PermissionsGuard)
+  async getMembershipsByOrganization(
+    @CurrentUser() user: AuthSessionPayload,
+  ) {
+    return await this.membershipsService.getMemberships(
+      user,
+    );
   }
 
   @UseGuards(JwtAuthGuard, PermissionsGuard)
