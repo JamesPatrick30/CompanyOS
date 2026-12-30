@@ -67,3 +67,8 @@ export type ProjectComment = Prisma.ProjectCommentModel
  * 
  */
 export type TaskComment = Prisma.TaskCommentModel
+/**
+ * Model CalendarEvent
+ * 
+ */
+export type CalendarEvent = Prisma.CalendarEventModel

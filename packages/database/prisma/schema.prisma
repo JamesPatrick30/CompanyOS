@@ -63,6 +63,9 @@ model Organization {
   projects Project[]
   tasks    Task[]
 
+  // Calendar Events
+  calendarEvents CalendarEvent[]
+
   @@index([createdByUserId])
 }
 
@@ -98,6 +101,7 @@ model Membership {
   projectComments ProjectComment[]
   taskComments    TaskComment[]
 
+  calendarEvents CalendarEvent[]
   @@unique([id, organizationId])
   @@unique([userId, organizationId])
   @@index([organizationId, status])
@@ -139,6 +143,8 @@ model Department {
   updatedAt DateTime @updatedAt
 
   projects Project[]
+
+  calendarEvents CalendarEvent[]
 
   @@unique([id, organizationId])
   @@unique([organizationId, name])
@@ -369,4 +375,50 @@ enum TaskPriority {
   MEDIUM
   HIGH
   URGENT
+}
+
+model CalendarEvent {
+  id             String @id @default(uuid())
+  organizationId String
+
+  title       String
+  description String?
+
+  type       CalendarEventType
+  visibility CalendarVisibility @default(DEPARTMENT)
+
+  departmentId String?
+
+  startAt DateTime
+  endAt   DateTime
+
+  isAllDay Boolean @default(false)
+  location String?
+
+  createdByMembershipId String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId],references: [organizationId],onDelete: Cascade)
+
+  department Department? @relation(fields: [departmentId, organizationId],references: [id, organizationId],onDelete: Restrict)
+
+  createdBy Membership @relation(fields: [createdByMembershipId, organizationId],references: [id, organizationId],onDelete: Restrict)
+
+  @@index([organizationId, startAt])
+  @@index([organizationId, departmentId, startAt])
+}
+
+enum CalendarEventType {
+  MEETING
+  COMPANY_EVENT
+  TRAINING
+  OTHER
+}
+
+enum CalendarVisibility {
+  ORGANIZATION
+  DEPARTMENT
+  PRIVATE
 }

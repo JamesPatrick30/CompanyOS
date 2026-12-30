@@ -60,7 +60,8 @@ export const ModelName = {
   Project: 'Project',
   Task: 'Task',
   ProjectComment: 'ProjectComment',
-  TaskComment: 'TaskComment'
+  TaskComment: 'TaskComment',
+  CalendarEvent: 'CalendarEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -226,6 +227,26 @@ export const TaskCommentScalarFieldEnum = {
 } as const
 
 export type TaskCommentScalarFieldEnum = (typeof TaskCommentScalarFieldEnum)[keyof typeof TaskCommentScalarFieldEnum]
+
+
+export const CalendarEventScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  title: 'title',
+  description: 'description',
+  type: 'type',
+  visibility: 'visibility',
+  departmentId: 'departmentId',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  isAllDay: 'isAllDay',
+  location: 'location',
+  createdByMembershipId: 'createdByMembershipId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CalendarEventScalarFieldEnum = (typeof CalendarEventScalarFieldEnum)[keyof typeof CalendarEventScalarFieldEnum]
 
 
 export const SortOrder = {

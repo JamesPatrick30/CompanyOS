@@ -96,3 +96,22 @@ export const TaskPriority = {
 } as const
 
 export type TaskPriority = (typeof TaskPriority)[keyof typeof TaskPriority]
+
+
+export const CalendarEventType = {
+  MEETING: 'MEETING',
+  COMPANY_EVENT: 'COMPANY_EVENT',
+  TRAINING: 'TRAINING',
+  OTHER: 'OTHER'
+} as const
+
+export type CalendarEventType = (typeof CalendarEventType)[keyof typeof CalendarEventType]
+
+
+export const CalendarVisibility = {
+  ORGANIZATION: 'ORGANIZATION',
+  DEPARTMENT: 'DEPARTMENT',
+  PRIVATE: 'PRIVATE'
+} as const
+
+export type CalendarVisibility = (typeof CalendarVisibility)[keyof typeof CalendarVisibility]

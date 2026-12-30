@@ -208,6 +208,7 @@ export type MembershipWhereInput = {
   createdTasks?: Prisma.TaskListRelationFilter
   projectComments?: Prisma.ProjectCommentListRelationFilter
   taskComments?: Prisma.TaskCommentListRelationFilter
+  calendarEvents?: Prisma.CalendarEventListRelationFilter
 }
 
 export type MembershipOrderByWithRelationInput = {
@@ -228,6 +229,7 @@ export type MembershipOrderByWithRelationInput = {
   createdTasks?: Prisma.TaskOrderByRelationAggregateInput
   projectComments?: Prisma.ProjectCommentOrderByRelationAggregateInput
   taskComments?: Prisma.TaskCommentOrderByRelationAggregateInput
+  calendarEvents?: Prisma.CalendarEventOrderByRelationAggregateInput
 }
 
 export type MembershipWhereUniqueInput = Prisma.AtLeast<{
@@ -253,6 +255,7 @@ export type MembershipWhereUniqueInput = Prisma.AtLeast<{
   createdTasks?: Prisma.TaskListRelationFilter
   projectComments?: Prisma.ProjectCommentListRelationFilter
   taskComments?: Prisma.TaskCommentListRelationFilter
+  calendarEvents?: Prisma.CalendarEventListRelationFilter
 }, "id" | "id_organizationId" | "userId_organizationId">
 
 export type MembershipOrderByWithAggregationInput = {
@@ -297,6 +300,7 @@ export type MembershipCreateInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateInput = {
@@ -315,6 +319,7 @@ export type MembershipUncheckedCreateInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUpdateInput = {
@@ -333,6 +338,7 @@ export type MembershipUpdateInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateInput = {
@@ -351,6 +357,7 @@ export type MembershipUncheckedUpdateInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipCreateManyInput = {
@@ -649,6 +656,20 @@ export type MembershipUpdateOneRequiredWithoutTaskCommentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutTaskCommentsInput, Prisma.MembershipUpdateWithoutTaskCommentsInput>, Prisma.MembershipUncheckedUpdateWithoutTaskCommentsInput>
 }
 
+export type MembershipCreateNestedOneWithoutCalendarEventsInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutCalendarEventsInput, Prisma.MembershipUncheckedCreateWithoutCalendarEventsInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutCalendarEventsInput
+  connect?: Prisma.MembershipWhereUniqueInput
+}
+
+export type MembershipUpdateOneRequiredWithoutCalendarEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutCalendarEventsInput, Prisma.MembershipUncheckedCreateWithoutCalendarEventsInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutCalendarEventsInput
+  upsert?: Prisma.MembershipUpsertWithoutCalendarEventsInput
+  connect?: Prisma.MembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutCalendarEventsInput, Prisma.MembershipUpdateWithoutCalendarEventsInput>, Prisma.MembershipUncheckedUpdateWithoutCalendarEventsInput>
+}
+
 export type MembershipCreateWithoutUserInput = {
   id?: string
   role: $Enums.MembershipRole
@@ -664,6 +685,7 @@ export type MembershipCreateWithoutUserInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutUserInput = {
@@ -681,6 +703,7 @@ export type MembershipUncheckedCreateWithoutUserInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutUserInput = {
@@ -737,6 +760,7 @@ export type MembershipCreateWithoutOrganizationInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutOrganizationInput = {
@@ -754,6 +778,7 @@ export type MembershipUncheckedCreateWithoutOrganizationInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutOrganizationInput = {
@@ -797,6 +822,7 @@ export type MembershipCreateWithoutInvitationInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutInvitationInput = {
@@ -814,6 +840,7 @@ export type MembershipUncheckedCreateWithoutInvitationInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutInvitationInput = {
@@ -847,6 +874,7 @@ export type MembershipUpdateWithoutInvitationInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutInvitationInput = {
@@ -864,6 +892,7 @@ export type MembershipUncheckedUpdateWithoutInvitationInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipCreateWithoutDepartmentAssignmentsInput = {
@@ -881,6 +910,7 @@ export type MembershipCreateWithoutDepartmentAssignmentsInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutDepartmentAssignmentsInput = {
@@ -898,6 +928,7 @@ export type MembershipUncheckedCreateWithoutDepartmentAssignmentsInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutDepartmentAssignmentsInput = {
@@ -931,6 +962,7 @@ export type MembershipUpdateWithoutDepartmentAssignmentsInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutDepartmentAssignmentsInput = {
@@ -948,6 +980,7 @@ export type MembershipUncheckedUpdateWithoutDepartmentAssignmentsInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipCreateWithoutManagedProjectsInput = {
@@ -965,6 +998,7 @@ export type MembershipCreateWithoutManagedProjectsInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutManagedProjectsInput = {
@@ -982,6 +1016,7 @@ export type MembershipUncheckedCreateWithoutManagedProjectsInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutManagedProjectsInput = {
@@ -1004,6 +1039,7 @@ export type MembershipCreateWithoutCreatedProjectsInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutCreatedProjectsInput = {
@@ -1021,6 +1057,7 @@ export type MembershipUncheckedCreateWithoutCreatedProjectsInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutCreatedProjectsInput = {
@@ -1054,6 +1091,7 @@ export type MembershipUpdateWithoutManagedProjectsInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutManagedProjectsInput = {
@@ -1071,6 +1109,7 @@ export type MembershipUncheckedUpdateWithoutManagedProjectsInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUpsertWithoutCreatedProjectsInput = {
@@ -1099,6 +1138,7 @@ export type MembershipUpdateWithoutCreatedProjectsInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutCreatedProjectsInput = {
@@ -1116,6 +1156,7 @@ export type MembershipUncheckedUpdateWithoutCreatedProjectsInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipCreateWithoutCreatedTasksInput = {
@@ -1133,6 +1174,7 @@ export type MembershipCreateWithoutCreatedTasksInput = {
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutCreatedTasksInput = {
@@ -1150,6 +1192,7 @@ export type MembershipUncheckedCreateWithoutCreatedTasksInput = {
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutCreatedTasksInput = {
@@ -1172,6 +1215,7 @@ export type MembershipCreateWithoutAssignedTasksInput = {
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutAssignedTasksInput = {
@@ -1189,6 +1233,7 @@ export type MembershipUncheckedCreateWithoutAssignedTasksInput = {
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutAssignedTasksInput = {
@@ -1222,6 +1267,7 @@ export type MembershipUpdateWithoutCreatedTasksInput = {
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutCreatedTasksInput = {
@@ -1239,6 +1285,7 @@ export type MembershipUncheckedUpdateWithoutCreatedTasksInput = {
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUpsertWithoutAssignedTasksInput = {
@@ -1267,6 +1314,7 @@ export type MembershipUpdateWithoutAssignedTasksInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutAssignedTasksInput = {
@@ -1284,6 +1332,7 @@ export type MembershipUncheckedUpdateWithoutAssignedTasksInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipCreateWithoutProjectCommentsInput = {
@@ -1301,6 +1350,7 @@ export type MembershipCreateWithoutProjectCommentsInput = {
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutProjectCommentsInput = {
@@ -1318,6 +1368,7 @@ export type MembershipUncheckedCreateWithoutProjectCommentsInput = {
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutProjectCommentsInput = {
@@ -1351,6 +1402,7 @@ export type MembershipUpdateWithoutProjectCommentsInput = {
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutProjectCommentsInput = {
@@ -1368,6 +1420,7 @@ export type MembershipUncheckedUpdateWithoutProjectCommentsInput = {
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipCreateWithoutTaskCommentsInput = {
@@ -1385,6 +1438,7 @@ export type MembershipCreateWithoutTaskCommentsInput = {
   assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipUncheckedCreateWithoutTaskCommentsInput = {
@@ -1402,6 +1456,7 @@ export type MembershipUncheckedCreateWithoutTaskCommentsInput = {
   assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
   createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
   projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type MembershipCreateOrConnectWithoutTaskCommentsInput = {
@@ -1435,6 +1490,7 @@ export type MembershipUpdateWithoutTaskCommentsInput = {
   assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutTaskCommentsInput = {
@@ -1452,6 +1508,95 @@ export type MembershipUncheckedUpdateWithoutTaskCommentsInput = {
   assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type MembershipCreateWithoutCalendarEventsInput = {
+  id?: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutMembersInput
+  departmentAssignments?: Prisma.DepartmentMembershipCreateNestedManyWithoutMembershipInput
+  invitation?: Prisma.InvitationCreateNestedOneWithoutMembershipInput
+  managedProjects?: Prisma.ProjectCreateNestedManyWithoutManagerInput
+  createdProjects?: Prisma.ProjectCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TaskCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskCreateNestedManyWithoutCreatedByInput
+  projectComments?: Prisma.ProjectCommentCreateNestedManyWithoutAuthorInput
+  taskComments?: Prisma.TaskCommentCreateNestedManyWithoutAuthorInput
+}
+
+export type MembershipUncheckedCreateWithoutCalendarEventsInput = {
+  id?: string
+  userId: string
+  organizationId: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  departmentAssignments?: Prisma.DepartmentMembershipUncheckedCreateNestedManyWithoutMembershipInput
+  invitation?: Prisma.InvitationUncheckedCreateNestedOneWithoutMembershipInput
+  managedProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutManagerInput
+  createdProjects?: Prisma.ProjectUncheckedCreateNestedManyWithoutCreatedByInput
+  assignedTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutAssigneeInput
+  createdTasks?: Prisma.TaskUncheckedCreateNestedManyWithoutCreatedByInput
+  projectComments?: Prisma.ProjectCommentUncheckedCreateNestedManyWithoutAuthorInput
+  taskComments?: Prisma.TaskCommentUncheckedCreateNestedManyWithoutAuthorInput
+}
+
+export type MembershipCreateOrConnectWithoutCalendarEventsInput = {
+  where: Prisma.MembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutCalendarEventsInput, Prisma.MembershipUncheckedCreateWithoutCalendarEventsInput>
+}
+
+export type MembershipUpsertWithoutCalendarEventsInput = {
+  update: Prisma.XOR<Prisma.MembershipUpdateWithoutCalendarEventsInput, Prisma.MembershipUncheckedUpdateWithoutCalendarEventsInput>
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutCalendarEventsInput, Prisma.MembershipUncheckedCreateWithoutCalendarEventsInput>
+  where?: Prisma.MembershipWhereInput
+}
+
+export type MembershipUpdateToOneWithWhereWithoutCalendarEventsInput = {
+  where?: Prisma.MembershipWhereInput
+  data: Prisma.XOR<Prisma.MembershipUpdateWithoutCalendarEventsInput, Prisma.MembershipUncheckedUpdateWithoutCalendarEventsInput>
+}
+
+export type MembershipUpdateWithoutCalendarEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembersNestedInput
+  departmentAssignments?: Prisma.DepartmentMembershipUpdateManyWithoutMembershipNestedInput
+  invitation?: Prisma.InvitationUpdateOneWithoutMembershipNestedInput
+  managedProjects?: Prisma.ProjectUpdateManyWithoutManagerNestedInput
+  createdProjects?: Prisma.ProjectUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TaskUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
+  projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
+  taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+}
+
+export type MembershipUncheckedUpdateWithoutCalendarEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  departmentAssignments?: Prisma.DepartmentMembershipUncheckedUpdateManyWithoutMembershipNestedInput
+  invitation?: Prisma.InvitationUncheckedUpdateOneWithoutMembershipNestedInput
+  managedProjects?: Prisma.ProjectUncheckedUpdateManyWithoutManagerNestedInput
+  createdProjects?: Prisma.ProjectUncheckedUpdateManyWithoutCreatedByNestedInput
+  assignedTasks?: Prisma.TaskUncheckedUpdateManyWithoutAssigneeNestedInput
+  createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
+  projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
 }
 
 export type MembershipCreateManyUserInput = {
@@ -1478,6 +1623,7 @@ export type MembershipUpdateWithoutUserInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutUserInput = {
@@ -1495,6 +1641,7 @@ export type MembershipUncheckedUpdateWithoutUserInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutUserInput = {
@@ -1530,6 +1677,7 @@ export type MembershipUpdateWithoutOrganizationInput = {
   createdTasks?: Prisma.TaskUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutOrganizationInput = {
@@ -1547,6 +1695,7 @@ export type MembershipUncheckedUpdateWithoutOrganizationInput = {
   createdTasks?: Prisma.TaskUncheckedUpdateManyWithoutCreatedByNestedInput
   projectComments?: Prisma.ProjectCommentUncheckedUpdateManyWithoutAuthorNestedInput
   taskComments?: Prisma.TaskCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1571,6 +1720,7 @@ export type MembershipCountOutputType = {
   createdTasks: number
   projectComments: number
   taskComments: number
+  calendarEvents: number
 }
 
 export type MembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1581,6 +1731,7 @@ export type MembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extens
   createdTasks?: boolean | MembershipCountOutputTypeCountCreatedTasksArgs
   projectComments?: boolean | MembershipCountOutputTypeCountProjectCommentsArgs
   taskComments?: boolean | MembershipCountOutputTypeCountTaskCommentsArgs
+  calendarEvents?: boolean | MembershipCountOutputTypeCountCalendarEventsArgs
 }
 
 /**
@@ -1642,6 +1793,13 @@ export type MembershipCountOutputTypeCountTaskCommentsArgs<ExtArgs extends runti
   where?: Prisma.TaskCommentWhereInput
 }
 
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeCountCalendarEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalendarEventWhereInput
+}
+
 
 export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1661,6 +1819,7 @@ export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   createdTasks?: boolean | Prisma.Membership$createdTasksArgs<ExtArgs>
   projectComments?: boolean | Prisma.Membership$projectCommentsArgs<ExtArgs>
   taskComments?: boolean | Prisma.Membership$taskCommentsArgs<ExtArgs>
+  calendarEvents?: boolean | Prisma.Membership$calendarEventsArgs<ExtArgs>
   _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["membership"]>
 
@@ -1710,6 +1869,7 @@ export type MembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   createdTasks?: boolean | Prisma.Membership$createdTasksArgs<ExtArgs>
   projectComments?: boolean | Prisma.Membership$projectCommentsArgs<ExtArgs>
   taskComments?: boolean | Prisma.Membership$taskCommentsArgs<ExtArgs>
+  calendarEvents?: boolean | Prisma.Membership$calendarEventsArgs<ExtArgs>
   _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MembershipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1734,6 +1894,7 @@ export type $MembershipPayload<ExtArgs extends runtime.Types.Extensions.Internal
     createdTasks: Prisma.$TaskPayload<ExtArgs>[]
     projectComments: Prisma.$ProjectCommentPayload<ExtArgs>[]
     taskComments: Prisma.$TaskCommentPayload<ExtArgs>[]
+    calendarEvents: Prisma.$CalendarEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2147,6 +2308,7 @@ export interface Prisma__MembershipClient<T, Null = never, ExtArgs extends runti
   createdTasks<T extends Prisma.Membership$createdTasksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$createdTasksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projectComments<T extends Prisma.Membership$projectCommentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$projectCommentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   taskComments<T extends Prisma.Membership$taskCommentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$taskCommentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TaskCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  calendarEvents<T extends Prisma.Membership$calendarEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$calendarEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2768,6 +2930,30 @@ export type Membership$taskCommentsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.TaskCommentScalarFieldEnum | Prisma.TaskCommentScalarFieldEnum[]
+}
+
+/**
+ * Membership.calendarEvents
+ */
+export type Membership$calendarEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalendarEvent
+   */
+  select?: Prisma.CalendarEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalendarEvent
+   */
+  omit?: Prisma.CalendarEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalendarEventInclude<ExtArgs> | null
+  where?: Prisma.CalendarEventWhereInput
+  orderBy?: Prisma.CalendarEventOrderByWithRelationInput | Prisma.CalendarEventOrderByWithRelationInput[]
+  cursor?: Prisma.CalendarEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalendarEventScalarFieldEnum | Prisma.CalendarEventScalarFieldEnum[]
 }
 
 /**

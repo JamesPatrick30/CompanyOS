@@ -301,6 +301,40 @@ export type EnumTaskPriorityWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumTaskPriorityFilter<$PrismaModel>
 }
 
+export type EnumCalendarEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CalendarEventType | Prisma.EnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCalendarEventTypeFilter<$PrismaModel> | $Enums.CalendarEventType
+}
+
+export type EnumCalendarVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.CalendarVisibility | Prisma.EnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.CalendarVisibility[] | Prisma.ListEnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CalendarVisibility[] | Prisma.ListEnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCalendarVisibilityFilter<$PrismaModel> | $Enums.CalendarVisibility
+}
+
+export type EnumCalendarEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CalendarEventType | Prisma.EnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCalendarEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.CalendarEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCalendarEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCalendarEventTypeFilter<$PrismaModel>
+}
+
+export type EnumCalendarVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CalendarVisibility | Prisma.EnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.CalendarVisibility[] | Prisma.ListEnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CalendarVisibility[] | Prisma.ListEnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCalendarVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.CalendarVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCalendarVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCalendarVisibilityFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -599,6 +633,40 @@ export type NestedEnumTaskPriorityWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTaskPriorityFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTaskPriorityFilter<$PrismaModel>
+}
+
+export type NestedEnumCalendarEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.CalendarEventType | Prisma.EnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCalendarEventTypeFilter<$PrismaModel> | $Enums.CalendarEventType
+}
+
+export type NestedEnumCalendarVisibilityFilter<$PrismaModel = never> = {
+  equals?: $Enums.CalendarVisibility | Prisma.EnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.CalendarVisibility[] | Prisma.ListEnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CalendarVisibility[] | Prisma.ListEnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCalendarVisibilityFilter<$PrismaModel> | $Enums.CalendarVisibility
+}
+
+export type NestedEnumCalendarEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CalendarEventType | Prisma.EnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CalendarEventType[] | Prisma.ListEnumCalendarEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCalendarEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.CalendarEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCalendarEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCalendarEventTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumCalendarVisibilityWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.CalendarVisibility | Prisma.EnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  in?: $Enums.CalendarVisibility[] | Prisma.ListEnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  notIn?: $Enums.CalendarVisibility[] | Prisma.ListEnumCalendarVisibilityFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumCalendarVisibilityWithAggregatesFilter<$PrismaModel> | $Enums.CalendarVisibility
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumCalendarVisibilityFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumCalendarVisibilityFilter<$PrismaModel>
 }
 
 

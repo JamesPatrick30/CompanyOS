@@ -194,6 +194,7 @@ export type DepartmentWhereInput = {
   assignments?: Prisma.DepartmentMembershipListRelationFilter
   invitations?: Prisma.InvitationListRelationFilter
   projects?: Prisma.ProjectListRelationFilter
+  calendarEvents?: Prisma.CalendarEventListRelationFilter
 }
 
 export type DepartmentOrderByWithRelationInput = {
@@ -207,6 +208,7 @@ export type DepartmentOrderByWithRelationInput = {
   assignments?: Prisma.DepartmentMembershipOrderByRelationAggregateInput
   invitations?: Prisma.InvitationOrderByRelationAggregateInput
   projects?: Prisma.ProjectOrderByRelationAggregateInput
+  calendarEvents?: Prisma.CalendarEventOrderByRelationAggregateInput
 }
 
 export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
@@ -225,6 +227,7 @@ export type DepartmentWhereUniqueInput = Prisma.AtLeast<{
   assignments?: Prisma.DepartmentMembershipListRelationFilter
   invitations?: Prisma.InvitationListRelationFilter
   projects?: Prisma.ProjectListRelationFilter
+  calendarEvents?: Prisma.CalendarEventListRelationFilter
 }, "id" | "id_organizationId" | "organizationId_name">
 
 export type DepartmentOrderByWithAggregationInput = {
@@ -261,6 +264,7 @@ export type DepartmentCreateInput = {
   assignments?: Prisma.DepartmentMembershipCreateNestedManyWithoutDepartmentInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutDepartmentInput
   projects?: Prisma.ProjectCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateInput = {
@@ -273,6 +277,7 @@ export type DepartmentUncheckedCreateInput = {
   assignments?: Prisma.DepartmentMembershipUncheckedCreateNestedManyWithoutDepartmentInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutDepartmentInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUpdateInput = {
@@ -285,6 +290,7 @@ export type DepartmentUpdateInput = {
   assignments?: Prisma.DepartmentMembershipUpdateManyWithoutDepartmentNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutDepartmentNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateInput = {
@@ -297,6 +303,7 @@ export type DepartmentUncheckedUpdateInput = {
   assignments?: Prisma.DepartmentMembershipUncheckedUpdateManyWithoutDepartmentNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutDepartmentNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyInput = {
@@ -375,6 +382,11 @@ export type DepartmentMinOrderByAggregateInput = {
 export type DepartmentScalarRelationFilter = {
   is?: Prisma.DepartmentWhereInput
   isNot?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentNullableScalarRelationFilter = {
+  is?: Prisma.DepartmentWhereInput | null
+  isNot?: Prisma.DepartmentWhereInput | null
 }
 
 export type DepartmentCreateNestedManyWithoutOrganizationInput = {
@@ -461,6 +473,22 @@ export type DepartmentUpdateOneRequiredWithoutProjectsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutProjectsInput, Prisma.DepartmentUpdateWithoutProjectsInput>, Prisma.DepartmentUncheckedUpdateWithoutProjectsInput>
 }
 
+export type DepartmentCreateNestedOneWithoutCalendarEventsInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutCalendarEventsInput, Prisma.DepartmentUncheckedCreateWithoutCalendarEventsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutCalendarEventsInput
+  connect?: Prisma.DepartmentWhereUniqueInput
+}
+
+export type DepartmentUpdateOneWithoutCalendarEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.DepartmentCreateWithoutCalendarEventsInput, Prisma.DepartmentUncheckedCreateWithoutCalendarEventsInput>
+  connectOrCreate?: Prisma.DepartmentCreateOrConnectWithoutCalendarEventsInput
+  upsert?: Prisma.DepartmentUpsertWithoutCalendarEventsInput
+  disconnect?: Prisma.DepartmentWhereInput | boolean
+  delete?: Prisma.DepartmentWhereInput | boolean
+  connect?: Prisma.DepartmentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DepartmentUpdateToOneWithWhereWithoutCalendarEventsInput, Prisma.DepartmentUpdateWithoutCalendarEventsInput>, Prisma.DepartmentUncheckedUpdateWithoutCalendarEventsInput>
+}
+
 export type DepartmentCreateWithoutOrganizationInput = {
   id?: string
   name: string
@@ -470,6 +498,7 @@ export type DepartmentCreateWithoutOrganizationInput = {
   assignments?: Prisma.DepartmentMembershipCreateNestedManyWithoutDepartmentInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutDepartmentInput
   projects?: Prisma.ProjectCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutOrganizationInput = {
@@ -481,6 +510,7 @@ export type DepartmentUncheckedCreateWithoutOrganizationInput = {
   assignments?: Prisma.DepartmentMembershipUncheckedCreateNestedManyWithoutDepartmentInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutDepartmentInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutOrganizationInput = {
@@ -530,6 +560,7 @@ export type DepartmentCreateWithoutInvitationsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
   assignments?: Prisma.DepartmentMembershipCreateNestedManyWithoutDepartmentInput
   projects?: Prisma.ProjectCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutInvitationsInput = {
@@ -541,6 +572,7 @@ export type DepartmentUncheckedCreateWithoutInvitationsInput = {
   updatedAt?: Date | string
   assignments?: Prisma.DepartmentMembershipUncheckedCreateNestedManyWithoutDepartmentInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutInvitationsInput = {
@@ -568,6 +600,7 @@ export type DepartmentUpdateWithoutInvitationsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
   assignments?: Prisma.DepartmentMembershipUpdateManyWithoutDepartmentNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutInvitationsInput = {
@@ -579,6 +612,7 @@ export type DepartmentUncheckedUpdateWithoutInvitationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.DepartmentMembershipUncheckedUpdateManyWithoutDepartmentNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutAssignmentsInput = {
@@ -590,6 +624,7 @@ export type DepartmentCreateWithoutAssignmentsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutDepartmentInput
   projects?: Prisma.ProjectCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutAssignmentsInput = {
@@ -601,6 +636,7 @@ export type DepartmentUncheckedCreateWithoutAssignmentsInput = {
   updatedAt?: Date | string
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutDepartmentInput
   projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutAssignmentsInput = {
@@ -628,6 +664,7 @@ export type DepartmentUpdateWithoutAssignmentsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutDepartmentNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutAssignmentsInput = {
@@ -639,6 +676,7 @@ export type DepartmentUncheckedUpdateWithoutAssignmentsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutDepartmentNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateWithoutProjectsInput = {
@@ -650,6 +688,7 @@ export type DepartmentCreateWithoutProjectsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
   assignments?: Prisma.DepartmentMembershipCreateNestedManyWithoutDepartmentInput
   invitations?: Prisma.InvitationCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentUncheckedCreateWithoutProjectsInput = {
@@ -661,6 +700,7 @@ export type DepartmentUncheckedCreateWithoutProjectsInput = {
   updatedAt?: Date | string
   assignments?: Prisma.DepartmentMembershipUncheckedCreateNestedManyWithoutDepartmentInput
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutDepartmentInput
+  calendarEvents?: Prisma.CalendarEventUncheckedCreateNestedManyWithoutDepartmentInput
 }
 
 export type DepartmentCreateOrConnectWithoutProjectsInput = {
@@ -688,6 +728,7 @@ export type DepartmentUpdateWithoutProjectsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
   assignments?: Prisma.DepartmentMembershipUpdateManyWithoutDepartmentNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutProjectsInput = {
@@ -699,6 +740,71 @@ export type DepartmentUncheckedUpdateWithoutProjectsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignments?: Prisma.DepartmentMembershipUncheckedUpdateManyWithoutDepartmentNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentCreateWithoutCalendarEventsInput = {
+  id?: string
+  name: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organization: Prisma.OrganizationCreateNestedOneWithoutDepartmentsInput
+  assignments?: Prisma.DepartmentMembershipCreateNestedManyWithoutDepartmentInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutDepartmentInput
+  projects?: Prisma.ProjectCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentUncheckedCreateWithoutCalendarEventsInput = {
+  id?: string
+  name: string
+  organizationId: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignments?: Prisma.DepartmentMembershipUncheckedCreateNestedManyWithoutDepartmentInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutDepartmentInput
+  projects?: Prisma.ProjectUncheckedCreateNestedManyWithoutDepartmentInput
+}
+
+export type DepartmentCreateOrConnectWithoutCalendarEventsInput = {
+  where: Prisma.DepartmentWhereUniqueInput
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutCalendarEventsInput, Prisma.DepartmentUncheckedCreateWithoutCalendarEventsInput>
+}
+
+export type DepartmentUpsertWithoutCalendarEventsInput = {
+  update: Prisma.XOR<Prisma.DepartmentUpdateWithoutCalendarEventsInput, Prisma.DepartmentUncheckedUpdateWithoutCalendarEventsInput>
+  create: Prisma.XOR<Prisma.DepartmentCreateWithoutCalendarEventsInput, Prisma.DepartmentUncheckedCreateWithoutCalendarEventsInput>
+  where?: Prisma.DepartmentWhereInput
+}
+
+export type DepartmentUpdateToOneWithWhereWithoutCalendarEventsInput = {
+  where?: Prisma.DepartmentWhereInput
+  data: Prisma.XOR<Prisma.DepartmentUpdateWithoutCalendarEventsInput, Prisma.DepartmentUncheckedUpdateWithoutCalendarEventsInput>
+}
+
+export type DepartmentUpdateWithoutCalendarEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutDepartmentsNestedInput
+  assignments?: Prisma.DepartmentMembershipUpdateManyWithoutDepartmentNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutDepartmentNestedInput
+  projects?: Prisma.ProjectUpdateManyWithoutDepartmentNestedInput
+}
+
+export type DepartmentUncheckedUpdateWithoutCalendarEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignments?: Prisma.DepartmentMembershipUncheckedUpdateManyWithoutDepartmentNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutDepartmentNestedInput
+  projects?: Prisma.ProjectUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentCreateManyOrganizationInput = {
@@ -718,6 +824,7 @@ export type DepartmentUpdateWithoutOrganizationInput = {
   assignments?: Prisma.DepartmentMembershipUpdateManyWithoutDepartmentNestedInput
   invitations?: Prisma.InvitationUpdateManyWithoutDepartmentNestedInput
   projects?: Prisma.ProjectUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
@@ -729,6 +836,7 @@ export type DepartmentUncheckedUpdateWithoutOrganizationInput = {
   assignments?: Prisma.DepartmentMembershipUncheckedUpdateManyWithoutDepartmentNestedInput
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutDepartmentNestedInput
   projects?: Prisma.ProjectUncheckedUpdateManyWithoutDepartmentNestedInput
+  calendarEvents?: Prisma.CalendarEventUncheckedUpdateManyWithoutDepartmentNestedInput
 }
 
 export type DepartmentUncheckedUpdateManyWithoutOrganizationInput = {
@@ -748,12 +856,14 @@ export type DepartmentCountOutputType = {
   assignments: number
   invitations: number
   projects: number
+  calendarEvents: number
 }
 
 export type DepartmentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   assignments?: boolean | DepartmentCountOutputTypeCountAssignmentsArgs
   invitations?: boolean | DepartmentCountOutputTypeCountInvitationsArgs
   projects?: boolean | DepartmentCountOutputTypeCountProjectsArgs
+  calendarEvents?: boolean | DepartmentCountOutputTypeCountCalendarEventsArgs
 }
 
 /**
@@ -787,6 +897,13 @@ export type DepartmentCountOutputTypeCountProjectsArgs<ExtArgs extends runtime.T
   where?: Prisma.ProjectWhereInput
 }
 
+/**
+ * DepartmentCountOutputType without action
+ */
+export type DepartmentCountOutputTypeCountCalendarEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CalendarEventWhereInput
+}
+
 
 export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -799,6 +916,7 @@ export type DepartmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   assignments?: boolean | Prisma.Department$assignmentsArgs<ExtArgs>
   invitations?: boolean | Prisma.Department$invitationsArgs<ExtArgs>
   projects?: boolean | Prisma.Department$projectsArgs<ExtArgs>
+  calendarEvents?: boolean | Prisma.Department$calendarEventsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["department"]>
 
@@ -837,6 +955,7 @@ export type DepartmentInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   assignments?: boolean | Prisma.Department$assignmentsArgs<ExtArgs>
   invitations?: boolean | Prisma.Department$invitationsArgs<ExtArgs>
   projects?: boolean | Prisma.Department$projectsArgs<ExtArgs>
+  calendarEvents?: boolean | Prisma.Department$calendarEventsArgs<ExtArgs>
   _count?: boolean | Prisma.DepartmentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DepartmentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -853,6 +972,7 @@ export type $DepartmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     assignments: Prisma.$DepartmentMembershipPayload<ExtArgs>[]
     invitations: Prisma.$InvitationPayload<ExtArgs>[]
     projects: Prisma.$ProjectPayload<ExtArgs>[]
+    calendarEvents: Prisma.$CalendarEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1259,6 +1379,7 @@ export interface Prisma__DepartmentClient<T, Null = never, ExtArgs extends runti
   assignments<T extends Prisma.Department$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepartmentMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.Department$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projects<T extends Prisma.Department$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$projectsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  calendarEvents<T extends Prisma.Department$calendarEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Department$calendarEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CalendarEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1764,6 +1885,30 @@ export type Department$projectsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.ProjectScalarFieldEnum | Prisma.ProjectScalarFieldEnum[]
+}
+
+/**
+ * Department.calendarEvents
+ */
+export type Department$calendarEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CalendarEvent
+   */
+  select?: Prisma.CalendarEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CalendarEvent
+   */
+  omit?: Prisma.CalendarEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CalendarEventInclude<ExtArgs> | null
+  where?: Prisma.CalendarEventWhereInput
+  orderBy?: Prisma.CalendarEventOrderByWithRelationInput | Prisma.CalendarEventOrderByWithRelationInput[]
+  cursor?: Prisma.CalendarEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CalendarEventScalarFieldEnum | Prisma.CalendarEventScalarFieldEnum[]
 }
 
 /**
